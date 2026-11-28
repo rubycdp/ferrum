@@ -10,6 +10,8 @@
 - The gem ships its RBS signatures from `sig/`, so type checkers pick them up without local stubs [#731]
 - `Network::Request#match?`, `#initial_priority` and `#referrer_policy`, and `Network::AuthRequest#url_fragment` and
   `#body`, as all request classes now share `RequestParams` [#743]
+- `mouse.wheel(delta_x:, delta_y:)` turns the mouse wheel at the pointer, firing a `wheel` event and scrolling the
+  element under it, unlike `scroll_by` [#744]
 
 ### Changed
 - A `wss://` connection to the browser verifies its certificate and host name and sends SNI, as the `https`

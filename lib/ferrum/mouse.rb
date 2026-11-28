@@ -3,7 +3,7 @@
 module Ferrum
   #
   # Simulates mouse input for a page via the CDP `Input.dispatchMouseEvent`
-  # command, and page scrolling via JavaScript. Keeps track of the current
+  # command, and instant page scrolling via JavaScript. Keeps track of the current
   # pointer position and pressed buttons so `move`, `down`, `up` and `click`
   # can be composed while reporting consistent state to Chrome.
   #
@@ -69,6 +69,46 @@ module Ferrum
     def scroll_to(x: nil, y: nil)
       tap do
         @page.execute("window.scrollTo({ left: x ?? undefined, top: y ?? undefined, behavior: 'instant' })", x:, y:)
+      end
+    end
+
+    #
+    # Turns the mouse wheel at the current pointer position. Unlike
+    # {#scroll_by}, it fires a `wheel` event the page can listen to or cancel,
+    # and scrolls whatever is under the pointer, not only the window.
+    #
+    # Returns once Chrome takes the event: passive `wheel` listeners and the
+    # scroll itself may run a frame later.
+    #
+    # @param [Numeric] delta_x
+    #   The horizontal pixels to scroll by.
+    #
+    # @param [Numeric] delta_y
+    #   The vertical pixels to scroll by.
+    #
+    # @param [Array<Symbol>, Integer, nil] modifiers
+    #   Modifier keys to hold: `:alt`, `:ctrl` (or `:control`), `:meta` (or
+    #   `:command`) and `:shift`, or CDP's `modifiers` bitfield.
+    #   If omitted, uses the keys held by `keyboard.hold`, or none outside of it.
+    #
+    # @return [self]
+    #
+    # @raise [TimeoutError]
+    #
+    # @example
+    #   browser.mouse.move(x: 100, y: 200).wheel(delta_y: 400)
+    #
+    def wheel(delta_x: 0, delta_y: 0, modifiers: nil)
+      tap do
+        @page.command("Input.dispatchMouseEvent",
+                      slowmoable: true,
+                      type: "mouseWheel",
+                      x: @x,
+                      y: @y,
+                      deltaX: delta_x,
+                      deltaY: delta_y,
+                      buttons: @buttons,
+                      modifiers: modifiers_mask(modifiers))
       end
     end
 

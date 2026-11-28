@@ -34,6 +34,20 @@ page.mouse.scroll_to(x: 0, y: 400)
 page.mouse.scroll_to(y: 0)
 ```
 
+#### wheel(delta_x: 0, delta_y: 0, modifiers: nil) : `Mouse`
+
+Turns the mouse wheel at the current pointer position. Unlike `scroll_by` it fires a `wheel` event the page can
+listen to or cancel, and scrolls whatever is under the pointer, not only the window. It returns once Chrome takes the
+event, passive `wheel` listeners and the scroll itself may run a frame later.
+
+* delta_x `Integer` the horizontal pixels to scroll by
+* delta_y `Integer` the vertical pixels to scroll by
+* modifiers `Array<Symbol>` | `Integer` keys to hold, the ones held by `keyboard.hold` by default
+
+```ruby
+page.mouse.move(x: 100, y: 200).wheel(delta_y: 400)
+```
+
 #### click(\*\*options) : `Mouse`
 
 Click given coordinates, fires mouse move, down and up events.
