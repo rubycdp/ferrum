@@ -22,7 +22,7 @@ module Ferrum
                   :base_url, :slowmo,
                   :url, :ws_url, :env, :process_timeout, :browser_path,
                   :save_path, :proxy, :port, :host, :headless, :incognito, :dockerize, :browser_options,
-                  :ignore_default_browser_options, :xvfb, :extensions
+                  :ignore_default_browser_options, :xvfb, :extensions, :ssl_context
       attr_accessor :timeout, :default_user_agent
 
       def initialize(options = nil)
@@ -43,6 +43,7 @@ module Ferrum
         @save_path = @options[:save_path]
         @browser_path = @options[:browser_path]
         @ws_max_receive_size = @options[:ws_max_receive_size]
+        @ssl_context = @options[:ssl_context]
         @ignore_default_browser_options = @options[:ignore_default_browser_options]
 
         @proxy = validate_proxy(@options[:proxy])

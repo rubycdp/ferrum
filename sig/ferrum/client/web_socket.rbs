@@ -6,6 +6,7 @@ module Ferrum
       WRITE_CHUNK_SIZE: Integer
       WRITE_TIMEOUT: Integer
       MESSAGE_TOO_BIG: Integer
+      SSL_CONTEXT_HINT: String
 
       attr_reader url: (String | ::Addressable::URI)
       attr_reader messages: ::Queue
@@ -23,9 +24,10 @@ module Ferrum
       @write_timeout: ::Numeric?
       @encoded: Array[String]
       @close_reason: String?
+      @ssl_context: ::OpenSSL::SSL::SSLContext?
       @max_receive_size: Integer
 
-      def initialize: ((String | ::Addressable::URI) url, Integer? max_receive_size, Log? log, ?::Numeric write_timeout, ?connect_timeout: ::Numeric?) -> void
+      def initialize: ((String | ::Addressable::URI) url, Integer? max_receive_size, Log? log, ?::Numeric write_timeout, ?connect_timeout: ::Numeric?, ?ssl_context: ::OpenSSL::SSL::SSLContext?) -> void
 
       def on_open: (untyped event) -> void
 
@@ -45,7 +47,9 @@ module Ferrum
 
       def connect: (String host, Integer port, bool tls, ::Numeric? timeout) -> (::TCPSocket | ::OpenSSL::SSL::SSLSocket)
 
-      def handshake: (::TCPSocket tcp, Deadline? deadline) -> ::OpenSSL::SSL::SSLSocket
+      def handshake: (::TCPSocket tcp, String host, Deadline? deadline) -> ::OpenSSL::SSL::SSLSocket
+
+      def ip_address?: (String host) -> bool
 
       def drive: (?Deadline? deadline) { () -> void } -> void
 

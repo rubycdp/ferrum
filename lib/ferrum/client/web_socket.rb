@@ -1,6 +1,8 @@
 # frozen_string_literal: true
 
 require "json"
+require "openssl"
+require "resolv"
 require "socket"
 require "websocket/driver"
 
@@ -27,6 +29,8 @@ module Ferrum
       WRITE_CHUNK_SIZE = 64 * 1024
       WRITE_TIMEOUT = 30
       MESSAGE_TOO_BIG = 1009
+      SSL_CONTEXT_HINT = "Pass an OpenSSL::SSL::SSLContext as :ssl_context to trust the browser's certificate, " \
+                         "or one with verify_mode VERIFY_NONE to skip verification"
       ESCAPE_OR_LONE_SURROGATE = /\\u[dD][89abAB]\h{2}\\u[dD][c-fC-F]\h{2}|\\u([dD][89a-fA-F]\h{2})|\\./
 
       attr_reader :url, :messages
@@ -35,10 +39,11 @@ module Ferrum
       #   Why Ferrum closed the connection itself, `nil` if it didn't.
       attr_reader :close_reason
 
-      def initialize(url, max_receive_size, log, write_timeout = WRITE_TIMEOUT, connect_timeout: nil)
+      def initialize(url, max_receive_size, log, write_timeout = WRITE_TIMEOUT, connect_timeout: nil, ssl_context: nil)
         @url = url
         @log = log
         @write_timeout = write_timeout
+        @ssl_context = ssl_context
         uri = URI.parse(@url)
         port = uri.port || DEFAULT_PORTS[uri.scheme]
 
@@ -177,21 +182,31 @@ module Ferrum
       def connect(host, port, tls, timeout)
         deadline = Deadline.after(timeout) if timeout
         tcp = TCPSocket.new(host, port, connect_timeout: timeout)
-        tls ? handshake(tcp, deadline) : tcp
+        tls ? handshake(tcp, host, deadline) : tcp
       rescue IO::TimeoutError, Errno::ETIMEDOUT
         tcp&.close
         raise ConnectTimeoutError.new("#{host}:#{port}", timeout)
+      rescue OpenSSL::SSL::SSLError => e
+        tcp&.close
+        raise e.class, "#{e.message}. #{SSL_CONTEXT_HINT}"
       end
 
-      def handshake(tcp, deadline)
-        sock = OpenSSL::SSL::SSLSocket.new(tcp, OpenSSL::SSL::SSLContext.new)
+      def handshake(tcp, host, deadline)
+        context = @ssl_context || OpenSSL::SSL::SSLContext.new.tap(&:set_params)
+        sock = OpenSSL::SSL::SSLSocket.new(tcp, context)
         sock.sync_close = true
+        sock.hostname = host unless ip_address?(host)
         until (state = sock.connect_nonblock(exception: false)) == sock
           remaining = deadline&.remaining
           ready = state == :wait_readable ? tcp.wait_readable(remaining) : tcp.wait_writable(remaining)
           raise IO::TimeoutError unless ready
         end
+        sock.post_connection_check(host) unless context.verify_mode.to_i == OpenSSL::SSL::VERIFY_NONE
         sock
+      end
+
+      def ip_address?(host)
+        Resolv::IPv4::Regex.match?(host) || Resolv::IPv6::Regex.match?(host)
       end
 
       def drive(deadline = nil)

@@ -66,9 +66,11 @@ module Ferrum
 
       def rewrite_host: (String url) -> String
 
-      def fetch_ws_url: (Addressable::URI | String url, ::Numeric timeout) -> String
+      def fetch_ws_url: (Addressable::URI | String url, ::Numeric timeout, ::OpenSSL::SSL::SSLContext? ssl_context) -> String
 
-      def request_json_version: (::URI::Generic uri, ::Numeric timeout) -> ::Net::HTTPResponse
+      def request_json_version: (::URI::Generic uri, ::Numeric timeout, ::OpenSSL::SSL::SSLContext? ssl_context) -> ::Net::HTTPResponse
+
+      def ssl_options: (::OpenSSL::SSL::SSLContext? context) -> Hash[Symbol, untyped]
 
       def json_version_url: (Addressable::URI | String url) -> Addressable::URI
 

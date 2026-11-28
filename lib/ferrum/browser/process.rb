@@ -58,7 +58,7 @@ module Ferrum
         @output = Output.new(@log)
 
         if options.ws_url || options.url
-          self.ws_url = options.ws_url || fetch_ws_url(options.url, options.process_timeout)
+          self.ws_url = options.ws_url || fetch_ws_url(options.url, options.process_timeout, options.ssl_context)
           return
         end
 
@@ -207,8 +207,8 @@ module Ferrum
         uri.to_s
       end
 
-      def fetch_ws_url(url, timeout)
-        response = request_json_version(URI(json_version_url(url).to_s), timeout)
+      def fetch_ws_url(url, timeout, ssl_context)
+        response = request_json_version(URI(json_version_url(url).to_s), timeout, ssl_context)
         status = "#{response.code} #{response.message}" unless response.is_a?(::Net::HTTPSuccess)
         ws_url = begin
           JSON.parse(response.body.to_s)["webSocketDebuggerUrl"]
@@ -219,13 +219,23 @@ module Ferrum
         reachable_ws_url(ws_url, url) || raise(NoWebSocketUrlError.new(url, status))
       end
 
-      def request_json_version(uri, timeout)
+      def request_json_version(uri, timeout, ssl_context)
         ::Net::HTTP.start(uri.hostname, uri.port, use_ssl: uri.scheme == "https",
-                                                  open_timeout: timeout, read_timeout: timeout) do |http|
+                                                  open_timeout: timeout, read_timeout: timeout,
+                                                  **ssl_options(ssl_context)) do |http|
           http.request_get(uri)
         end
       rescue ::Net::OpenTimeout, ::Net::ReadTimeout, Errno::ETIMEDOUT
         raise ConnectTimeoutError.new("#{uri.hostname}:#{uri.port}", timeout)
+      rescue OpenSSL::SSL::SSLError => e
+        raise e.class, "#{e.message}. #{Client::WebSocket::SSL_CONTEXT_HINT}"
+      end
+
+      def ssl_options(context)
+        return {} unless context
+
+        { verify_mode: context.verify_mode.to_i, verify_hostname: context.verify_hostname || false,
+          cert_store: context.cert_store, cert: context.cert, key: context.key }.compact
       end
 
       def json_version_url(url)

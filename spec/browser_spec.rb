@@ -614,7 +614,11 @@ describe Ferrum::Browser do
     it "raises ConnectTimeoutError when a wss :ws_url doesn't finish the TLS handshake within :process_timeout" do
       server = TCPServer.new("127.0.0.1", 0)
       connections = []
-      acceptor = Thread.new { loop { connections << server.accept } }
+      acceptor = Thread.new do
+        loop { connections << server.accept }
+      rescue IOError, Errno::EBADF
+        nil
+      end
       ws_url = "wss://127.0.0.1:#{server.addr[1]}/devtools/browser/x"
 
       expect { Timeout.timeout(5) { Ferrum::Browser.new(ws_url: ws_url, process_timeout: 0.5) } }
@@ -623,6 +627,102 @@ describe Ferrum::Browser do
       acceptor&.kill
       connections&.each(&:close)
       server&.close
+    end
+
+    it "raises SSLError naming :ssl_context when a wss :ws_url presents a certificate it can't verify", :launch do
+      with_tls_proxy do |address, path|
+        expect { Ferrum::Browser.new(ws_url: "wss://#{address}#{path}") }
+          .to raise_error(OpenSSL::SSL::SSLError, /certificate verify failed.*:ssl_context/)
+      end
+    end
+
+    it "raises SSLError naming :ssl_context when an https :url presents a certificate it can't verify", :launch do
+      with_tls_proxy do |address|
+        expect { Ferrum::Browser.new(url: "https://#{address}") }
+          .to raise_error(OpenSSL::SSL::SSLError, /certificate verify failed.*:ssl_context/)
+      end
+    end
+
+    it "connects to a wss :ws_url whose certificate :ssl_context trusts", :launch do
+      with_tls_proxy do |address, path, certificate|
+        expect_tls_connection(ws_url: "wss://#{address}#{path}", ssl_context: trusting(certificate))
+      end
+    end
+
+    it "connects to an https :url whose certificate :ssl_context trusts", :launch do
+      with_tls_proxy do |address, _path, certificate|
+        expect_tls_connection(url: "https://#{address}", ssl_context: trusting(certificate))
+      end
+    end
+
+    it "skips verification of an https :url with an :ssl_context that doesn't verify", :launch do
+      with_tls_proxy do |address|
+        expect_tls_connection(url: "https://#{address}", ssl_context: OpenSSL::SSL::SSLContext.new)
+      end
+    end
+
+    def expect_tls_connection(**options)
+      browser = Ferrum::Browser.new(**options)
+      expect(browser.process.ws_url.scheme).to eq("wss")
+      expect(browser.evaluate("1 + 1")).to eq(2)
+    ensure
+      browser&.quit
+    end
+
+    def trusting(certificate)
+      store = OpenSSL::X509::Store.new
+      store.add_cert(certificate)
+      OpenSSL::SSL::SSLContext.new.tap { |c| c.set_params(cert_store: store) }
+    end
+
+    def with_tls_proxy
+      chrome = Ferrum::Browser.new
+      key, certificate = self_signed_certificate
+      context = OpenSSL::SSL::SSLContext.new
+      context.cert = certificate
+      context.key = key
+      server = OpenSSL::SSL::SSLServer.new(TCPServer.new("127.0.0.1", 0), context)
+      threads = []
+      threads << Thread.new do
+        loop { threads.concat(pipe(server, chrome.process)) }
+      rescue IOError, Errno::EBADF
+        nil
+      end
+
+      yield "127.0.0.1:#{server.to_io.addr[1]}", chrome.process.ws_url.path, certificate
+    ensure
+      threads&.each(&:kill)
+      server&.close
+      chrome&.quit
+    end
+
+    def pipe(server, process)
+      client = server.accept
+      upstream = TCPSocket.new(process.host, process.port)
+      [[client, upstream], [upstream, client]].map do |from, to|
+        Thread.new do
+          loop { to.write(from.readpartial(16_384)) }
+        rescue IOError, SystemCallError, OpenSSL::SSL::SSLError
+          to.close
+        end
+      end
+    rescue OpenSSL::SSL::SSLError
+      []
+    end
+
+    def self_signed_certificate
+      key = OpenSSL::PKey::RSA.new(2048)
+      certificate = OpenSSL::X509::Certificate.new
+      certificate.version = 2
+      certificate.serial = 1
+      certificate.subject = certificate.issuer = OpenSSL::X509::Name.parse("/CN=127.0.0.1")
+      certificate.public_key = key.public_key
+      certificate.not_before = Time.now - 60
+      certificate.not_after = Time.now + 3600
+      extensions = OpenSSL::X509::ExtensionFactory.new(certificate, certificate)
+      certificate.add_extension(extensions.create_extension("subjectAltName", "IP:127.0.0.1"))
+      certificate.sign(key, "SHA256")
+      [key, certificate]
     end
 
     def expect_connect_timeout(**options)
