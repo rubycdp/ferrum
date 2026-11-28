@@ -16,6 +16,8 @@ module Ferrum
     # were added, and the rest are skipped as soon as one of them handles the
     # object (`continue`, `respond`, `abort`). An object nobody handled is
     # continued, an auth challenge gets Chrome's default response.
+    # The first `:request` or `:auth` callback turns request interception on,
+    # call `network.intercept` first only to narrow what it pauses.
     #
     # @param [Symbol, String] name
     #
@@ -41,7 +43,9 @@ module Ferrum
       when :console
         console.on(&block)
       when :request, :auth
-        chain(name).add(&block)
+        id = chain(name).add(&block)
+        network.ensure_interception(auth: name == :auth)
+        id
       when :response
         client.on("Network.loadingFinished") do |params|
           exchange = network.select(params["requestId"]).last
@@ -80,6 +84,17 @@ module Ferrum
     # @return [Boolean]
     def subscribed?(event)
       client.subscribed?(event)
+    end
+
+    # Listens to paused requests and auth challenges for good, so the ones no
+    # callback handles are still answered, even after the last one is removed.
+    #
+    # @return [void]
+    #
+    # @api private
+    def subscribe_interception
+      chain(:request)
+      chain(:auth)
     end
 
     private

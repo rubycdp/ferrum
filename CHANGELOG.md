@@ -18,6 +18,11 @@
   `/json/version` request already did. A self-signed browser needs `:ssl_context`, see the option [#742]
 - `User-Agent` and `Accept-Language` set through `headers` are only sent with requests, they no longer change what
   `navigator` reports. Use `network.emulate(user_agent:, accept_language:)` to override both
+- Request interception takes one step: the first `on(:request)` or `on(:auth)` turns it on, `network.intercept` only
+  narrows what's paused, and continues requests even before any callback is added. `authorize` takes an optional
+  block [#745]
+- A pattern given to `intercept` narrows `authorize`, `blacklist=` and `whitelist=` too, they no longer reset it to
+  `*`. Auth challenges and listed URLs outside the pattern aren't handled, widen it and filter with `match?` [#745]
 - An unknown mouse button, `cookies.remove` without `:domain` or `:url`, a relative `go_to` without `:base_url` and a
   relative `:save_path` raise `ArgumentError` instead of `RuntimeError` or `Ferrum::Error`. A failed screencast and
   `debug_url` raise `Ferrum::Error`. Errors that had no message or a misleading one say what's missing now [#557]
@@ -31,10 +36,12 @@
 - A message from Chrome over `:ws_max_receive_size` raises `DeadBrowserError` that names the limit [#739]
 - `browser.quit` and `restart` interrupted while closing the connection to a hung browser, e.g. by `Timeout.timeout`,
   still stop the browser process [#740]
+- `authorize` without a block no longer warns `NoMethodError` on every request [#745]
 - `:process_timeout` bounds the TLS handshake of a `wss://` connection too, a host that accepts the connection and
   never answers raises `ConnectTimeoutError` instead of hanging [#741]
 
 ### Removed
+- `Network::AUTHORIZE_BLOCK_MISSING`, `authorize` no longer needs a block [#745]
 - `Target#page=`, a private API Cuprite no longer needs, build pages with `create_page` and set them up with
   `on_page`
 - `Browser::Options::BASE_URL_SCHEMA`, use `BASE_URL_SCHEMES`

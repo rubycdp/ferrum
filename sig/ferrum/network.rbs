@@ -10,8 +10,6 @@ module Ferrum
 
     RESOURCE_TYPES: ::Array["Document" | "Stylesheet" | "Image" | "Media" | "Font" | "Script" | "TextTrack" | "XHR" | "Fetch" | "EventSource" | "WebSocket" | "Manifest" | "SignedExchange" | "Ping" | "CSPViolationReport" | "Other"]
 
-    AUTHORIZE_BLOCK_MISSING: "Block is missing, call `authorize(...) { |r| r.continue } or subscribe to `on(:request)` events before calling it"
-
     AUTHORIZE_TYPE_WRONG: ::String
 
     ALLOWED_CONNECTION_TYPE: ::Array["none" | "cellular2g" | "cellular3g" | "cellular4g" | "bluetooth" | "ethernet" | "wifi" | "wimax" | "other"]
@@ -48,9 +46,14 @@ module Ferrum
 
     alias allowlist= whitelist=
 
-    def intercept: (?pattern: ::String, ?resource_type: untyped?) -> nil
+    @fetch_patterns: ::Array[::Hash[Symbol, untyped]]?
+    @handle_auth_requests: bool
 
-    def authorize: (user: untyped, password: untyped, ?type: ::Symbol) ?{ () -> untyped } -> untyped
+    def intercept: (?pattern: ::String, ?resource_type: (::Symbol | ::String)?, ?request_stage: (::Symbol | ::String)?, ?handle_auth_requests: bool) -> nil
+
+    def ensure_interception: (?auth: bool) -> nil
+
+    def authorize: (user: ::String, password: ::String, ?type: :server | :proxy) ?{ (Network::InterceptedRequest) -> void } -> Integer
 
     def subscribe: () -> untyped
 
@@ -93,6 +96,8 @@ module Ferrum
     def blacklist_subscribe: () -> (nil | untyped)
 
     def whitelist_subscribe: () -> (nil | untyped)
+
+    def enable_fetch: (::Array[::Hash[Symbol, untyped]] patterns, bool handle_auth_requests) -> nil
 
     def blacklist?: () -> untyped
 

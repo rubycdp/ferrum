@@ -7,10 +7,11 @@ module Ferrum
     # exactly once, e.g. a paused request or a dialog. Handlers run in the
     # order they were added and the chain stops at the first one that handles
     # the event object, so a handler that doesn't want the object just
-    # returns. An object nobody handled is passed to the default action.
+    # returns. An object nobody handled is passed to the default action, so
+    # the chain listens to the event from the start, handlers or not.
     #
     class Chain
-      # @param [#on, #off] client
+      # @param [#on] client
       #   Where the event comes from.
       #
       # @param [String] event
@@ -22,21 +23,13 @@ module Ferrum
       #
       # @param [#call] default
       #   Called with the object when no handler handled it.
-      #
-      # @param [Boolean] persistent
-      #   Keep listening to the event while no handlers are left, so the
-      #   default action still applies.
-      def initialize(client, event, build:, default:, persistent: false)
-        @client = client
+      def initialize(client, event, build:, default:)
         @event = event
         @build = build
         @default = default
         @handlers = Concurrent::Hash.new
         @sequence = Concurrent::AtomicFixnum.new
-        @subscription = nil
-        @persistent = persistent
-        @mutex = Mutex.new
-        @mutex.synchronize { subscribe } if persistent
+        client.on(event) { |params| run(params) }
       end
 
       #
@@ -46,17 +39,11 @@ module Ferrum
       #   The id to pass to {#remove}.
       #
       def add(&block)
-        id = @sequence.increment
-        @mutex.synchronize do
-          @handlers[id] = block
-          subscribe
-        end
-        id
+        @sequence.increment.tap { |id| @handlers[id] = block }
       end
 
       #
-      # Removes a handler, and stops listening to the event once no handlers
-      # are left.
+      # Removes a handler.
       #
       # @param [Integer] id
       #   The id returned by {#add}.
@@ -64,20 +51,10 @@ module Ferrum
       # @return [void]
       #
       def remove(id)
-        @mutex.synchronize do
-          @handlers.delete(id)
-          next if @persistent || @handlers.any? || @subscription.nil?
-
-          @client.off(@event, @subscription)
-          @subscription = nil
-        end
+        @handlers.delete(id)
       end
 
       private
-
-      def subscribe
-        @subscribe ||= @client.on(@event) { |params| run(params) }
-      end
 
       def run(params)
         object = @build.call(params)

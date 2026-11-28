@@ -5,25 +5,19 @@ module Ferrum
         def handled?: () -> bool
       end
 
-      @client: untyped
       @event: String
       @build: ^(Hash[String, untyped]) -> T
       @default: ^(T) -> untyped
       @handlers: Concurrent::Hash[Integer, ^(T) -> untyped]
       @sequence: Concurrent::AtomicFixnum
-      @subscription: Integer?
-      @persistent: bool
-      @mutex: Mutex
 
-      def initialize: (untyped client, String event, build: ^(Hash[String, untyped]) -> T, default: ^(T) -> untyped, ?persistent: bool) -> void
+      def initialize: (untyped client, String event, build: ^(Hash[String, untyped]) -> T, default: ^(T) -> untyped) -> void
 
       def add: () { (T) -> untyped } -> Integer
 
       def remove: (Integer id) -> void
 
       private
-
-      def subscribe: () -> void
 
       def run: (Hash[String, untyped] params) -> void
 

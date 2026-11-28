@@ -254,6 +254,15 @@ describe Ferrum::Network do
       expect(page.html).not_to include("Disappearing header")
     end
 
+    it "keeps the pattern given to intercept" do
+      network.intercept(pattern: "*/nothing")
+      network.blacklist = /jquery/
+
+      page.go_to("/url_blacklist")
+
+      expect(blocked_urls).to be_empty
+    end
+
     it "continues requests with a binary body" do
       network.blacklist = /jquery/
       page.go_to("/")
@@ -472,6 +481,14 @@ describe Ferrum::Network do
       expect(page.html).to include("hello")
     end
 
+    it "continues requests when no request callback is added" do
+      network.intercept
+
+      page.go_to("/foo")
+
+      expect(page.html).to include("Another World")
+    end
+
     it "supports custom responses" do
       network.intercept
       page.on(:request) do |request|
@@ -486,25 +503,33 @@ describe Ferrum::Network do
   end
 
   describe "#authorize" do
-    it "raises error when authorize is without block" do
-      expect do
-        network.authorize(user: "login", password: "pass")
-      end.to raise_exception(ArgumentError,
-                             "Block is missing, call `authorize(...) { |r| r.continue } " \
-                             "or subscribe to `on(:request)` events before calling it")
+    it "allows with given credentials without a block" do
+      network.authorize(user: "login", password: "pass")
+
+      page.go_to("/basic_auth")
+
+      expect(network.status).to eq(200)
+      expect(page.html).to include("Welcome, authenticated client")
     end
 
-    it "raises no error when authorize is with block" do
-      expect do
-        network.authorize(user: "login", password: "pass", &:continue)
-      end.not_to raise_error
+    it "doesn't warn without a block when a request callback leaves requests unhandled" do
+      page.on(:request) { |request| request.abort if request.match?(/nothing/) }
+      network.authorize(user: "login", password: "pass")
+
+      expect { page.go_to("/basic_auth") }.not_to output.to_stderr
+      expect(page.html).to include("Welcome, authenticated client")
     end
 
-    it "raises no error when authorize is without block but subscribed to events" do
-      expect do
-        page.on(:request, &:continue)
-        network.authorize(user: "login", password: "pass")
-      end.not_to raise_error
+    it "keeps the pattern given to intercept" do
+      network.intercept(pattern: "*/basic_auth")
+      seen = []
+      network.authorize(user: "login", password: "pass") { |request| seen << request.url }
+
+      page.go_to("/basic_auth")
+      page.at_css(%([type="submit"])).click
+
+      expect(seen).to eq([base_url("/basic_auth")])
+      expect(page.html).to include("Authorized POST request")
     end
 
     it "denies without credentials" do
