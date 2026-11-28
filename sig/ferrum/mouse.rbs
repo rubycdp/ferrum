@@ -13,6 +13,8 @@ module Ferrum
 
     def scroll_to: (?x: ::Numeric?, ?y: ::Numeric?) -> self
 
+    def wheel: (?delta_x: ::Numeric, ?delta_y: ::Numeric, ?modifiers: (::Array[::Symbol] | ::Integer)?) -> self
+
     def click: (x: ::Numeric, y: ::Numeric, ?delay: ::Numeric, ?navigation_wait: (::Numeric | false), ?timeout: (::Numeric | Deadline)?, ?button: Symbol, ?count: ::Integer, ?modifiers: (::Array[::Symbol] | ::Integer)) -> self
 
     def down: (?button: Symbol, ?count: ::Integer, ?modifiers: (::Array[::Symbol] | ::Integer), ?navigation_wait: (::Numeric | false), ?timeout: (::Numeric | Deadline)?) -> self

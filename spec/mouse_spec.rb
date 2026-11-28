@@ -163,6 +163,49 @@ describe Ferrum::Mouse do
     end
   end
 
+  describe "#wheel" do
+    def next_frame(expression)
+      browser.evaluate("new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r(#{expression}))))")
+    end
+
+    def wheel_at(x:, y:, **options)
+      browser.go_to("/scroll")
+      browser.mouse.move(x: x, y: y).wheel(**options)
+      next_frame('[window.scrollY, document.getElementById("overflow-box").scrollTop]')
+    end
+
+    it "scrolls the page under the pointer" do
+      expect(wheel_at(x: 10, y: 500, delta_y: 120)).to eq([120, 0])
+    end
+
+    it "scrolls the element under the pointer" do
+      expect(wheel_at(x: 10, y: 50, delta_y: 60)).to eq([0, 60])
+    end
+
+    it "fires a wheel event with the given deltas and modifiers" do
+      browser.go_to("/scroll")
+      browser.execute(<<~JS)
+        window.events = [];
+        document.addEventListener("wheel", e => events.push([e.deltaX, e.deltaY, e.shiftKey, e.clientX, e.clientY]));
+      JS
+
+      browser.mouse.move(x: 10, y: 500).wheel(delta_x: 5, delta_y: 40, modifiers: [:shift])
+
+      expect(next_frame("window.events")).to eq([[5, 40, true, 10, 500]])
+    end
+
+    it "doesn't scroll when the page cancels the wheel event" do
+      browser.go_to("/scroll")
+      browser.execute(<<~JS)
+        document.addEventListener("wheel", e => e.preventDefault(), { passive: false });
+      JS
+
+      browser.mouse.move(x: 10, y: 500).wheel(delta_y: 120)
+
+      expect(next_frame("window.scrollY")).to eq(0)
+    end
+  end
+
   describe "#down" do
     it "presses the left button by default" do
       record_mouse_buttons
