@@ -124,6 +124,13 @@ module Ferrum
     #   Defaults to 64MB. Incoming messages larger this will cause a
     #   {Ferrum::DeadBrowserError}.
     #
+    # @option options [OpenSSL::SSL::SSLContext] :ssl_context
+    #   TLS settings for connecting to the browser at an `https` `:url` or a
+    #   `wss` `:ws_url`. By default the certificate and the host name are
+    #   verified against the system's trusted certificates. Pass a context
+    #   that trusts your own certificate, or one with `verify_mode`
+    #   `OpenSSL::SSL::VERIFY_NONE` to skip verification.
+    #
     # @option options [Hash] :proxy
     #   Specify proxy settings, [read more](https://docs.rubycdp.com/docs/ferrum/proxy).
     #

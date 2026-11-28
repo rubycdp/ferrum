@@ -103,7 +103,8 @@ lists everything, including the default flags, which are Ferrum's.
 - `QUEUED`: how many connections wait for a free slot, 10 by default. Past that they get `429`.
 - `TIMEOUT`: a session timeout in milliseconds for every connection. There is none by default.
 - `EXTERNAL`: the public URL when the container sits behind a proxy, so the WebSocket address it hands out is
-  reachable.
+  reachable. Ferrum verifies the certificate of an `https` or `wss` address. If the proxy uses a self-signed one, pass
+  `ssl_context:` to `Ferrum::Browser.new`, see [customization](/docs/ferrum/customization).
 - `PORT` and `HOST`: where it listens, `0.0.0.0:3000` by default.
 
 ### Files

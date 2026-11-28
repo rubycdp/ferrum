@@ -174,7 +174,8 @@ module Ferrum
       @ws_url = ws_url
       @options = options
       @responses = Concurrency::AwaitableMap.new
-      @ws = WebSocket.new(ws_url, options.ws_max_receive_size, options.log, connect_timeout: options.process_timeout)
+      @ws = WebSocket.new(ws_url, options.ws_max_receive_size, options.log,
+                          connect_timeout: options.process_timeout, ssl_context: options.ssl_context)
       @dispatcher = Concurrency::Dispatcher.new
 
       start

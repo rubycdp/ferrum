@@ -24,6 +24,8 @@ module Ferrum
 
       attr_reader ws_max_receive_size: ::Integer?
 
+      attr_reader ssl_context: ::OpenSSL::SSL::SSLContext?
+
       attr_reader base_url: ::Addressable::URI?
 
       attr_reader slowmo: ::Float
@@ -70,6 +72,7 @@ module Ferrum
       @save_path: String?
       @browser_path: String?
       @ws_max_receive_size: ::Integer?
+      @ssl_context: ::OpenSSL::SSL::SSLContext?
       @ignore_default_browser_options: bool?
       @proxy: Hash[Symbol, (String | ::Integer)]?
       @logger: untyped

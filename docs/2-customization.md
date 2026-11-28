@@ -51,6 +51,11 @@ Ferrum::Browser.new(options)
     * `:ws_max_receive_size` (Integer) - How big messages to accept from Chrome
       over the web socket, in bytes. Defaults to 64MB. Incoming messages larger
       than this will cause a `Ferrum::DeadBrowserError`.
+    * `:ssl_context` (OpenSSL::SSL::SSLContext) - TLS settings for connecting to the
+      browser at an `https` `:url` or a `wss` `:ws_url`. By default the certificate and
+      the host name are verified against the system's trusted certificates. Pass a
+      context that trusts your own certificate, or one with `verify_mode`
+      `OpenSSL::SSL::VERIFY_NONE` to skip verification.
     * `:proxy` (Hash) - Specify proxy settings, [read more](/docs/ferrum/proxy)
     * `:save_path` (String) - Path to save attachments with [Content-Disposition](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Disposition) header.
     * `:env` (Hash) - Environment variables you'd like to pass through to the process
