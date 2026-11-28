@@ -1,6 +1,8 @@
 module Ferrum
   class Network
     class InterceptedRequest
+      include RequestParams
+
       attr_accessor id: String
 
       attr_accessor frame_id: untyped
@@ -19,23 +21,11 @@ module Ferrum
 
       def navigation_request?: () -> bool
 
-      def match?: (untyped regexp) -> untyped
-
       def respond: (**untyped options) -> untyped
 
       def continue: (**untyped options) -> untyped
 
       def abort: () -> untyped
-
-      def url: () -> untyped
-
-      def method: () -> untyped
-
-      def headers: () -> untyped
-
-      def initial_priority: () -> untyped
-
-      def referrer_policy: () -> untyped
 
       def inspect: () -> ::String
 

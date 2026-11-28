@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "ferrum/network/request_params"
+
 module Ferrum
   class Network
     #
@@ -8,6 +10,8 @@ module Ferrum
     # answered with credentials or canceled.
     #
     class AuthRequest
+      include RequestParams
+
       # The id of the paused request, the `requestId` that `Fetch` commands take.
       #
       # @return [String]
@@ -64,22 +68,6 @@ module Ferrum
       end
 
       #
-      # Whether the request's URL matches the given pattern.
-      #
-      # @param [String, Regexp] pattern
-      #
-      # @return [Boolean]
-      #
-      def match?(pattern)
-        case url
-        when pattern
-          true
-        else
-          false
-        end
-      end
-
-      #
       # Responds to the authentication challenge, e.g. with credentials or by
       # canceling it.
       #
@@ -104,52 +92,6 @@ module Ferrum
       #
       def abort
         continue(authChallengeResponse: { response: "CancelAuth" })
-      end
-
-      #
-      # The URL for the request.
-      #
-      # @return [String]
-      #
-      def url
-        @request["url"]
-      end
-
-      #
-      # The request method.
-      #
-      # @return [String]
-      #
-      def method
-        @request["method"]
-      end
-
-      #
-      # The request headers.
-      #
-      # @return [Hash{String => String}]
-      #
-      def headers
-        @request["headers"]
-      end
-
-      #
-      # The request's initial priority, one of `"VeryLow"`, `"Low"`,
-      # `"Medium"`, `"High"`, or `"VeryHigh"`.
-      #
-      # @return [String]
-      #
-      def initial_priority
-        @request["initialPriority"]
-      end
-
-      #
-      # The request's referrer policy.
-      #
-      # @return [String]
-      #
-      def referrer_policy
-        @request["referrerPolicy"]
       end
 
       #

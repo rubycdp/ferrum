@@ -107,4 +107,34 @@ describe Ferrum::Network::Request do
       expect(request.body).to eq("name=ferrum")
     end
   end
+
+  describe "#initial_priority" do
+    it "returns the priority Chrome assigned to the request" do
+      page.go_to
+
+      expect(last_exchange.request.initial_priority).to eq("VeryHigh")
+    end
+  end
+
+  describe "#referrer_policy" do
+    it "returns the referrer policy of the request" do
+      page.go_to
+
+      expect(last_exchange.request.referrer_policy).to eq("strict-origin-when-cross-origin")
+    end
+  end
+
+  describe "#match?" do
+    it "matches the URL against a regular expression" do
+      page.go_to
+
+      expect(last_exchange.request.match?(%r{/\z})).to be(true)
+    end
+
+    it "matches the URL against an exact string" do
+      page.go_to
+
+      expect(last_exchange.request.match?(base_url("/"))).to be(true)
+    end
+  end
 end

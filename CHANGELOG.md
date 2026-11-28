@@ -8,6 +8,8 @@
 - `browser.on_page { |page| }` calls the block with every new page, popups included, before Ferrum returns it, so the
   page can be set up before anything runs on it
 - The gem ships its RBS signatures from `sig/`, so type checkers pick them up without local stubs [#731]
+- `Network::Request#match?`, `#initial_priority` and `#referrer_policy`, and `Network::AuthRequest#url_fragment` and
+  `#body`, as all request classes now share `RequestParams` [#743]
 
 ### Changed
 - A `wss://` connection to the browser verifies its certificate and host name and sends SNI, as the `https`
