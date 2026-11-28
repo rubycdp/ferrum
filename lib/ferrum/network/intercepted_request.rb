@@ -70,22 +70,6 @@ module Ferrum
       end
 
       #
-      # Whether the request's URL matches the given pattern.
-      #
-      # @param [String, Regexp] pattern
-      #
-      # @return [Boolean]
-      #
-      def match?(pattern)
-        case url
-        when pattern
-          true
-        else
-          false
-        end
-      end
-
-      #
       # Fulfills the intercepted request with a fake response instead of
       # letting it reach the network.
       #
@@ -152,25 +136,6 @@ module Ferrum
       def abort
         @status = :aborted
         @client.notify("Fetch.failRequest", requestId: id, errorReason: "BlockedByClient")
-      end
-
-      #
-      # The request's initial priority, one of `"VeryLow"`, `"Low"`,
-      # `"Medium"`, `"High"`, or `"VeryHigh"`.
-      #
-      # @return [String]
-      #
-      def initial_priority
-        @request["initialPriority"]
-      end
-
-      #
-      # The request's referrer policy.
-      #
-      # @return [String]
-      #
-      def referrer_policy
-        @request["referrerPolicy"]
       end
 
       #

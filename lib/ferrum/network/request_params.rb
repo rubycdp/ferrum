@@ -3,7 +3,7 @@
 module Ferrum
   class Network
     #
-    # Common methods used by both {Request} and {InterceptedRequest}.
+    # Common methods used by {Request}, {InterceptedRequest} and {AuthRequest}.
     #
     module RequestParams
       #
@@ -50,6 +50,42 @@ module Ferrum
       #
       def body
         @request["postData"]
+      end
+
+      #
+      # The request's initial priority, one of `"VeryLow"`, `"Low"`,
+      # `"Medium"`, `"High"`, or `"VeryHigh"`.
+      #
+      # @return [String]
+      #
+      def initial_priority
+        @request["initialPriority"]
+      end
+
+      #
+      # The request's referrer policy.
+      #
+      # @return [String]
+      #
+      def referrer_policy
+        @request["referrerPolicy"]
+      end
+
+      #
+      # Whether the request's URL matches the given pattern.
+      #
+      # @param [String, Regexp] pattern
+      #   A regexp matched against the URL, or a string compared to it exactly.
+      #
+      # @return [Boolean]
+      #
+      def match?(pattern)
+        case url
+        when pattern
+          true
+        else
+          false
+        end
       end
     end
   end

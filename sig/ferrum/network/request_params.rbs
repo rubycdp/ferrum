@@ -12,6 +12,13 @@ module Ferrum
       def headers: () -> ::Hash[String, String]
 
       def body: () -> String?
+
+      def initial_priority: () -> ("VeryLow" | "Low" | "Medium" | "High" | "VeryHigh")
+
+      def referrer_policy: () -> ("unsafe-url" | "no-referrer-when-downgrade" | "no-referrer" | "origin" | "origin-when-cross-origin" | "same-origin" |
+                                  "strict-origin" | "strict-origin-when-cross-origin")
+
+      def match?: (Regexp | String pattern) -> bool
     end
   end
 end

@@ -1,6 +1,8 @@
 module Ferrum
   class Network
     class AuthRequest
+      include RequestParams
+
       attr_accessor id: ::String
 
       attr_accessor frame_id: ::String
@@ -19,22 +21,9 @@ module Ferrum
 
       def auth_challenge?: ((::String | ::Symbol) source) -> bool
 
-      def match?: (Regexp regexp) -> bool
-
       def continue: (?response: "Default" | "CancelAuth" | "ProvideCredentials", ?username: ::String, ?password: ::String) -> untyped
 
       def abort: () -> untyped
-
-      def url: () -> ::String
-
-      def method: () -> ::String
-
-      def headers: () -> Hash[::String, untyped]
-
-      def initial_priority: () -> ("VeryLow" | "Low" | "Medium" | "High" | "VeryHigh")
-
-      def referrer_policy: () -> ("unsafe-url" | "no-referrer-when-downgrade" | "no-referrer" | "origin" | "origin-when-cross-origin" | "same-origin" |
-                                  "strict-origin" | "strict-origin-when-cross-origin")
 
       def inspect: () -> ::String
     end
