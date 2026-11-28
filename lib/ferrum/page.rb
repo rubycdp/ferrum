@@ -582,7 +582,7 @@ module Ferrum
 
       Chain.new(client, "Page.javascriptDialogOpening",
                 build: ->(params) { Dialog.new(self, params) },
-                default: method(:accept_dialog), persistent: true)
+                default: method(:accept_dialog))
     end
 
     def accept_dialog(dialog)
@@ -600,11 +600,7 @@ module Ferrum
       command("Log.enable")
       command("Network.enable")
 
-      if use_authorized_proxy?
-        network.authorize(user: @proxy_user,
-                          password: @proxy_password,
-                          type: :proxy) { |_request| nil }
-      end
+      network.authorize(user: @proxy_user, password: @proxy_password, type: :proxy) if use_authorized_proxy?
 
       downloads.set_behavior(save_path: @options.save_path) if @options.save_path
 

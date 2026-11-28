@@ -367,6 +367,14 @@ describe Ferrum::Page do
     end
 
     context "with :request" do
+      it "intercepts requests without network.intercept" do
+        page.on(:request) { |request| request.respond(body: "<h1>intercepted</h1>") }
+
+        page.go_to("/foo")
+
+        expect(page.html).to include("intercepted")
+      end
+
       it "continues the request when given the continue method as a block" do
         network.intercept
         page.on(:request, &:continue)

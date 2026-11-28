@@ -42,14 +42,7 @@ continue, respond to or abort a request, the rest are continued:
 
 ```ruby
 browser = Ferrum::Browser.new(proxy: { host: "x.x.x.x", port: "8800", user: "user", password: "pa$$" })
-browser.network.intercept
-browser.on(:request) do |request|
-  if request.resource_type == "Image"
-    request.abort
-  else
-    request.continue
-  end
-end
+browser.on(:request) { |request| request.abort if request.resource_type == "Image" }
 browser.go_to("https://github.com/")
 ```
 

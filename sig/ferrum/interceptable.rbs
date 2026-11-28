@@ -10,6 +10,8 @@ module Ferrum
 
     def subscribed?: (String event) -> bool
 
+    def subscribe_interception: () -> void
+
     private
 
     @chains: Concurrent::Hash[Symbol, Chain[untyped]]

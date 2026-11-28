@@ -27,8 +27,6 @@ module Ferrum
     RESOURCE_TYPES = %i[Document Stylesheet Image Media Font Script TextTrack
                         XHR Fetch Prefetch EventSource WebSocket Manifest
                         SignedExchange Ping CSPViolationReport Preflight Other].freeze
-    AUTHORIZE_BLOCK_MISSING = "Block is missing, call `authorize(...) { |r| r.continue } " \
-                              "or subscribe to `on(:request)` events before calling it"
     AUTHORIZE_TYPE_WRONG = ":type should be #{AUTHORIZE_TYPE.map(&:inspect).join(' | ')}".freeze
     ALLOWED_CONNECTION_TYPE = %w[none cellular2g cellular3g cellular4g bluetooth ethernet wifi wimax other].freeze
 
@@ -52,6 +50,8 @@ module Ferrum
       @whitelist = nil
       @overrides = {}
       @mutex = Mutex.new
+      @fetch_patterns = nil
+      @handle_auth_requests = false
     end
 
     #
@@ -248,14 +248,23 @@ module Ferrum
     alias allowlist= whitelist=
 
     #
-    # Set request interception for given options. This method is only sets
-    # request interception, you should use `on` callback to catch requests and
-    # abort or continue them.
+    # Narrows which requests are intercepted. `on(:request)` turns interception
+    # on for every request by itself, call this to pause only some of them.
+    # The others reach no `on(:request)` or `on(:auth)` callback, {#authorize}
+    # and {#blacklist=}/{#whitelist=} included. Once it's on, a request no
+    # callback handles is continued.
     #
     # @param [String] pattern
+    #   A wildcard URL pattern, `*` matches any characters and `?` a single one.
     #
     # @param [Symbol, nil] resource_type
     #   One of the [resource types](https://chromedevtools.github.io/devtools-protocol/tot/Network#type-ResourceType)
+    #
+    # @param [Symbol, nil] request_stage
+    #   `:Request` to pause before the request is sent, `:Response` once its response headers arrive.
+    #
+    # @param [Boolean] handle_auth_requests
+    #   Whether to pause on auth challenges too, so `on(:auth)` and {#authorize} can answer them.
     #
     # @return [nil]
     #
@@ -263,7 +272,7 @@ module Ferrum
     #
     # @example
     #   browser = Ferrum::Browser.new
-    #   browser.network.intercept
+    #   browser.network.intercept(resource_type: :Document)
     #   browser.on(:request) do |request|
     #     if request.match?(/bla-bla/)
     #       request.abort
@@ -288,12 +297,30 @@ module Ferrum
 
       pattern[:resourceType] = resource_type if resource_type
       pattern[:requestStage] = request_stage if request_stage
-      @page.command("Fetch.enable", patterns: [pattern], handleAuthRequests: handle_auth_requests)
-      nil
+      enable_fetch([pattern], handle_auth_requests)
     end
 
     #
-    # Sets HTTP Basic-Auth credentials.
+    # Turns request interception on with the defaults unless it's already on,
+    # and makes sure it pauses on auth challenges when `auth` is set, keeping
+    # the patterns given to {#intercept}.
+    #
+    # @param [Boolean] auth
+    #
+    # @return [nil]
+    #
+    # @raise [TimeoutError]
+    #
+    # @api private
+    def ensure_interception(auth: false)
+      return if @fetch_patterns && (!auth || @handle_auth_requests)
+
+      enable_fetch(@fetch_patterns || [{ urlPattern: "*" }], true)
+    end
+
+    #
+    # Sets HTTP Basic-Auth credentials. Chrome only raises auth challenges
+    # for the requests {#intercept} lets through, every request by default.
     #
     # @param [String] user
     #   The username to send.
@@ -305,30 +332,26 @@ module Ferrum
     #   Specifies whether the credentials are for a website or a proxy.
     #
     # @yield [request]
-    #   The given block will be passed each authenticated request and can allow
-    #   or deny the request.
+    #   Optional, added as an `on(:request)` callback. Requests no callback
+    #   handles are continued.
     #
-    # @yieldparam [Request] request
-    #   An HTTP request.
+    # @yieldparam [InterceptedRequest] request
     #
     # @raise [TimeoutError]
     #
     # @example
-    #   browser.network.authorize(user: "login", password: "pass") { |req| req.continue }
+    #   browser.network.authorize(user: "login", password: "pass")
     #   browser.go_to("http://example.com/authenticated")
     #   puts browser.network.status # => 200
     #   puts browser.html # => Welcome, authenticated client
     #
     def authorize(user:, password:, type: :server, &block)
       raise ArgumentError, AUTHORIZE_TYPE_WRONG unless AUTHORIZE_TYPE.include?(type)
-      raise ArgumentError, AUTHORIZE_BLOCK_MISSING if !block_given? && !@page.subscribed?("Fetch.requestPaused")
 
       @authorized_ids ||= {}
       @authorized_ids[type] ||= []
 
-      intercept
-
-      @page.on(:request, &block)
+      @page.on(:request, &block) if block
 
       @page.on(:auth) do |request|
         next unless request.auth_challenge?(type)
@@ -691,8 +714,6 @@ module Ferrum
       raise ArgumentError, "You can't use blacklist along with whitelist" if whitelist?
 
       @blacklist_subscribe ||= begin
-        intercept
-
         @page.on(:request) do |request|
           if @blacklist.any? { |p| request.match?(p) }
             request.abort
@@ -710,8 +731,6 @@ module Ferrum
       raise ArgumentError, "You can't use whitelist along with blacklist" if blacklist?
 
       @whitelist_subscribe ||= begin
-        intercept
-
         @page.on(:request) do |request|
           if @whitelist.any? { |p| request.match?(p) }
             request.continue
@@ -722,6 +741,14 @@ module Ferrum
 
         true
       end
+    end
+
+    def enable_fetch(patterns, handle_auth_requests)
+      @page.subscribe_interception
+      @page.command("Fetch.enable", patterns: patterns, handleAuthRequests: handle_auth_requests)
+      @fetch_patterns = patterns
+      @handle_auth_requests = handle_auth_requests
+      nil
     end
 
     def blacklist?
