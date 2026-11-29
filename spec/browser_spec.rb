@@ -74,6 +74,50 @@ describe Ferrum::Browser do
       browser&.quit
     end
 
+    it "logs requests and responses with native Logger", :launch do
+      custom_logger = Class.new do
+        def initialize(logger)
+          @logger = logger
+        end
+
+        def puts(*args)
+          @logger << args
+        end
+      end
+      file_path = "test.log"
+      logger = custom_logger.new(Logger.new(file_path))
+      browser = Ferrum::Browser.new(logger: logger)
+      browser.html
+      file_log = File.read(file_path)
+      expect(file_log).to include("document.documentElement?.outerHTML")
+      expect(file_log).to include("<html><head></head><body></body></html>")
+    ensure
+      FileUtils.rm_f(file_path)
+      browser.quit
+    end
+
+    it "logs requests and responses", :launch do
+      logger = StringIO.new
+      browser = Ferrum::Browser.new(logger: logger)
+
+      browser.html
+
+      expect(logger.string).to include("document.documentElement?.outerHTML")
+      expect(logger.string).to include("<html><head></head><body></body></html>")
+    ensure
+      browser.quit
+    end
+
+    it "passes browser_options to the command line", :launch do
+      browser = Ferrum::Browser.new(browser_options: { "blink-settings" => "imagesEnabled=false" })
+
+      arguments = browser.command("Browser.getBrowserCommandLine")["arguments"]
+
+      expect(arguments).to include("--blink-settings=imagesEnabled=false")
+    ensure
+      browser.quit
+    end
+
     it "logs to $stdout with FERRUM_LOG", :launch do
       with_env("FERRUM_LOG" => "browser") do
         expect do
@@ -1042,6 +1086,17 @@ describe Ferrum::Browser do
 
       expect(browser.html).to include("Hello world")
     end
+
+    it "shuts the browser down together with disconnect and process.stop", :launch, skip: Ferrum::Utils::Platform.windows? do
+      browser = Ferrum::Browser.new
+      pid = browser.process.pid
+
+      browser.close
+      browser.disconnect
+      browser.process.stop
+
+      expect { Process.kill(0, pid) }.to raise_error(Errno::ESRCH)
+    end
   end
 
   describe "#version" do
@@ -1106,6 +1161,80 @@ describe Ferrum::Browser do
     ensure
       browser&.quit
     end
+
+    it "stops the process after disconnect", :launch, skip: Ferrum::Utils::Platform.windows? do
+      browser = Ferrum::Browser.new
+      pid = browser.process.pid
+      browser.disconnect
+
+      browser.quit
+
+      expect { Process.kill(0, pid) }.to raise_error(Errno::ESRCH)
+      expect(browser.process).to be_nil
+    end
+  end
+
+  describe "#disconnect" do
+    it "leaves a launched browser running", :launch do
+      browser = Ferrum::Browser.new(base_url: base_url)
+      browser.disconnect
+
+      remote = Ferrum::Browser.new(base_url: base_url, ws_url: browser.process.ws_url.to_s)
+      remote.go_to
+
+      expect(remote.html).to include("Hello world")
+    ensure
+      remote&.quit
+      browser&.quit
+    end
+
+    it "leaves a remote browser running" do
+      remote = Ferrum::Browser.new(ws_url: browser.process.ws_url.to_s)
+      remote.disconnect
+
+      browser.go_to
+
+      expect(browser.html).to include("Hello world")
+      expect(remote.client).to be_nil
+    end
+
+    it "keeps the process so it can be stopped later", :launch, skip: Ferrum::Utils::Platform.windows? do
+      browser = Ferrum::Browser.new
+      pid = browser.process.pid
+      browser.disconnect
+
+      expect(Process.kill(0, pid)).to eq(1)
+
+      browser.process.stop
+
+      expect { Process.kill(0, pid) }.to raise_error(Errno::ESRCH)
+    end
+  end
+
+  describe "#shutdown" do
+    it "lets a launched browser exit on its own without signaling it", :launch, skip: Ferrum::Utils::Platform.windows? do
+      browser = Ferrum::Browser.new
+      pid = browser.process.pid
+      allow(Process).to receive(:kill).and_call_original
+
+      browser.shutdown
+
+      expect(Process).not_to have_received(:kill).with("TERM", anything)
+      expect { Process.kill(0, pid) }.to raise_error(Errno::ESRCH)
+      expect(browser.process).to be_nil
+    end
+
+    it "shuts down a remote browser", :launch, skip: Ferrum::Utils::Platform.windows? do
+      launched = Ferrum::Browser.new
+      pid = launched.process.pid
+      remote = Ferrum::Browser.new(ws_url: launched.process.ws_url.to_s)
+
+      remote.shutdown
+
+      wait_until { Process.wait(pid, Process::WNOHANG) }
+    ensure
+      launched&.quit
+    end
   end
 
   describe "#restart" do
@@ -1117,6 +1246,21 @@ describe Ferrum::Browser do
 
       expect { Process.kill(0, old_pid) }.to raise_error(Errno::ESRCH)
       expect(browser.process.pid).not_to eq(old_pid)
+    ensure
+      browser&.quit
+    end
+
+    it "restarts a browser whose previous start died after the client was built", :launch do
+      browser = Ferrum::Browser.new
+
+      error = StandardError.new
+      allow(Ferrum::Contexts).to receive(:new).and_raise(error)
+      expect { browser.restart }.to raise_error(error)
+
+      allow(Ferrum::Contexts).to receive(:new).and_call_original
+
+      expect { browser.restart }.not_to raise_error
+      expect(browser.contexts).not_to be_nil
     ensure
       browser&.quit
     end

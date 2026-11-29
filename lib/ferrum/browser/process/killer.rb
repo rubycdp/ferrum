@@ -33,18 +33,26 @@ module Ferrum
         #
         # @param [Integer] pid
         #
+        # @param [Numeric] grace
+        #   Seconds to wait for the process to exit on its own before it's
+        #   signaled, e.g. after asking the browser to close.
+        #
         # @return [void]
         #
-        def kill(pid)
-          if Utils::Platform.windows?
-            # Process.kill is unreliable on Windows
-            ::Process.kill("KILL", pid) unless system("taskkill /f /t /pid #{pid} >NUL 2>NUL")
-            return
+        def kill(pid, grace: 0)
+          return taskkill(pid, grace) if Utils::Platform.windows?
+
+          leader_exited = false
+          start = Utils::ElapsedTime.monotonic_time
+          while grace.positive? && !Utils::ElapsedTime.timeout?(start, grace)
+            leader_exited ||= !::Process.wait(pid, ::Process::WNOHANG).nil?
+            return if leader_exited && !process_group_alive?(pid)
+
+            sleep(WAIT_KILLED)
           end
 
           send_signal(pid, "TERM")
           start = Utils::ElapsedTime.monotonic_time
-          leader_exited = false
           loop do
             # The leader (the pid we actually spawned and can #wait on) may
             # exit well before the rest of its process group does -- e.g. a
@@ -63,6 +71,22 @@ module Ferrum
           end
         rescue Errno::ESRCH, Errno::ECHILD
           # nop
+        end
+
+        #
+        # Kills the process tree at the given pid on Windows, where
+        # `Process.kill` is unreliable, after waiting `grace` seconds for it
+        # to exit on its own.
+        #
+        # @param [Integer] pid
+        # @param [Numeric] grace
+        #
+        # @return [void]
+        #
+        def taskkill(pid, grace)
+          return if grace.positive? && wait_reaped(pid, timeout: grace)
+
+          ::Process.kill("KILL", pid) unless system("taskkill /f /t /pid #{pid} >NUL 2>NUL")
         end
 
         #

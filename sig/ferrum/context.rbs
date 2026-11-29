@@ -50,8 +50,6 @@ module Ferrum
 
     def find_target: () { (Target) -> bool } -> Target?
 
-    def close_targets_connection: () -> void
-
     def dispose: () -> nil
 
     def target: (String target_id) -> Target?

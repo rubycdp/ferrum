@@ -314,16 +314,6 @@ module Ferrum
       nil
     end
 
-    # Closes the WebSocket connection of every connected target, without
-    # disposing the targets themselves.
-    #
-    # @return [void]
-    #
-    # @api private
-    def close_targets_connection
-      @targets.values.select(&:connected?).each(&:close_connection)
-    end
-
     # Disposes this browser context and all of its targets. The browser's
     # implicit context cannot be disposed, see {#implicit?}.
     #

@@ -10,6 +10,39 @@ describe Ferrum::Page do
 
       wait_for { browser.targets.key?(target_id) }.to be(false)
     end
+
+    it "removes the page's event callbacks once Chrome detaches it" do
+      page = browser.create_page
+      expect(page.client.subscribed?("Page.frameAttached")).to be(true)
+
+      page.close
+
+      wait_until { !page.client.subscribed?("Page.frameAttached") }
+    end
+
+    it "removes the event callbacks of a page that closes itself" do
+      browser.go_to
+      before = browser.targets.keys
+      browser.execute("window.open('about:blank', '_blank')")
+      popup = wait_for_target { |t| !before.include?(t.id) && t.page? }.page
+      expect(popup.client.subscribed?("Page.frameAttached")).to be(true)
+
+      popup.execute("window.close()")
+
+      wait_until { !popup.client.subscribed?("Page.frameAttached") }
+    end
+
+    it "removes the event callbacks of its workers" do
+      page = browser.create_page
+      page.go_to
+      page.execute(%(new Worker(URL.createObjectURL(new Blob(["self.onmessage = () => {}"])))))
+      worker = wait_for_target { |t| t.worker? && t.session_id }.worker
+      expect(worker.client.subscribed?("Runtime.executionContextCreated")).to be(true)
+
+      page.close
+
+      wait_until { !worker.client.subscribed?("Runtime.executionContextCreated") }
+    end
   end
 
   describe "#position" do

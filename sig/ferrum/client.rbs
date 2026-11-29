@@ -24,7 +24,7 @@ module Ferrum
 
     def method_missing: (Symbol name, *untyped args, **untyped opts) ?{ (*untyped) -> untyped } -> untyped
 
-    def close: () -> void
+    def unsubscribe: () -> void
 
     private
 

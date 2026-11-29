@@ -215,7 +215,10 @@ module Ferrum
     end
 
     #
-    # Terminates the browser process and closes the client connection.
+    # Closes the client connection and terminates the browser process Ferrum
+    # launched. A remote browser, connected to with `:url` or `:ws_url`, is
+    # only disconnected from and keeps running; see {#close} to shut it down.
+    # Also stops a browser left running by {#disconnect}.
     #
     # @param [Boolean] wait
     #   Whether to block until the process is confirmed dead and its user
@@ -226,16 +229,69 @@ module Ferrum
     #   The background cleanup thread when `wait: false`, `nil` otherwise.
     #
     def quit(wait: true)
+      return if @client.nil? && @process.nil?
+
+      begin
+        disconnect
+      ensure
+        thread = @process&.stop(wait: wait)
+        @process = nil
+      end
+      thread
+    end
+
+    #
+    # Shuts the browser down for good: asks it to exit with {#close}, closes
+    # the connection and, for a browser Ferrum launched, lets the process
+    # exit on its own before killing it and removing its user data
+    # directory. Unlike {#quit}, it also shuts down a remote browser,
+    # connected to with `:url` or `:ws_url`.
+    #
+    # @param (see #quit)
+    #
+    # @return [Thread, nil]
+    #   The background cleanup thread when `wait: false`, `nil` otherwise.
+    #
+    # @raise [TimeoutError]
+    #   When the browser doesn't answer `Browser.close`, e.g. it hangs. A
+    #   launched browser is killed before the error is raised, a remote one
+    #   is left as it is.
+    #
+    def shutdown(wait: true)
+      return if @client.nil? && @process.nil?
+
+      begin
+        close_browser if @client
+        disconnect
+      ensure
+        thread = @process&.stop(wait: wait, grace: Process::Killer::KILL_TIMEOUT)
+        @process = nil
+      end
+      thread
+    end
+
+    #
+    # Closes the page connections and the client connection, leaving the
+    # browser running, whether Ferrum launched it or connected to it. A
+    # launched browser stays reachable through {#process}, so it can be
+    # stopped later with `browser.process.stop` or {#quit}.
+    #
+    # @return [nil]
+    #
+    # @example Shut a launched browser down gracefully
+    #   browser.close
+    #   browser.disconnect
+    #   browser.process.stop
+    #
+    def disconnect
       return unless @client
 
       begin
-        contexts&.close_connections
         @client.close
       ensure
-        thread = @process.stop(wait: wait)
-        @client = @process = @contexts = nil
+        @client = @contexts = nil
       end
-      thread
+      nil
     end
 
     #
@@ -246,9 +302,10 @@ module Ferrum
     end
 
     #
-    # Close browser gracefully.
-    #
-    # You should clean up resources/connections in ruby world manually, it's only a CDP command.
+    # Shuts the browser down gracefully with the CDP `Browser.close` command,
+    # a remote browser included. Only the browser exits: the connection and a
+    # launched process are still to be cleaned up, with {#disconnect} and
+    # `browser.process.stop`, or with {#quit}.
     #
     # @return [nil]
     #
@@ -312,6 +369,12 @@ module Ferrum
     end
 
     private
+
+    def close_browser
+      close
+    rescue DeadBrowserError
+      nil
+    end
 
     def start
       Utils::ElapsedTime.start

@@ -55,8 +55,6 @@ module Ferrum
 
     def activate: () -> nil
 
-    def close_connection: () -> void
-
     def position: () -> Hash[String, ::Integer]
 
     def position=: (Hash[Symbol, ::Integer] bounds) -> Hash[String, untyped]

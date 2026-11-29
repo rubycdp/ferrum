@@ -43,6 +43,10 @@ module Ferrum
 
     def quit: (?wait: bool) -> Thread?
 
+    def disconnect: () -> nil
+
+    def shutdown: (?wait: bool) -> Thread?
+
     def crash: () -> Hash[String, untyped]
 
     def close: () -> nil
@@ -52,6 +56,8 @@ module Ferrum
     def debug: (?Binding? bind) -> void
 
     private
+
+    def close_browser: () -> nil
 
     def start: () -> void
 

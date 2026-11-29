@@ -137,7 +137,7 @@ module Ferrum
     #
     # @return [void]
     #
-    def close
+    def unsubscribe
       @client.dispatcher.clear { |k| k.match?(session_id) }
     end
 

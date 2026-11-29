@@ -76,7 +76,7 @@ module Ferrum
       nil
     end
 
-    # Closes the worker in the browser, and its connection. Chrome refuses
+    # Closes the worker in the browser. Chrome refuses
     # `Target.closeTarget` for a dedicated worker, so it closes itself instead.
     #
     # @return [nil]
@@ -86,19 +86,8 @@ module Ferrum
       else
         client.notify("Target.closeTarget", targetId: target_id)
       end
-      close_connection
 
       nil
-    end
-
-    # Closes the WebSocket connection only, without asking the browser to
-    # close the underlying target. Kept separate from {#close} so a whole
-    # context can be dropped (the browser closes its targets anyway) without
-    # every worker having to be closed one by one.
-    #
-    # @return [void]
-    def close_connection
-      client&.close
     end
 
     # Debug representation of the worker.
