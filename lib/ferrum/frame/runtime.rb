@@ -241,8 +241,8 @@ module Ferrum
       #
       # @api private
       #
-      # Backs {Node#evaluate}, {Node#evaluate_handle}, {Node#execute} and
-      # {RemoteObject#value}. Runs the script with `this` bound to `object`,
+      # Backs {Evaluatable#evaluate}, {Evaluatable#evaluate_handle} and
+      # {Evaluatable#execute} of {Node} and {RemoteObject}. Runs the script with `this` bound to `object`,
       # using the same argument and script conventions as {#evaluate}.
       #
       # @param [Node, RemoteObject] object

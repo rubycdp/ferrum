@@ -12,6 +12,8 @@
   `#body`, as all request classes now share `RequestParams` [#743]
 - `mouse.wheel(delta_x:, delta_y:)` turns the mouse wheel at the pointer, firing a `wheel` event and scrolling the
   element under it, unlike `scroll_by` [#744]
+- `RemoteObject#evaluate`, `#evaluate_handle` and `#execute` run JavaScript with `this` bound to the handle, as on
+  `Node` [#746]
 
 ### Changed
 - A `wss://` connection to the browser verifies its certificate and host name and sends SNI, as the `https`

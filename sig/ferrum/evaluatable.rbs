@@ -1,0 +1,11 @@
+module Ferrum
+  module Evaluatable
+    @runtime: Frame::Runtime
+
+    def evaluate: (untyped expression, *untyped positional, **untyped keywords) -> untyped
+
+    def evaluate_handle: (untyped expression, *untyped positional, **untyped keywords) -> untyped
+
+    def execute: (untyped expression, *untyped positional, **untyped keywords) -> self
+  end
+end

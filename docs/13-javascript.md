@@ -37,11 +37,13 @@ enclosing object, e.g. `a.self = a`, becomes `Ferrum::CyclicObject`.
 #### evaluate_handle(expression, \*args, timeout: nil, \*\*named) : `Ferrum::RemoteObject`
 
 Same as `evaluate`, but keeps the value in the browser and returns a reference you can pass back in as an argument.
-Call `#value` to convert it to Ruby, and `#release` to free it.
+Call `#value` to convert it to Ruby, and `#release` to free it. It also has `evaluate`, `evaluate_handle` and
+`execute` with `this` bound to the value, like `Ferrum::Node` below.
 
 ```ruby
 list = page.evaluate_handle("document.querySelectorAll('li')")
 page.evaluate("Array.from(nodes).map(n => n.textContent)", nodes: list)
+list.evaluate("this.length") # => 3
 ```
 
 #### execute(expression, \*args, timeout: nil, \*\*named)

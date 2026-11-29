@@ -289,7 +289,7 @@ page.at_xpath("//*[select]").select(["1", "2"])
 
 Run JavaScript with `this` bound to the node. `evaluate` returns the result, `evaluate_handle` returns a handle that
 stays in the browser instead of a serialized value (a `Node` for a node, the value itself for a primitive), `execute`
-returns `true`. Arrow functions don't get `this`, use a `function` when the script needs it. The scripts and arguments
+returns the node. Arrow functions don't get `this`, use a `function` when the script needs it. The scripts and arguments
 are the same as in [JavaScript](/docs/ferrum/javascript).
 
 ```ruby

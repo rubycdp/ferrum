@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "ferrum/evaluatable"
+
 module Ferrum
   #
   # Represents a DOM node (an element or a text node) found on a {Page} or
@@ -11,6 +13,8 @@ module Ferrum
   #   fetched before a navigation cannot be used afterwards.
   #
   class Node
+    include Evaluatable
+
     MOVING_WAIT_DELAY = ENV.fetch("FERRUM_NODE_MOVING_WAIT", 0.01).to_f
     MOVING_WAIT_ATTEMPTS = ENV.fetch("FERRUM_NODE_MOVING_ATTEMPTS", 50).to_i
     MOVING_CHECK_DELAY = ENV.fetch("FERRUM_NODE_MOVING_CHECK", 0.05).to_f
@@ -634,68 +638,6 @@ module Ferrum
           }
         JS
       end
-    end
-
-    #
-    # Evaluates JavaScript with `this` bound to the node, and returns the
-    # result serialized into Ruby. Takes the same script shapes and arguments
-    # as {Frame::Runtime#evaluate}. Arrow functions don't get `this`, so use a
-    # `function` declaration when the script needs it.
-    #
-    # @param (see Frame::Runtime#evaluate)
-    # @option (see Frame::Runtime#evaluate)
-    #
-    # @return [Object]
-    #
-    # @raise [TimeoutError]
-    #
-    # @example
-    #   page.at_css("input").evaluate("this.value")
-    #   page.at_css("input").evaluate("this.value + suffix", suffix: "!")
-    #
-    def evaluate(expression, *positional, **keywords)
-      @runtime.evaluate_in(self, expression, positional, keywords, mode: :value)
-    end
-
-    #
-    # Same as {#evaluate}, but returns a {RemoteObject} that stays in the
-    # browser instead of being serialized.
-    #
-    # @param (see Frame::Runtime#evaluate)
-    # @option (see Frame::Runtime#evaluate)
-    #
-    # @return [RemoteObject, Node, Object]
-    #   A {Node} for a node and the value itself for a primitive.
-    #
-    # @raise [TimeoutError]
-    #
-    # @example
-    #   page.at_css("form").evaluate_handle("this.dataset") # => RemoteObject
-    #   page.at_css("form").evaluate_handle("this") # => Node
-    #
-    def evaluate_handle(expression, *positional, **keywords)
-      @runtime.evaluate_in(self, expression, positional, keywords, mode: :handle)
-    end
-
-    #
-    # Runs JavaScript with `this` bound to the node, for its side effects.
-    # The script is used as a function body, so multiple statements need no
-    # wrapping.
-    #
-    # @param (see Frame::Runtime#evaluate)
-    # @option (see Frame::Runtime#evaluate)
-    #
-    # @return [self]
-    #   Always `true`.
-    #
-    # @raise [TimeoutError]
-    #
-    # @example
-    #   page.at_css("input").execute("this.value = text", text: "hello")
-    #
-    def execute(expression, *positional, **keywords)
-      @runtime.evaluate_in(self, expression, positional, keywords, mode: :none)
-      self
     end
 
     #
