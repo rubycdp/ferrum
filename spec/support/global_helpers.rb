@@ -56,7 +56,7 @@ RSpec.shared_context "Global helpers" do
   end
 
   def reset
-    @browser.reset
+    @browser.contexts.reset
     @page = nil
   end
 

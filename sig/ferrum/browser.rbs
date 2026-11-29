@@ -2,6 +2,8 @@ module Ferrum
   class Browser
     extend Forwardable
 
+    RESET_DEPRECATED: String
+
     attr_reader client: ::Ferrum::Client
     attr_reader process: Browser::Process
     attr_reader contexts: Contexts
@@ -35,7 +37,7 @@ module Ferrum
 
     def command: (String method, ?timeout: (::Numeric | Deadline)?, **untyped params) -> Hash[String, untyped]
 
-    def reset: () -> nil
+    %a{deprecated} def reset: () -> nil
 
     def restart: () -> void
 

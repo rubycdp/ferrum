@@ -79,7 +79,7 @@ describe Ferrum::Mouse do
 
       after do
         browser.resize(width: 1024, height: 768)
-        browser.reset
+        browser.contexts.reset
       end
 
       it "clicks elements scrolled into view" do

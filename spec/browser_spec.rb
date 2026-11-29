@@ -1200,24 +1200,15 @@ describe Ferrum::Browser do
   end
 
   describe "#reset" do
-    it "clears local storage" do
-      browser.go_to
-      browser.execute <<~JS
-        localStorage.setItem("key", "value");
-      JS
-      value = browser.evaluate <<~JS
-        localStorage.getItem("key");
-      JS
+    it "warns that reset is deprecated and disposes the contexts" do
+      context = browser.contexts.create
+      Ferrum::Utils::Deprecate.reset!
 
-      expect(value).to eq("value")
-
-      browser.reset
-
-      browser.go_to
-      value = browser.evaluate <<~JS
-        localStorage.getItem("key");
-      JS
-      expect(value).to be_nil
+      expect { browser.reset }
+        .to output(/browser\.reset will be removed in Ferrum 0\.23.*called from #{__FILE__}/m).to_stderr
+      expect(browser.contexts[context.id]).to be_nil
+    ensure
+      Ferrum::Utils::Deprecate.reset!
     end
   end
 

@@ -26,6 +26,8 @@ module Ferrum
   class Browser
     extend Forwardable
 
+    RESET_DEPRECATED = "browser.reset will be removed in Ferrum 0.23. Use browser.contexts.reset instead."
+
     delegate %i[default_context] => :contexts
     delegate %i[targets create_target page pages await_page await_page! workers service_workers
                 attach_target close_target cookies] => :default_context
@@ -192,22 +194,14 @@ module Ferrum
     #
     # Closes browser tabs opened by the `Browser` instance.
     #
+    # @deprecated Use {Contexts#reset} via `browser.contexts.reset`.
+    #
     # @return [nil]
     #
     # @raise [TimeoutError]
     #
-    # @example
-    #   # connect to a long-running Chrome process
-    #   browser = Ferrum::Browser.new(url: 'http://localhost:9222')
-    #
-    #   browser.go_to("https://github.com/")
-    #
-    #   # clean up, lest the tab stays there hanging forever
-    #   browser.reset
-    #
-    #   browser.quit
-    #
     def reset
+      Utils::Deprecate.warn(RESET_DEPRECATED, user_code: true)
       contexts.reset
       nil
     end
