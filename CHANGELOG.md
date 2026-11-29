@@ -30,6 +30,7 @@
   `debug_url` raise `Ferrum::Error`. Errors that had no message or a misleading one say what's missing now [#557]
 
 ### Deprecated
+- `browser.reset`, will be removed in 1.0. Use `browser.contexts.reset` [#748]
 
 ### Fixed
 - `keyboard.type` and `node.type` type `\n` in a string as Enter, it was dropped

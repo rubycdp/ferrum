@@ -133,13 +133,23 @@ module Ferrum
       @contexts.each_value(&:close_targets_connection)
     end
 
-    # Disposes every context still known to the browser. A context that fails
-    # to dispose doesn't stop the others from being disposed; the first error
-    # is raised once all of them have been tried.
+    # Disposes every context still known to the browser, closing the pages
+    # opened in them. A context that fails to dispose doesn't stop the others
+    # from being disposed; the first error is raised once all of them have
+    # been tried.
     #
     # @return [void]
     #
     # @raise [TimeoutError, BrowserError]
+    #
+    # @example
+    #   # connect to a long-running Chrome process
+    #   browser = Ferrum::Browser.new(url: "http://localhost:9222")
+    #   browser.go_to("https://github.com/")
+    #
+    #   # clean up, lest the tab stays there hanging forever
+    #   browser.contexts.reset
+    #   browser.quit
     def reset
       error = nil
       context_ids = @client.command("Target.getBrowserContexts", timeout: @client.timeout)["browserContextIds"]

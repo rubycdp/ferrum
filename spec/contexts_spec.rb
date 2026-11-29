@@ -45,7 +45,7 @@ describe Ferrum::Contexts do
 
         expect(remote.contexts.default_context).not_to be_implicit
 
-        remote.reset
+        remote.contexts.reset
 
         expect(remote.contexts.size).to be_zero
       ensure
@@ -130,6 +130,19 @@ describe Ferrum::Contexts do
 
     it "returns nil for an unknown context" do
       expect(browser.contexts.dispose("unknown")).to be_nil
+    end
+  end
+
+  describe "#reset" do
+    it "clears local storage" do
+      browser.go_to
+      browser.execute("localStorage.setItem('key', 'value')")
+      expect(browser.evaluate("localStorage.getItem('key')")).to eq("value")
+
+      browser.contexts.reset
+
+      browser.go_to
+      expect(browser.evaluate("localStorage.getItem('key')")).to be_nil
     end
   end
 

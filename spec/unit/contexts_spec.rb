@@ -10,7 +10,7 @@ describe Ferrum::Contexts do
         .with("Target.disposeBrowserContext", timeout: anything, browserContextId: stuck.id)
         .and_raise(Ferrum::TimeoutError)
 
-      expect { browser.reset }.to raise_error(Ferrum::TimeoutError)
+      expect { browser.contexts.reset }.to raise_error(Ferrum::TimeoutError)
       expect(browser.contexts[stuck.id]).to be_nil
       expect(browser.contexts[other.id]).to be_nil
       expect(browser.command("Target.getBrowserContexts")["browserContextIds"]).not_to include(other.id)
@@ -19,7 +19,7 @@ describe Ferrum::Contexts do
         .with("Target.disposeBrowserContext", timeout: anything, browserContextId: stuck.id)
         .and_raise(Ferrum::BrowserError, { "message" => "Disposal of browser context #{stuck.id} is already pending" })
 
-      expect { browser.reset }.not_to raise_error
+      expect { browser.contexts.reset }.not_to raise_error
     end
   end
 end

@@ -111,7 +111,7 @@ browser = Ferrum::Browser.new(url: "http://localhost:9222")
 browser.go_to("https://github.com/")
 
 # clean up, lest the tab stays there hanging forever
-browser.reset
+browser.contexts.reset
 
 browser.quit
 ```
