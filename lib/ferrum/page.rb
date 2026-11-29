@@ -16,6 +16,7 @@ require "ferrum/page/frames"
 require "ferrum/page/navigation"
 require "ferrum/page/screencast"
 require "ferrum/page/screenshot"
+require "ferrum/page/viewport"
 require "ferrum/page/animation"
 require "ferrum/page/tracing"
 require "ferrum/page/stream"
@@ -45,6 +46,7 @@ module Ferrum
     include Animation
     include Screencast
     include Screenshot
+    include Viewport
     include Frames
     include Navigation
     include Stream
@@ -156,73 +158,6 @@ module Ferrum
     #
     def close_connection
       client&.close
-    end
-
-    #
-    # Overrides device screen dimensions and emulates viewport according to parameters
-    #
-    # Read more [here](https://chromedevtools.github.io/devtools-protocol/tot/Emulation/#method-setDeviceMetricsOverride).
-    #
-    # @param [Integer] width width value in pixels. 0 disables the override
-    #
-    # @param [Integer] height height value in pixels. 0 disables the override
-    #
-    # @param [Float] scale_factor device scale factor value. 0 disables the override
-    #
-    # @param [Boolean, nil] mobile `true` emulates a mobile device with touch, `false` a desktop without touch, `nil`
-    #   a desktop and leaves touch emulation as is. Turning touch off resets hover and pointer to the detected input
-    #   devices, which undoes `--blink-settings` overrides until the next navigation
-    #
-    # @return [nil]
-    #
-    # @raise [TimeoutError]
-    #
-    def set_viewport(width: 0, height: 0, scale_factor: 0, mobile: nil)
-      command("Emulation.setTouchEmulationEnabled", enabled: mobile, maxTouchPoints: 1) unless mobile.nil?
-
-      command(
-        "Emulation.setDeviceMetricsOverride",
-        slowmoable: true,
-        width: width,
-        height: height,
-        deviceScaleFactor: scale_factor,
-        mobile: mobile || false
-      )
-      nil
-    end
-
-    #
-    # Resizes the window and emulates the viewport accordingly, optionally
-    # switching to fullscreen.
-    #
-    # @param [Integer, nil] width width value in pixels.
-    #
-    # @param [Integer, nil] height height value in pixels.
-    #
-    # @param [Boolean] fullscreen whether to put the window into fullscreen
-    #   mode. When `true`, `width` and `height` are read from
-    #   {#document_size} instead of the given arguments.
-    #
-    # @return [nil]
-    #
-    # @raise [TimeoutError]
-    #
-    # @example
-    #   page.resize(width: 1024, height: 768)
-    #
-    # @example
-    #   page.resize(fullscreen: true)
-    #
-    def resize(width: nil, height: nil, fullscreen: false)
-      if fullscreen
-        width, height = document_size
-        self.window_bounds = { window_state: "fullscreen" }
-      else
-        self.window_bounds = { window_state: "normal" }
-        self.window_bounds = { width: width, height: height }
-      end
-
-      set_viewport(width: width, height: height)
     end
 
     #

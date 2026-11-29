@@ -1,0 +1,15 @@
+module Ferrum
+  class Page
+    module Viewport
+      def set_viewport: (?width: ::Integer, ?height: ::Integer, ?scale_factor: ::Float, ?mobile: bool?) -> nil
+
+      def resize: (?width: ::Numeric?, ?height: ::Numeric?, ?fullscreen: bool) -> nil
+
+      def viewport_size: () -> [::Integer, ::Integer]
+
+      def device_pixel_ratio: () -> ::Float
+
+      def document_size: () -> [::Integer, ::Integer]
+    end
+  end
+end

@@ -7,6 +7,7 @@ module Ferrum
 
     include Animation
     include Screenshot
+    include Viewport
     include Screencast
     include Frames
     include Navigation
@@ -55,10 +56,6 @@ module Ferrum
     def activate: () -> nil
 
     def close_connection: () -> void
-
-    def set_viewport: (?width: ::Integer, ?height: ::Integer, ?scale_factor: ::Float, ?mobile: bool?) -> nil
-
-    def resize: (?width: ::Numeric?, ?height: ::Numeric?, ?fullscreen: bool) -> nil
 
     def position: () -> Hash[String, ::Integer]
 
