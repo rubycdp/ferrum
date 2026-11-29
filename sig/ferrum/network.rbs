@@ -2,6 +2,7 @@ module Ferrum
   class Network
     WAIT_INTERVAL: ::Float
     CLEAR_TYPE: ::Array[:traffic | :cache]
+    CLEAR_DEPRECATED: String
     EMULATE_KEYS: ::Array[:user_agent | :accept_language | :platform | :metadata]
     METADATA_REQUIRED: ::Array[Symbol]
     METADATA_OPTIONAL: ::Array[Symbol]
@@ -36,7 +37,9 @@ module Ferrum
 
     def status: () -> untyped
 
-    def clear: (untyped `type`) -> nil
+    %a{deprecated} def clear: (:traffic | :cache `type`) -> nil
+
+    def clear_cache: () -> nil
 
     def blacklist=: (untyped patterns) -> untyped
 

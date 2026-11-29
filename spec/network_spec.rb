@@ -212,17 +212,22 @@ describe Ferrum::Network do
       expect(traffic.length).to eq(4)
     end
 
-    it "clears all the traffic" do
+    it "warns that clear is deprecated and clears all the traffic" do
       page.go_to("/with_js")
       expect(traffic.length).to eq(4)
+      Ferrum::Utils::Deprecate.reset!
 
-      page.network.clear(:traffic)
-
+      expect { page.network.clear(:traffic) }
+        .to output(/network\.clear will be removed in Ferrum 1\.0.*called from #{__FILE__}/m).to_stderr
       expect(traffic.length).to eq(0)
+    ensure
+      Ferrum::Utils::Deprecate.reset!
     end
+  end
 
+  describe "#clear_cache" do
     it "clears memory cache" do
-      page.network.clear(:cache)
+      page.network.clear_cache
 
       page.go_to("/cacheable")
       expect(traffic.length).to eq(1)
@@ -234,7 +239,7 @@ describe Ferrum::Network do
       expect(network.status).to eq(200)
       expect(last_exchange.response.params.dig("response", "fromDiskCache")).to be_truthy
 
-      page.network.clear(:cache)
+      page.network.clear_cache
       page.at_xpath("//a").click
       expect(traffic.length).to eq(3)
       expect(network.status).to eq(200)
@@ -329,7 +334,7 @@ describe Ferrum::Network do
       expect(page.html).not_to include("Disappearing header")
 
       network.blacklist = /jquery/
-      network.clear(:traffic)
+      network.traffic.clear
       page.go_to("/url_blacklist")
 
       expect(blocked_urls.size).to eq(1)
@@ -357,7 +362,7 @@ describe Ferrum::Network do
       page.go_to("/url_blacklist")
       expect(traffic.select(&:blocked?).length).to eq(3)
 
-      network.clear(:traffic)
+      network.traffic.clear
 
       expect(traffic.select(&:blocked?).length).to eq(0)
     end

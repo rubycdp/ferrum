@@ -65,18 +65,18 @@ page.network.wait_idle!(connections: 1)
 
 Whether no more than `connections` requests are still pending.
 
-#### clear(type)
+#### clear_cache
 
-Clear page's cache or collected traffic.
-
-* type `Symbol` it is either `:traffic` or `:cache`
+Clears the browser's HTTP cache, for every page, not only this one. To forget the collected traffic, clear the
+`traffic` array itself:
 
 ```ruby
 traffic = page.network.traffic # => []
 page.go_to("https://github.com/")
 traffic.size # => 51
-page.network.clear(:traffic)
+traffic.clear
 traffic.size # => 0
+page.network.clear_cache
 ```
 
 #### on(name, &block) : `Integer`
