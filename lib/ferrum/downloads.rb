@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "ferrum/download"
+
 module Ferrum
   #
   # Tracks files downloaded by a page. Configures the browser's download
@@ -21,9 +23,9 @@ module Ferrum
     end
 
     #
-    # Returns information about all downloaded files.
+    # Every download the page started, finished or not.
     #
-    # @return [Array<Hash>]
+    # @return [Array<Download>]
     #
     def files
       @files.values
@@ -37,15 +39,15 @@ module Ferrum
     #
     # @yield The code that starts the download, e.g. clicking a link.
     #
-    # @return [Hash, nil]
-    #   The finished download, like an entry of {#files}, its `"state"` is
-    #   `"completed"` or `"canceled"`. `nil` if it doesn't finish in time.
+    # @return [Download, nil]
+    #   The finished download, {Download#completed?} or {Download#canceled?}.
+    #   `nil` if it doesn't finish in time.
     #
     # @raise [ArgumentError]
     #   If no block is given.
     #
     # @example
-    #   page.await_download { page.at_css("#download").click } # => {"suggestedFilename" => "file.pdf", ...}
+    #   page.await_download { page.at_css("#download").click }.path # => "/tmp/downloads/file.pdf"
     #
     def await_download(timeout: WAIT_TIMEOUT)
       raise ArgumentError, "await_download needs a block that starts the download" unless block_given?
@@ -66,7 +68,7 @@ module Ferrum
     #
     # @yield The code that starts the download.
     #
-    # @return [Hash]
+    # @return [Download]
     #
     # @raise [TimeoutError]
     #   If the download doesn't finish in time.
@@ -128,7 +130,7 @@ module Ferrum
     def subscribe_download_will_begin
       @page.on("Browser.downloadWillBegin") do |params|
         @idle.clear
-        @files[params["guid"]] = params
+        @files[params["guid"]] = Download.new(params)
         @waiters_mutex.synchronize { @waiters.find { |w| w[:guid].nil? }&.store(:guid, params["guid"]) }
       end
     end
@@ -141,7 +143,7 @@ module Ferrum
     # @api private
     def subscribe_download_progress
       @page.on("Browser.downloadProgress") do |params|
-        @files[params["guid"]].merge!(params)
+        @files[params["guid"]].update(params)
 
         case params["state"]
         when "completed", "canceled"

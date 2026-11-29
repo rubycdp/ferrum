@@ -114,6 +114,24 @@ module Ferrum
         @content_type ||= headers.find { |k, _| k.downcase == "content-type" }&.last&.sub(/;.*\z/, "")
       end
 
+      #
+      # Whether the response was served from the browser's disk cache.
+      #
+      # @return [Boolean]
+      #
+      def from_disk_cache?
+        @response["fromDiskCache"] == true
+      end
+
+      #
+      # Whether a service worker answered the request instead of the network.
+      #
+      # @return [Boolean]
+      #
+      def from_service_worker?
+        @response["fromServiceWorker"] == true
+      end
+
       # See https://crbug.com/883475
       # Sometimes we never get the Network.responseReceived event.
       # See https://crbug.com/764946

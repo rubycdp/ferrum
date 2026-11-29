@@ -190,7 +190,7 @@ module Ferrum
     #   page.position # => [10, 20]
     #
     def position
-      window_bounds.values_at("left", "top")
+      window_bounds.values_at(:left, :top)
     end
 
     #
@@ -246,17 +246,18 @@ module Ferrum
     end
 
     #
-    # Current window bounds.
+    # Current window bounds, in the shape {#window_bounds=} takes.
     #
-    # @return [Hash{String => (Integer, String)}]
+    # @return [Hash{Symbol => (Integer, String)}]
     #
     # @raise [TimeoutError]
     #
     # @example
-    #   page.window_bounds # => { "left": 0, "top": 1286, "width": 10, "height": 10, "windowState": "normal" }
+    #   page.window_bounds # => { left: 0, top: 1286, width: 10, height: 10, window_state: "normal" }
     #
     def window_bounds
-      command("Browser.getWindowBounds", windowId: window_id).fetch("bounds")
+      bounds = command("Browser.getWindowBounds", windowId: window_id).fetch("bounds")
+      bounds.transform_keys { |k| k == "windowState" ? :window_state : k.to_sym }
     end
 
     #

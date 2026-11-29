@@ -10,11 +10,9 @@ describe Ferrum::Downloads do
       page.await_download { page.go_to("/#{filename}") }
 
       expect(page.downloads.files.size).to eq(1)
-      expect(page.downloads.files[0]).to include("frameId" => anything,
-                                                 "guid" => anything,
-                                                 "suggestedFilename" => "attachment.pdf",
-                                                 "totalBytes" => 4911,
-                                                 "url" => anything)
+      expect(page.downloads.files[0]).to have_attributes(suggested_filename: "attachment.pdf",
+                                                         total_bytes: 4911,
+                                                         url: base_url("/attachment.pdf"))
     ensure
       FileUtils.rm_rf(save_path)
     end
@@ -26,8 +24,10 @@ describe Ferrum::Downloads do
 
       download = page.await_download { page.go_to("/#{filename}") }
 
-      expect(download).to include("suggestedFilename" => filename, "state" => "completed")
-      expect(File.exist?("#{save_path}/#{filename}")).to be true
+      expect(download).to have_attributes(suggested_filename: filename, state: :completed)
+      expect(download).to be_completed
+      expect(download.path).to eq("#{save_path}/#{filename}")
+      expect(File.exist?(download.path)).to be true
     ensure
       FileUtils.rm_rf(save_path)
     end
@@ -50,7 +50,7 @@ describe Ferrum::Downloads do
     it "returns the download the block starts" do
       page.downloads.set_behavior(save_path: save_path)
 
-      expect(page.await_download! { page.go_to("/#{filename}") }).to include("state" => "completed")
+      expect(page.await_download! { page.go_to("/#{filename}") }).to be_completed
     ensure
       FileUtils.rm_rf(save_path)
     end

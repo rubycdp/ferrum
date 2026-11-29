@@ -247,8 +247,11 @@ Once every option is back to `nil` the override is removed and Chrome sends its 
 
 #### cache=(enabled)
 
-Turns the browser cache on or off for the page's requests.
+Turns the browser cache on or off for the page's requests. `response.from_disk_cache?` tells whether a response came
+from the cache:
 
 ```ruby
 page.network.cache = false
+page.go_to("https://github.com/")
+page.network.response.from_disk_cache? # => false
 ```

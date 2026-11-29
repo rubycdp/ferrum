@@ -5,17 +5,17 @@ module Ferrum
 
     @page: Page
     @idle: Concurrency::Cell
-    @files: ::Hash[String, Hash[String, untyped]]
+    @files: ::Hash[String, Download]
     @waiters: ::Array[{ guid: String?, cell: Concurrency::Cell }]
     @waiters_mutex: ::Mutex
 
     def initialize: (Page) -> void
 
-    def files: () -> ::Array[Hash[String, untyped]]
+    def files: () -> ::Array[Download]
 
-    def await_download: (?timeout: (::Numeric | Deadline)) { () -> void } -> Hash[String, untyped]?
+    def await_download: (?timeout: (::Numeric | Deadline)) { () -> void } -> Download?
 
-    def await_download!: (?timeout: (::Numeric | Deadline)) { () -> void } -> Hash[String, untyped]
+    def await_download!: (?timeout: (::Numeric | Deadline)) { () -> void } -> Download
 
     def set_behavior: (save_path: String, ?behavior: :deny | :allow | :allowAndName | :default) -> nil
 

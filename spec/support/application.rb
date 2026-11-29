@@ -205,6 +205,15 @@ module Ferrum
         "self.addEventListener('activate', () => self.clients.claim());"
     end
 
+    get "/fetch_sw.js" do
+      content_type :js
+      "self.addEventListener('install', () => self.skipWaiting());" \
+        "self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));" \
+        "self.addEventListener('fetch', (e) => { " \
+        "if (new URL(e.request.url).pathname === '/from_service_worker') e.respondWith(new Response('from worker'));" \
+        "});"
+    end
+
     get "/:view" do |view|
       render_view view
     end

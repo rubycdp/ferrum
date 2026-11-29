@@ -1,0 +1,35 @@
+module Ferrum
+  class Download
+    STATES: ::Hash[String, :in_progress | :completed | :canceled]
+
+    @params: ::Hash[String, untyped]
+
+    def initialize: (::Hash[String, untyped] params) -> void
+
+    def guid: () -> String
+
+    def url: () -> String
+
+    def suggested_filename: () -> String
+
+    def frame_id: () -> String
+
+    def path: () -> String?
+
+    def state: () -> (:in_progress | :completed | :canceled)?
+
+    def completed?: () -> bool
+
+    def canceled?: () -> bool
+
+    def received_bytes: () -> ::Integer?
+
+    def total_bytes: () -> ::Integer?
+
+    def to_h: () -> ::Hash[String, untyped]
+
+    def update: (::Hash[String, untyped] params) -> void
+
+    def inspect: () -> String
+  end
+end

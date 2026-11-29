@@ -44,6 +44,13 @@ target = browser.service_workers.first # => #<Ferrum::Target @id="..." @type="se
 target.connected? # => false
 ```
 
+A response the service worker answered, instead of the network, reports `from_service_worker?`:
+
+```ruby
+page.evaluate(%(await (await fetch("/cached")).text()))
+page.network.response.from_service_worker? # => true
+```
+
 #### attach_target(target_id) : `Boolean`
 
 Manually attaches to a target discovered via `service_workers`. Once attached, `target.worker` returns a connected

@@ -23,6 +23,10 @@ module Ferrum
 
       def content_type: () -> untyped
 
+      def from_disk_cache?: () -> bool
+
+      def from_service_worker?: () -> bool
+
       def body_size=: (untyped size) -> untyped
 
       def body: () -> untyped

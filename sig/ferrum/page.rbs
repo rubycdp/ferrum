@@ -55,11 +55,11 @@ module Ferrum
 
     def activate: () -> nil
 
-    def position: () -> Hash[String, ::Integer]
+    def position: () -> [::Integer, ::Integer]
 
     def position=: (Hash[Symbol, ::Integer] bounds) -> Hash[String, untyped]
 
-    def window_bounds: () -> Hash[String, (::Integer | String)]
+    def window_bounds: () -> Hash[Symbol, (::Integer | String)]
 
     def window_bounds=: (Hash[Symbol, (::Integer | String)] bounds) -> Hash[String, untyped]
 
