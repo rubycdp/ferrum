@@ -1205,7 +1205,7 @@ describe Ferrum::Browser do
       Ferrum::Utils::Deprecate.reset!
 
       expect { browser.reset }
-        .to output(/browser\.reset will be removed in Ferrum 0\.23.*called from #{__FILE__}/m).to_stderr
+        .to output(/browser\.reset will be removed in Ferrum 1\.0.*called from #{__FILE__}/m).to_stderr
       expect(browser.contexts[context.id]).to be_nil
     ensure
       Ferrum::Utils::Deprecate.reset!

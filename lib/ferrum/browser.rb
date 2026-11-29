@@ -26,7 +26,7 @@ module Ferrum
   class Browser
     extend Forwardable
 
-    RESET_DEPRECATED = "browser.reset will be removed in Ferrum 0.23. Use browser.contexts.reset instead."
+    RESET_DEPRECATED = "browser.reset will be removed in Ferrum 1.0. Use browser.contexts.reset instead."
 
     delegate %i[default_context] => :contexts
     delegate %i[targets create_target page pages await_page await_page! workers service_workers
