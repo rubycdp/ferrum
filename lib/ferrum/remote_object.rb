@@ -1,5 +1,7 @@
 # frozen_string_literal: true
 
+require "ferrum/evaluatable"
+
 module Ferrum
   #
   # An opaque reference to a JavaScript value living in the browser, returned
@@ -11,8 +13,11 @@ module Ferrum
   # @example
   #   list = page.evaluate_handle("document.querySelectorAll('li')")
   #   page.evaluate("Array.from(nodes).map(n => n.textContent)", nodes: list)
+  #   list.evaluate("this.length") # => 3
   #
   class RemoteObject
+    include Evaluatable
+
     # @return [String] the CDP remote object id.
     attr_reader :remote_id
 
@@ -53,7 +58,7 @@ module Ferrum
     # @raise [TimeoutError]
     #
     def value
-      @runtime.evaluate_in(self, "this", [], {})
+      evaluate("this")
     end
 
     #

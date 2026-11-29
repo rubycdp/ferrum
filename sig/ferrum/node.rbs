@@ -1,5 +1,7 @@
 module Ferrum
   class Node
+    include Evaluatable
+
     MOVING_WAIT_DELAY: ::Float
     MOVING_CHECK_DELAY: ::Float
 
@@ -82,12 +84,6 @@ module Ferrum
     def selected: () -> ::Array[Node]
 
     def select: (*(String | ::Array[String]) values, ?by: ::Symbol) -> self
-
-    def evaluate: (untyped expression, *untyped positional, **untyped keywords) -> untyped
-
-    def evaluate_handle: (untyped expression, *untyped positional, **untyped keywords) -> untyped
-
-    def execute: (untyped expression, *untyped positional, **untyped keywords) -> self
 
     def ==: (untyped other) -> bool
 

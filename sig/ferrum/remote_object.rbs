@@ -1,5 +1,7 @@
 module Ferrum
   class RemoteObject
+    include Evaluatable
+
     attr_reader remote_id: ::String
 
     attr_reader type: ::String
