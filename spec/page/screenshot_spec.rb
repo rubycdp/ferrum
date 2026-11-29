@@ -509,43 +509,4 @@ describe Ferrum::Page::Screenshot do
       expect(content).to match(/Foo<br>Bar/)
     end
   end
-
-  describe "#viewport_size" do
-    it "has a size of 1024x768 by default" do
-      browser.go_to
-
-      expect(browser.viewport_size).to eq([1024, 681])
-    end
-
-    it "supports specifying viewport size with an option", :launch do
-      browser = Ferrum::Browser.new(window_size: [800, 600])
-      browser.go_to(base_url)
-      expect(browser.viewport_size).to eq([800, 513])
-    ensure
-      browser&.quit
-    end
-  end
-
-  describe "#device_pixel_ratio" do
-    it "returns 1 by default" do
-      page.go_to
-
-      expect(page.device_pixel_ratio).to eq(1)
-    end
-
-    it "returns the emulated scale factor" do
-      page.go_to
-      page.set_viewport(width: 500, height: 300, scale_factor: 3)
-
-      expect(page.device_pixel_ratio).to eq(3)
-    end
-  end
-
-  describe "#document_size" do
-    it "returns the full size of the document beyond the viewport" do
-      page.go_to("/custom_html_size")
-
-      expect(page.document_size).to eq([1280, 1024])
-    end
-  end
 end

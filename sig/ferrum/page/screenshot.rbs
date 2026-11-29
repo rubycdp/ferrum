@@ -13,10 +13,6 @@ module Ferrum
 
       def mhtml: (?path: untyped?) -> untyped
 
-      def viewport_size: () -> untyped
-
-      def document_size: () -> untyped
-
       private
 
       def save_file: (untyped path, untyped data) -> untyped

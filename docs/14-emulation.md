@@ -34,3 +34,27 @@ page.set_viewport(mobile: true)
 Turning touch emulation off with `mobile: false` makes Chrome reset hover and pointer media features to the
 detected input devices, which undoes `--blink-settings` overrides such as `primaryHoverType` until the next
 navigation. Leave `:mobile` out unless the page was switched to mobile before.
+
+#### viewport_size : `Array<Integer>`
+
+The width and height of the viewport, `window.innerWidth` and `window.innerHeight`.
+
+```ruby
+page.viewport_size # => [1024, 768]
+```
+
+#### device_pixel_ratio : `Float`
+
+How many physical pixels make one CSS pixel, `window.devicePixelRatio`. `set_viewport(scale_factor:)` changes it.
+
+```ruby
+page.device_pixel_ratio # => 1.0
+```
+
+#### document_size : `Array<Integer>`
+
+The scroll width and height of the whole document, including the part outside the viewport.
+
+```ruby
+page.document_size # => [1024, 4000]
+```
