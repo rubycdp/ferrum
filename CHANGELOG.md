@@ -15,6 +15,10 @@
   element under it, unlike `scroll_by` [#744]
 - `RemoteObject#evaluate`, `#evaluate_handle` and `#execute` run JavaScript with `this` bound to the handle, as on
   `Node` [#746]
+- `browser.disconnect` closes the connection and leaves the browser running, so `close`, `disconnect` and
+  `process.stop` make up a custom shutdown. `quit` still stops a browser disconnected this way [#750]
+- `browser.shutdown` asks the browser to exit, lets a launched one do so before killing it, and also shuts down a
+  remote browser, unlike `quit`. `process.stop(grace:)` waits that long before signaling [#750]
 
 ### Changed
 - A `wss://` connection to the browser verifies its certificate and host name and sends SNI, as the `https`
@@ -42,10 +46,13 @@
 - `browser.quit` and `restart` interrupted while closing the connection to a hung browser, e.g. by `Timeout.timeout`,
   still stop the browser process [#740]
 - `authorize` without a block no longer warns `NoMethodError` on every request [#745]
+- A page or worker closed outside Ferrum, e.g. by `window.close()`, drops its event callbacks instead of keeping them
+  for the rest of the browser's life [#750]
 - `:process_timeout` bounds the TLS handshake of a `wss://` connection too, a host that accepts the connection and
   never answers raises `ConnectTimeoutError` instead of hanging [#741]
 
 ### Removed
+- `page.close_connection` and `worker.close_connection`, a page's events stop once Chrome detaches it [#750]
 - `Network::AUTHORIZE_BLOCK_MISSING`, `authorize` no longer needs a block [#745]
 - `Target#page=`, a private API Cuprite no longer needs, build pages with `create_page` and set them up with
   `on_page`

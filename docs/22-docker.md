@@ -248,13 +248,13 @@ couldn't kill it:
 browser = Ferrum::Browser.new(ws_url: "ws://chrome:3000/")
 ```
 
-`#quit` closes the connection and nothing more. Whether the remote browser then shuts down is up to that service —
-most reclaim a session when its connection drops, and most have a timeout for when they do not. To ask the browser
-itself to exit rather than relying on that, use `#close`, which sends the CDP `Browser.close` command:
+`#quit` closes the connection and nothing more, the same as `#disconnect`. Whether the remote browser then shuts down
+is up to that service — most reclaim a session when its connection drops, and most have a timeout for when they do
+not. To ask the browser itself to exit rather than relying on that, use `#shutdown`, which sends the CDP
+`Browser.close` command before disconnecting:
 
 ```ruby
-browser.close
-browser.quit
+browser.shutdown
 ```
 
 ### Diagnosing

@@ -105,15 +105,6 @@ module Ferrum
       Worker.new(client, target_id: id, url: url, type: type)
     end
 
-    # Closes the WebSocket connection, without closing the target itself
-    # in the browser.
-    #
-    # @return [void]
-    def close_connection
-      @page&.close_connection
-      @worker&.close_connection
-    end
-
     # The target's id.
     #
     # @return [String]

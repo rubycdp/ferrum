@@ -30,8 +30,6 @@ module Ferrum
 
     def build_worker: () -> Worker
 
-    def close_connection: () -> void
-
     def id: () -> String
 
     def type: () -> String

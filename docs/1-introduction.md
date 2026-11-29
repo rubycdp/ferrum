@@ -128,6 +128,26 @@ thread = browser.quit(wait: false)
 thread.join # only needed if you must wait for cleanup to finish, e.g. before reusing a fixed port
 ```
 
+`#quit` only disconnects from a remote browser, one connected to with `:url` or `:ws_url`, and leaves it running.
+`#shutdown` always ends the browser: it asks Chrome to exit, waits for a launched one to do so on its own, which lets
+it save a persistent `:user_data_dir`, and only then kills what's left. It shuts a remote browser down too, so use it
+there only when nobody else is using that browser.
+
+```ruby
+browser.shutdown
+```
+
+Both are made of steps you can combine yourself: `#close` asks Chrome to exit through CDP, `#disconnect` closes the
+connections and leaves the browser running, and `process.stop` kills a launched browser and removes its temporary
+user data directory, after waiting `grace:` seconds for it to exit on its own. `#quit` is `#disconnect` followed by
+`process.stop`, `#shutdown` is the same as:
+
+```ruby
+browser.close
+browser.disconnect
+browser.process.stop(grace: 2)
+```
+
 ## Raw CDP
 
 Most `Browser` methods are shortcuts to its default page, `browser.on` included, but `browser.command` isn't: it

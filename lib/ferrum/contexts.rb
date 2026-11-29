@@ -114,23 +114,12 @@ module Ferrum
       return if context.implicit?
 
       begin
-        context.close_targets_connection
         @client.command("Target.disposeBrowserContext", timeout: @client.timeout, browserContextId: context.id)
       ensure
         @contexts.delete(context_id)
       end
 
       nil
-    end
-
-    # Closes the WebSocket connection of every target in every context,
-    # without disposing the contexts themselves.
-    #
-    # @return [void]
-    #
-    # @api private
-    def close_connections
-      @contexts.each_value(&:close_targets_connection)
     end
 
     # Disposes every context still known to the browser, closing the pages
@@ -301,6 +290,7 @@ module Ferrum
     end
 
     def forget_session(target_id, session_id)
+      @client.session(session_id).unsubscribe
       target = find_by(target_id: target_id)&.target(target_id)
       target.session_id = nil if target&.session_id == session_id
     end

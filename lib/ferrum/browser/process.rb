@@ -103,16 +103,20 @@ module Ferrum
       #   {#restart}, which always waits so the old process is fully gone
       #   before the new one starts.
       #
+      # @param [Numeric] grace
+      #   Seconds to let the browser exit on its own before it's signaled,
+      #   e.g. after `Browser.close`. See {Killer.kill}.
+      #
       # @return [Thread, nil]
       #   The background cleanup thread when `wait: false`; the caller can
       #   `#join` it if they need cleanup to have finished, e.g. before
       #   process exit or before reusing a fixed port. `nil` when `wait:
       #   true`.
       #
-      def stop(wait: true)
-        return sync_stop if wait
+      def stop(wait: true, grace: 0)
+        return sync_stop(grace) if wait
 
-        async_stop
+        async_stop(grace)
       end
 
       #
@@ -148,9 +152,9 @@ module Ferrum
         ObjectSpace.define_finalizer(self, Killer.finalizer([@pid, @xvfb&.pid], @user_data_dir))
       end
 
-      def sync_stop
+      def sync_stop(grace)
         if @pid
-          Killer.kill(@pid)
+          Killer.kill(@pid, grace: grace)
           Killer.kill(@xvfb.pid) if @xvfb&.pid
           @pid = nil
         end
@@ -167,7 +171,7 @@ module Ferrum
       # background thread. The finalizer is left in place as a backup until
       # that thread finishes, in case the process exits before it does.
       #
-      def async_stop
+      def async_stop(grace)
         pid = @pid
         xvfb_pid = @xvfb&.pid
         user_data_dir = @user_data_dir
@@ -175,7 +179,7 @@ module Ferrum
         @pid = @user_data_dir = nil
 
         Utils::Thread.spawn do
-          Killer.kill(pid) if pid
+          Killer.kill(pid, grace: grace) if pid
           Killer.kill(xvfb_pid) if xvfb_pid
           output.close
           Killer.remove_directory(user_data_dir) if user_data_dir

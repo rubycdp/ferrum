@@ -44,7 +44,7 @@ module Ferrum
 
       def start: () -> void
 
-      def stop: (?wait: bool) -> Thread?
+      def stop: (?wait: bool, ?grace: ::Numeric) -> Thread?
 
       def restart: () -> void
 
@@ -54,9 +54,9 @@ module Ferrum
 
       def spawn_browser: (IO io) -> void
 
-      def sync_stop: () -> nil
+      def sync_stop: (::Numeric grace) -> nil
 
-      def async_stop: () -> Thread
+      def async_stop: (::Numeric grace) -> Thread
 
       def remove_user_data_dir: () -> void
 

@@ -12,7 +12,9 @@ module Ferrum
 
         REMOVE_DIR_RETRY_DELAY: ::Float
 
-        def self.kill: (::Integer pid) -> void
+        def self.kill: (::Integer pid, ?grace: ::Numeric) -> void
+
+        def self.taskkill: (::Integer pid, ::Numeric grace) -> void
 
         def self.wait_reaped: (::Integer pid, ?timeout: ::Float) -> ::Integer?
 

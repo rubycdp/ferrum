@@ -138,7 +138,7 @@ module Ferrum
     end
 
     #
-    # Closes the page's target and its underlying client connection.
+    # Closes the page's target in the browser.
     #
     # @return [nil]
     #
@@ -147,17 +147,7 @@ module Ferrum
     #
     def close
       client.notify("Target.closeTarget", targetId: @target_id)
-      close_connection
       nil
-    end
-
-    #
-    # Closes the underlying client connection only, without closing the
-    # target itself. Useful when you want to detach from a page without
-    # ending the browser tab it represents.
-    #
-    def close_connection
-      client&.close
     end
 
     #

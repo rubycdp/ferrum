@@ -30,8 +30,6 @@ module Ferrum
 
     def close: () -> nil
 
-    def close_connection: () -> void
-
     def inspect: () -> ::String
 
     private
