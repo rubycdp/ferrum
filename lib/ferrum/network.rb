@@ -19,6 +19,8 @@ module Ferrum
   class Network
     WAIT_INTERVAL = 0.05
     CLEAR_TYPE = %i[traffic cache].freeze
+    CLEAR_DEPRECATED = "network.clear will be removed in Ferrum 1.0. Use network.traffic.clear or " \
+                       "network.clear_cache instead."
     EMULATE_KEYS = %i[user_agent accept_language platform metadata].freeze
     METADATA_REQUIRED = %i[platform platform_version architecture model mobile].freeze
     METADATA_OPTIONAL = %i[brands full_version_list full_version bitness wow64 form_factors].freeze
@@ -40,6 +42,7 @@ module Ferrum
     # @example
     #   browser.go_to("https://github.com/")
     #   browser.network.traffic # => [#<Ferrum::Network::Exchange, ...]
+    #   browser.network.traffic.clear
     attr_reader :traffic
 
     def initialize(page)
@@ -179,6 +182,8 @@ module Ferrum
     #
     # Clear browser's cache or collected traffic.
     #
+    # @deprecated Use `traffic.clear` or {#clear_cache}.
+    #
     # @param [:traffic, :cache] type
     #   The type of traffic to clear.
     #
@@ -186,22 +191,26 @@ module Ferrum
     #
     # @raise [TimeoutError]
     #
-    # @example
-    #   traffic = browser.network.traffic # => []
-    #   browser.go_to("https://github.com/")
-    #   traffic.size # => 51
-    #   browser.network.clear(:traffic)
-    #   traffic.size # => 0
-    #
     def clear(type)
       raise ArgumentError, ":type should be #{CLEAR_TYPE.map(&:inspect).join(' | ')}" unless CLEAR_TYPE.include?(type)
 
-      if type == :traffic
-        @traffic.clear
-      else
-        @page.command("Network.clearBrowserCache")
-      end
+      Utils::Deprecate.warn(CLEAR_DEPRECATED, user_code: true)
+      type == :traffic ? @traffic.clear : clear_cache
+      nil
+    end
 
+    #
+    # Clears the browser's HTTP cache, for every page, not only this one.
+    #
+    # @return [nil]
+    #
+    # @raise [TimeoutError]
+    #
+    # @example
+    #   browser.network.clear_cache
+    #
+    def clear_cache
+      @page.command("Network.clearBrowserCache")
       nil
     end
 

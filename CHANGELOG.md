@@ -1,6 +1,7 @@
 ## [Unreleased](https://github.com/rubycdp/ferrum/compare/v0.21.0...main) ##
 
 ### Added
+- `network.clear_cache` clears the browser's HTTP cache [#749]
 - `:ssl_context` for connecting to the browser at an `https` `:url` or a `wss` `:ws_url` with your own TLS settings [#742]
 - `new_window:` for `create_target` and `create_page` of a context and of the browser opens a window instead of a tab
 - `close_target` of a context and of the browser closes a target and removes it from the context at once, so
@@ -30,6 +31,7 @@
   `debug_url` raise `Ferrum::Error`. Errors that had no message or a misleading one say what's missing now [#557]
 
 ### Deprecated
+- `network.clear`, will be removed in 1.0. Use `network.traffic.clear` or `network.clear_cache` [#749]
 - `browser.reset`, will be removed in 1.0. Use `browser.contexts.reset` [#748]
 
 ### Fixed
