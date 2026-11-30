@@ -397,10 +397,6 @@ module Ferrum
     # @param [String] method
     #   The CDP method name, e.g. `"Page.navigate"`.
     #
-    # @param [Boolean] slowmoable
-    #   Whether to sleep for `Browser::Options#slowmo` seconds before sending
-    #   the command.
-    #
     # @param [Numeric, Deadline, nil] timeout
     #   Overrides the timeout this command's response is bound by. Defaults
     #   to the page's `timeout`. Callers with their own budget (e.g. `#pdf`/
@@ -416,10 +412,10 @@ module Ferrum
     # @example
     #   page.command("Runtime.evaluate", expression: "1 + 1")
     #
-    def command(method, slowmoable: false, timeout: nil, **params)
+    def command(method, timeout: nil, **params)
       raise ArgumentError, "wait: is removed, wrap #{method} in await_navigation instead" if params.key?(:wait)
 
-      sleep(@options.slowmo) if slowmoable && @options.slowmo.positive?
+      sleep(@options.slowmo) if params.delete(:slowmoable) && @options.slowmo.positive?
       client.command(method, timeout: Deadline.wrap(timeout || self.timeout), **params)
     end
 
