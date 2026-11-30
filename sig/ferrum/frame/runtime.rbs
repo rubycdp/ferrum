@@ -40,10 +40,6 @@ module Ferrum
 
       def call_function: (::String declaration, ::Array[untyped] values, ::Hash[::Symbol, untyped] target, ::Hash[::Symbol, untyped] serialization, Deadline deadline) -> untyped
 
-      def thenable?: (::Hash[::String, untyped] result) -> bool
-
-      def await_promise: (::Hash[::String, untyped] promise, ::Hash[::Symbol, untyped] serialization, Deadline deadline) -> ::Hash[::String, untyped]
-
       def call_target: ((Node | RemoteObject)? on, Deadline deadline) -> ::Hash[::Symbol, untyped]
 
       def handle_error: (untyped response, ?::String? declaration) -> void

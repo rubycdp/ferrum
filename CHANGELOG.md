@@ -24,6 +24,13 @@
 - `context.downloads` lists and awaits the downloads of every page in the context [#753]
 
 ### Changed
+- `evaluate` awaits a returned promise in the same CDP call, so an object result crosses the socket once instead of
+  twice, and an awaited script takes one call
+- A command cut off by a navigation, such as a script awaiting a promise, raises
+  `Ferrum::ExecutionContextDestroyedError` instead of `Ferrum::NodeNotFoundError`, or a plain `Ferrum::BrowserError` in
+  an iframe, as no node is involved. It isn't retried
+- A `Node` or `RemoteObject` argument from a previous page or another isolated world raises
+  `Ferrum::ForeignObjectError` instead of `Ferrum::NodeNotFoundError`
 - `downloads.files` and `await_download` return `Ferrum::Download` objects instead of event hashes, with `path`
   where Chrome saved the file, `state`, `completed?`, `suggested_filename` and `to_h` for the raw params [#751]
 - `window_bounds` returns the shape `window_bounds=` takes, symbol keys and `window_state:`, instead of CDP's string
@@ -50,6 +57,8 @@
 - `browser.reset`, will be removed in 1.0. Use `browser.contexts.reset` [#748]
 
 ### Fixed
+- `evaluate` of a script that starts a navigation and returns an object raised `NoExecutionContextError`, it returns
+  the object now
 - `keyboard.type` and `node.type` type `\n` in a string as Enter, it was dropped
 - A failed `Browser.new` interrupted while it cleans up, e.g. by `Timeout.timeout`, closes the socket, stops its
   threads and the browser process instead of leaking them [#738]

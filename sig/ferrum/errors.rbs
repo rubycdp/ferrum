@@ -108,6 +108,13 @@ module Ferrum
     def initialize: (?Hash[String, untyped]? response) -> void
   end
 
+  class ForeignObjectError < BrowserError
+  end
+
+  class ExecutionContextDestroyedError < BrowserError
+    def initialize: (Hash[String, untyped] response) -> void
+  end
+
   class JavaScriptError < BrowserError
     attr_reader class_name: String?
 

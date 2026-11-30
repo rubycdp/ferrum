@@ -281,6 +281,21 @@ module Ferrum
     end
   end
 
+  # Raised when a {Node} or {RemoteObject} passed to JavaScript belongs to
+  # another execution context than the one the script runs in: a previous
+  # page, or another isolated world.
+  class ForeignObjectError < BrowserError; end
+
+  # Raised when the page navigates or closes, or the frame goes away, while a
+  # command is running, e.g. while an evaluated script awaits a promise. The
+  # command isn't retried, as it may have already taken effect.
+  class ExecutionContextDestroyedError < BrowserError
+    def initialize(response)
+      super(response.merge("message" => "The execution context was destroyed while the command was running, most " \
+                                        "likely because of a navigation"))
+    end
+  end
+
   # Raised when JavaScript evaluated in the page throws an exception. Carries
   # the JS exception's class name, message, and stack trace.
   class JavaScriptError < BrowserError
