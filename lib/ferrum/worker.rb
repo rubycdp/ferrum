@@ -72,6 +72,10 @@ module Ferrum
 
     # Workers have a single execution context and no navigable document, so
     # there's nothing for {Network} to check requests against.
+    #
+    # @return [nil]
+    #
+    # @api private
     def main_frame
       nil
     end

@@ -75,7 +75,7 @@ module Ferrum
 
     def window_id: () -> ::Integer
 
-    def command: (String method, ?slowmoable: bool, ?timeout: (::Numeric | Deadline)?, **untyped) -> Hash[String, untyped]
+    def command: (String method, ?timeout: (::Numeric | Deadline)?, **untyped) -> Hash[String, untyped]
 
     def on: (:dialog) { (Dialog) -> void } -> Integer
           | (:console) { (Console::Message) -> void } -> Integer
