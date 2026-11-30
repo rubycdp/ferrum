@@ -2,6 +2,8 @@ module Ferrum
   class Context
     attr_reader id: String
 
+    attr_reader downloads: Downloads
+
     def targets: () -> Hash[String, Target]
 
     @id: String
@@ -13,6 +15,7 @@ module Ferrum
     @page_waiters_mutex: ::Mutex
     @default_target: Target?
     @cookies: Cookies
+    @downloads: Downloads
 
     def initialize: (Client, Contexts, String, ?implicit: bool) -> void
 

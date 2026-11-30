@@ -57,7 +57,7 @@ Ferrum::Browser.new(options)
       context that trusts your own certificate, or one with `verify_mode`
       `OpenSSL::SSL::VERIFY_NONE` to skip verification.
     * `:proxy` (Hash) - Specify proxy settings, [read more](/docs/ferrum/proxy)
-    * `:save_path` (String) - Path to save attachments with [Content-Disposition](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Disposition) header.
+    * `:save_path` (String) - Where every context saves downloaded files, see [Downloads](/docs/ferrum/downloads).
     * `:env` (Hash) - Environment variables you'd like to pass through to the process
 
 ## Logging

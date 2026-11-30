@@ -30,12 +30,12 @@ module Ferrum
 
     delegate %i[default_context] => :contexts
     delegate %i[targets create_target page pages await_page await_page! workers service_workers
-                attach_target close_target cookies] => :default_context
+                attach_target close_target cookies downloads] => :default_context
     delegate %i[go_to go_to! back back! forward forward! refresh refresh! stop
                 await_navigation await_navigation! await_download await_download! wait_until wait_until!
                 at_css at_xpath css xpath wait_css wait_css! wait_xpath wait_xpath!
                 url title html doctype content=
-                headers network console accessibility downloads tracing
+                headers network console accessibility tracing
                 mouse keyboard
                 screenshot pdf mhtml viewport_size device_pixel_ratio document_size
                 start_screencast stop_screencast

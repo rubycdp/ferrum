@@ -1,165 +1,78 @@
 # frozen_string_literal: true
 
 require "ferrum/download"
+require "ferrum/downloads/collection"
 
 module Ferrum
   #
-  # Tracks files downloaded by a page. Configures the browser's download
-  # behavior/destination via {#set_behavior}, subscribes to the
-  # `Browser.downloadWillBegin`/`Browser.downloadProgress` CDP events to
-  # record their progress in {#files}, and lets callers block until the
-  # current download finishes via {#wait}.
+  # The downloads of a {Context}: where and whether its pages save files, set
+  # with {#set_behavior}, and every file any of its pages downloads.
+  # `page.downloads` has only the downloads of one page.
   #
   class Downloads
-    WAIT_TIMEOUT = 5
-    VALID_BEHAVIOR = %i[deny allow allowAndName default].freeze
+    include Collection
 
-    def initialize(page)
-      @page = page
-      @idle = Concurrency::Cell.set(true)
-      @files = {}
-      @waiters = []
-      @waiters_mutex = Mutex.new
+    BEHAVIORS = { deny: "deny", allow: "allow", allow_and_name: "allowAndName", default: "default" }.freeze
+    PATH_BEHAVIORS = %i[allow allow_and_name].freeze
+
+    #
+    # @param [Client] client
+    #
+    # @param [String, nil] context_id
+    #   `nil` for the browser's implicit context.
+    #
+    # @api private
+    #
+    def initialize(client, context_id)
+      @client = client
+      @context_id = context_id
+      init_collection
     end
 
     #
-    # Every download the page started, finished or not.
+    # Sets where and whether every page of the context saves the files it downloads.
     #
-    # @return [Array<Download>]
+    # @param [String, nil] save_path
+    #   Absolute path to the directory downloads are saved to, required for
+    #   `:allow` and `:allow_and_name`.
     #
-    def files
-      @files.values
-    end
-
-    #
-    # Runs the block and waits for the download it starts to finish.
-    #
-    # @param [Numeric, Deadline] timeout
-    #   How long the block and the download may take together, in seconds.
-    #
-    # @yield The code that starts the download, e.g. clicking a link.
-    #
-    # @return [Download, nil]
-    #   The finished download, {Download#completed?} or {Download#canceled?}.
-    #   `nil` if it doesn't finish in time.
-    #
-    # @raise [ArgumentError]
-    #   If no block is given.
-    #
-    # @example
-    #   page.await_download { page.at_css("#download").click }.path # => "/tmp/downloads/file.pdf"
-    #
-    def await_download(timeout: WAIT_TIMEOUT)
-      raise ArgumentError, "await_download needs a block that starts the download" unless block_given?
-
-      deadline = Deadline.wrap(timeout)
-      waiter = { guid: nil, cell: Concurrency::Cell.new }
-      @waiters_mutex.synchronize { @waiters << waiter }
-      yield
-      waiter[:cell].value if waiter[:cell].wait(deadline)
-    ensure
-      @waiters_mutex.synchronize { @waiters.delete(waiter) }
-    end
-
-    #
-    # Same as {#await_download}, but raises if the download doesn't finish in time.
-    #
-    # @param [Numeric, Deadline] timeout
-    #
-    # @yield The code that starts the download.
-    #
-    # @return [Download]
-    #
-    # @raise [TimeoutError]
-    #   If the download doesn't finish in time.
-    #
-    # @raise [ArgumentError]
-    #   If no block is given.
-    #
-    def await_download!(timeout: WAIT_TIMEOUT, &)
-      await_download(timeout: timeout, &) || raise(TimeoutError)
-    end
-
-    #
-    # Sets the browser's download behavior and destination directory.
-    #
-    # @param [String] save_path
-    #   Absolute path to the directory downloads should be saved to.
-    #
-    # @param [:deny, :allow, :allowAndName, :default] behavior
-    #   Whether/how to allow downloads.
+    # @param [:deny, :allow, :allow_and_name, :default] behavior
+    #   `:allow_and_name` names every file after its {Download#guid},
+    #   `:default` is Chrome's own behavior.
     #
     # @return [nil]
     #
-    # @raise [ArgumentError] if the behavior is unknown or the path isn't absolute.
+    # @raise [ArgumentError]
+    #   If the behavior is unknown, or the path is missing or isn't absolute.
     #
     # @raise [TimeoutError]
     #
-    def set_behavior(save_path:, behavior: :allow)
-      unless VALID_BEHAVIOR.include?(behavior.to_sym)
-        raise ArgumentError, "Unknown behavior #{behavior.inspect}, use #{VALID_BEHAVIOR.map(&:inspect).join(' | ')}"
-      end
-      raise ArgumentError, "Supply absolute path for `:save_path` option" unless Pathname.new(save_path.to_s).absolute?
+    # @example
+    #   browser.downloads.set_behavior(save_path: "/tmp/downloads")
+    #   context.downloads.set_behavior(behavior: :deny)
+    #
+    def set_behavior(save_path: nil, behavior: :allow)
+      validate_behavior(save_path, behavior.to_sym)
 
-      options = { browserContextId: @page.context_id } if @page.context_id
-      @page.command("Browser.setDownloadBehavior",
-                    **Hash(options),
-                    downloadPath: save_path,
-                    behavior: behavior,
-                    eventsEnabled: true)
+      params = { behavior: BEHAVIORS[behavior.to_sym], eventsEnabled: true }
+      params[:downloadPath] = save_path if save_path
+      params[:browserContextId] = @context_id if @context_id
+      @client.command("Browser.setDownloadBehavior", timeout: @client.timeout, **params)
       nil
-    end
-
-    #
-    # Subscribes to download related CDP events.
-    #
-    # @return [void]
-    #
-    # @api private
-    def subscribe
-      subscribe_download_will_begin
-      subscribe_download_progress
-    end
-
-    #
-    # Subscribes to the `Browser.downloadWillBegin` event to track new downloads.
-    #
-    # @return [void]
-    #
-    # @api private
-    def subscribe_download_will_begin
-      @page.on("Browser.downloadWillBegin") do |params|
-        @idle.clear
-        @files[params["guid"]] = Download.new(params)
-        @waiters_mutex.synchronize { @waiters.find { |w| w[:guid].nil? }&.store(:guid, params["guid"]) }
-      end
-    end
-
-    #
-    # Subscribes to the `Browser.downloadProgress` event to track download state.
-    #
-    # @return [void]
-    #
-    # @api private
-    def subscribe_download_progress
-      @page.on("Browser.downloadProgress") do |params|
-        @files[params["guid"]].update(params)
-
-        case params["state"]
-        when "completed", "canceled"
-          @idle.set(true)
-          finish_waiters(params["guid"])
-        else
-          @idle.clear
-        end
-      end
     end
 
     private
 
-    def finish_waiters(guid)
-      waiters = @waiters_mutex.synchronize { @waiters.select { |w| w[:guid] == guid } }
-      waiters.each { |w| w[:cell].set(@files[guid]) }
+    def validate_behavior(save_path, behavior)
+      unless BEHAVIORS.key?(behavior)
+        raise ArgumentError, "Unknown behavior #{behavior.inspect}, use #{BEHAVIORS.keys.map(&:inspect).join(' | ')}"
+      end
+
+      if save_path.nil?
+        raise ArgumentError, "Supply `:save_path` for #{behavior.inspect}" if PATH_BEHAVIORS.include?(behavior)
+      elsif !Pathname.new(save_path.to_s).absolute?
+        raise ArgumentError, "Supply absolute path for `:save_path` option"
+      end
     end
   end
 end
