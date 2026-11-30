@@ -1571,7 +1571,7 @@ describe Ferrum::Browser do
     it "returns the window bounds of the page" do
       browser.window_bounds = { width: 800, height: 600 }
 
-      expect(browser.window_bounds).to include("width" => 800, "height" => 600)
+      expect(browser.window_bounds).to include(width: 800, height: 600)
     end
   end
 

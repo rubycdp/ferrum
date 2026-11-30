@@ -15,12 +15,18 @@
   element under it, unlike `scroll_by` [#744]
 - `RemoteObject#evaluate`, `#evaluate_handle` and `#execute` run JavaScript with `this` bound to the handle, as on
   `Node` [#746]
+- `Network::Response#from_disk_cache?` and `#from_service_worker?` tell whether a response came from the disk cache or
+  a service worker [#751]
 - `browser.disconnect` closes the connection and leaves the browser running, so `close`, `disconnect` and
   `process.stop` make up a custom shutdown. `quit` still stops a browser disconnected this way [#750]
 - `browser.shutdown` asks the browser to exit, lets a launched one do so before killing it, and also shuts down a
   remote browser, unlike `quit`. `process.stop(grace:)` waits that long before signaling [#750]
 
 ### Changed
+- `downloads.files` and `await_download` return `Ferrum::Download` objects instead of event hashes, with `path`
+  where Chrome saved the file, `state`, `completed?`, `suggested_filename` and `to_h` for the raw params [#751]
+- `window_bounds` returns the shape `window_bounds=` takes, symbol keys and `window_state:`, instead of CDP's string
+  keys and `"windowState"` [#751]
 - A `wss://` connection to the browser verifies its certificate and host name and sends SNI, as the `https`
   `/json/version` request already did. A self-signed browser needs `:ssl_context`, see the option [#742]
 - `User-Agent` and `Accept-Language` set through `headers` are only sent with requests, they no longer change what

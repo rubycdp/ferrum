@@ -6,26 +6,38 @@ sidebar_position: 8
 
 `page.downloads`
 
-#### files `Array<Hash>`
+#### files `Array<Ferrum::Download>`
 
-Returns all information about downloaded files as a `Hash`.
+Every download the page started, finished or not.
 
 ```ruby
 page.go_to("http://localhost/attachment.pdf")
-page.downloads.files # => [{"frameId"=>"E3316DF1B5383D38F8ADF7485005FDE3", "guid"=>"11a68745-98ac-4d54-9b57-9f9016c268b3", "url"=>"http://localhost/attachment.pdf", "suggestedFilename"=>"attachment.pdf", "totalBytes"=>4911, "receivedBytes"=>4911, "state"=>"completed"}]
+page.downloads.files # => [#<Ferrum::Download @guid="11a68745-..." @suggested_filename="attachment.pdf" @state=:completed>]
 ```
 
-#### await_download(timeout: 5) { } : `Hash` | `nil`
+#### await_download(timeout: 5) { } : `Ferrum::Download` | `nil`
 
-Runs the block and waits for the download it starts to finish. Returns the download, like an entry of `files`, its
-`"state"` is `"completed"` or `"canceled"`. Returns `nil` if it doesn't finish within `timeout`, 5 seconds by
-default. `await_download!` raises `Ferrum::TimeoutError` instead. Also on `page`.
+Runs the block and waits for the download it starts to finish, `completed?` or `canceled?`. Returns `nil` if it
+doesn't finish within `timeout`, 5 seconds by default. `await_download!` raises `Ferrum::TimeoutError` instead. Also on
+`page`.
 
 ```ruby
 page.go_to("http://localhost/page")
-page.await_download { page.at_css("#download").click } # => {"suggestedFilename"=>"attachment.pdf", "state"=>"completed", ...}
+download = page.await_download { page.at_css("#download").click }
+download.path # => "/tmp/attachment.pdf"
 page.await_download! { page.go_to("http://localhost/attachment.pdf") }
 ```
+
+#### Ferrum::Download
+
+* `guid` `String` the download's id
+* `url` `String` where the file is downloaded from
+* `suggested_filename` `String` the name the server or the link suggested
+* `frame_id` `String` the frame that started the download
+* `path` `String | nil` where Chrome saved the file once it's completed, named after `guid` with `behavior: :allowAndName`
+* `state` `Symbol | nil` `:in_progress`, `:completed` or `:canceled`, with `completed?` and `canceled?`
+* `received_bytes`, `total_bytes` `Integer | nil`
+* `to_h` `Hash` the raw CDP event params
 
 #### set_behavior(\*\*options)
 

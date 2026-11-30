@@ -232,18 +232,18 @@ describe Ferrum::Network do
       page.go_to("/cacheable")
       expect(traffic.length).to eq(1)
       expect(network.status).to eq(200)
-      expect(last_exchange.response.params.dig("response", "fromDiskCache")).to be_falsey
+      expect(last_exchange.response.from_disk_cache?).to be(false)
 
       page.at_xpath("//a").click
       expect(traffic.length).to eq(2)
       expect(network.status).to eq(200)
-      expect(last_exchange.response.params.dig("response", "fromDiskCache")).to be_truthy
+      expect(last_exchange.response.from_disk_cache?).to be(true)
 
       page.network.clear_cache
       page.at_xpath("//a").click
       expect(traffic.length).to eq(3)
       expect(network.status).to eq(200)
-      expect(last_exchange.response.params.dig("response", "fromDiskCache")).to be_falsey
+      expect(last_exchange.response.from_disk_cache?).to be(false)
     end
   end
 
@@ -737,14 +737,14 @@ describe Ferrum::Network do
     it "loads resources from the network when the cache is off" do
       network.cache = false
 
-      expect(cached_on_second_visit?).to be_falsey
+      expect(cached_on_second_visit?).to be(false)
     end
 
     it "loads resources from the cache when the cache is back on" do
       network.cache = false
       network.cache = true
 
-      expect(cached_on_second_visit?).to be_truthy
+      expect(cached_on_second_visit?).to be(true)
     end
   end
 
@@ -752,6 +752,6 @@ describe Ferrum::Network do
     page.go_to("/cacheable")
     page.at_xpath("//a").click
     expect(traffic.length).to eq(2)
-    last_exchange.response.params.dig("response", "fromDiskCache")
+    last_exchange.response.from_disk_cache?
   end
 end

@@ -71,7 +71,7 @@ describe Ferrum::Page do
     it "resizes the window" do
       page.window_bounds = { width: 800, height: 600 }
 
-      expect(page.window_bounds).to include("width" => 800, "height" => 600)
+      expect(page.window_bounds).to include(width: 800, height: 600)
     end
 
     it "changes the window state" do
@@ -79,19 +79,28 @@ describe Ferrum::Page do
 
       page.window_bounds = { window_state: "fullscreen" }
 
-      expect(page.window_bounds["windowState"]).to eq("fullscreen")
+      expect(page.window_bounds[:window_state]).to eq("fullscreen")
     end
   end
 
   describe "#window_bounds" do
     it "returns the bounds and state of the window" do
       expect(page.window_bounds).to include(
-        "left" => an_instance_of(Integer),
-        "top" => an_instance_of(Integer),
-        "width" => an_instance_of(Integer),
-        "height" => an_instance_of(Integer),
-        "windowState" => "normal"
+        left: an_instance_of(Integer),
+        top: an_instance_of(Integer),
+        width: an_instance_of(Integer),
+        height: an_instance_of(Integer),
+        window_state: "normal"
       )
+    end
+
+    it "returns bounds the writer takes back" do
+      page.window_bounds = { left: 30, top: 40, width: 800, height: 600 }
+      bounds = page.window_bounds
+
+      page.window_bounds = bounds
+
+      expect(page.window_bounds).to eq(bounds)
     end
   end
 

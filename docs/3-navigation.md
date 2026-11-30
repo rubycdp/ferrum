@@ -150,12 +150,12 @@ Set window bounds
 browser.window_bounds = { left: 10, top: 20, width: 1024, height: 768, window_state: "normal" }
 ```
 
-#### window_bounds : `Hash<String, Integer | String>`
+#### window_bounds : `Hash<Symbol, Integer | String>`
 
 Get window bounds
 
 ```ruby
-browser.window_bounds # => { "left": 0, "top": 1286, "width": 10, "height": 10, "windowState": "normal" }
+browser.window_bounds # => { left: 0, top: 1286, width: 10, height: 10, window_state: "normal" }
 ```
 
 #### window_id : `Integer`

@@ -110,6 +110,44 @@ describe Ferrum::Network::Response do
     end
   end
 
+  describe "#from_disk_cache?" do
+    it "returns true for a response served from the disk cache" do
+      page.go_to("/cacheable")
+      page.at_xpath("//a").click
+
+      expect(last_exchange.response.from_disk_cache?).to be(true)
+    end
+
+    it "returns false for a response loaded from the network" do
+      page.network.clear_cache
+      page.go_to("/cacheable")
+
+      expect(last_exchange.response.from_disk_cache?).to be(false)
+    end
+  end
+
+  describe "#from_service_worker?" do
+    it "returns true for a response a service worker answered" do
+      page.go_to
+      page.execute(<<~JS, timeout: 5)
+        await navigator.serviceWorker.register("/fetch_sw.js");
+        await navigator.serviceWorker.ready;
+        while (!navigator.serviceWorker.controller) await new Promise((r) => setTimeout(r, 50));
+      JS
+
+      page.evaluate(%(await (await fetch("/from_service_worker")).text()), timeout: 5)
+
+      expect(last_exchange.response.url).to eq(base_url("/from_service_worker"))
+      expect(last_exchange.response.from_service_worker?).to be(true)
+    end
+
+    it "returns false for a response loaded from the network" do
+      page.go_to
+
+      expect(last_exchange.response.from_service_worker?).to be(false)
+    end
+  end
+
   describe "#body!" do
     it "gets response body" do
       page.go_to("/with_js")
