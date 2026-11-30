@@ -56,7 +56,7 @@ module Ferrum
 
     #
     # Where the file was saved, as Chrome reports it once the download is
-    # completed. With `behavior: :allowAndName` it's named after {#guid}.
+    # completed. With `behavior: :allow_and_name` it's named after {#guid}.
     #
     # @return [String, nil]
     #

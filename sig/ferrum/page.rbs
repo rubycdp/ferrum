@@ -25,7 +25,7 @@ module Ferrum
     attr_reader accessibility: Accessibility
     attr_reader headers: Headers
     attr_reader cookies: Page::Cookies
-    attr_reader downloads: Downloads
+    attr_reader downloads: Page::Downloads
     attr_reader document_version: ::Integer
     attr_reader client: (Client | SessionClient)
 
@@ -44,7 +44,7 @@ module Ferrum
     @network: Network
     @console: Console
     @tracing: Page::Tracing
-    @downloads: Downloads
+    @downloads: Page::Downloads
     @document_version: ::Integer
 
     def initialize: ((Client | SessionClient) client, context_id: String?, target_id: String, ?proxy: { host: String, port: ::Integer, user: String?, password: String? }?) -> void

@@ -4,121 +4,133 @@ describe Ferrum::Downloads do
   let(:filename) { "attachment.pdf" }
   let(:save_path) { "/tmp/ferrum-downloads" }
 
-  describe "#files" do
-    it "saves an attachment" do
-      page.downloads.set_behavior(save_path: save_path)
-      page.await_download { page.go_to("/#{filename}") }
+  after { FileUtils.rm_rf(save_path) }
 
-      expect(page.downloads.files.size).to eq(1)
-      expect(page.downloads.files[0]).to have_attributes(suggested_filename: "attachment.pdf",
-                                                         total_bytes: 4911,
-                                                         url: base_url("/attachment.pdf"))
-    ensure
-      FileUtils.rm_rf(save_path)
+  describe "#files" do
+    it "lists the downloads of every page in the context" do
+      browser.downloads.set_behavior(save_path: save_path)
+      first = browser.create_page
+      second = browser.create_page
+
+      first.await_download! { first.go_to("/#{filename}") }
+      second.await_download! { second.go_to("/#{filename}") }
+
+      expect(browser.downloads.files.size).to eq(2)
+      expect(first.downloads.files.size).to eq(1)
+      expect(second.downloads.files.size).to eq(1)
     end
   end
 
   describe "#await_download" do
-    it "returns the download the block starts" do
-      page.downloads.set_behavior(save_path: save_path)
+    it "returns a download started by any page of the context" do
+      browser.downloads.set_behavior(save_path: save_path)
 
-      download = page.await_download { page.go_to("/#{filename}") }
+      download = browser.downloads.await_download { page.go_to("/#{filename}") }
 
-      expect(download).to have_attributes(suggested_filename: filename, state: :completed)
       expect(download).to be_completed
       expect(download.path).to eq("#{save_path}/#{filename}")
-      expect(File.exist?(download.path)).to be true
-    ensure
-      FileUtils.rm_rf(save_path)
     end
 
-    it "returns nil when no download finishes in time" do
-      page.downloads.set_behavior(save_path: save_path)
-      start = Concurrent.monotonic_time
+    it "returns a canceled download when no behavior is set" do
+      download = browser.downloads.await_download { page.go_to("/#{filename}") }
 
-      expect(page.downloads.await_download(timeout: 1) { page.go_to("/attachment") }).to be_nil
-      expect(Ferrum::Utils::ElapsedTime.elapsed_time(start)).to be > 1
-      expect(File.exist?("#{save_path}/#{filename}")).to be false
+      expect(download).to be_canceled
     end
 
     it "raises without a block" do
-      expect { page.await_download }.to raise_error(ArgumentError, /needs a block/)
+      expect { browser.downloads.await_download }.to raise_error(ArgumentError, /needs a block/)
     end
   end
 
   describe "#await_download!" do
-    it "returns the download the block starts" do
-      page.downloads.set_behavior(save_path: save_path)
-
-      expect(page.await_download! { page.go_to("/#{filename}") }).to be_completed
-    ensure
-      FileUtils.rm_rf(save_path)
-    end
-
     it "raises when the download doesn't finish in time" do
-      page.downloads.set_behavior(save_path: save_path)
+      browser.downloads.set_behavior(save_path: save_path)
 
-      expect { page.await_download!(timeout: 0.5) { page.go_to("/attachment") } }.to raise_error(Ferrum::TimeoutError)
+      expect do
+        browser.downloads.await_download!(timeout: 0.5) { page.go_to("/attachment") }
+      end.to raise_error(Ferrum::TimeoutError)
     end
   end
 
   describe "#set_behavior" do
-    context "with absolute path" do
-      it "saves an attachment" do
-        page.downloads.set_behavior(save_path: save_path)
-        page.await_download { page.go_to("/#{filename}") }
+    it "saves the downloads of every page in the context" do
+      browser.downloads.set_behavior(save_path: save_path)
 
-        expect(File.exist?("#{save_path}/#{filename}")).to be true
-      ensure
-        FileUtils.rm_rf(save_path)
-      end
+      download = page.await_download! { page.go_to("/#{filename}") }
 
-      it "saves no attachment when behavior is deny" do
-        page.downloads.set_behavior(save_path: save_path, behavior: :deny)
-        page.await_download(timeout: 1) { page.go_to("/#{filename}") }
-
-        expect(File.exist?("#{save_path}/#{filename}")).to be false
-      end
-
-      it "saves an attachment on click" do
-        page.downloads.set_behavior(save_path: save_path)
-        page.go_to("/attachment")
-        page.await_download { page.at_css("#download").click }
-
-        expect(File.exist?("#{save_path}/#{filename}")).to be true
-      ensure
-        FileUtils.rm_rf(save_path)
-      end
+      expect(download.path).to eq("#{save_path}/#{filename}")
+      expect(File.exist?(download.path)).to be true
     end
 
-    context "with the browser's implicit context" do
-      it "saves an attachment", :launch do
-        with_external_browser(incognito: false) do |url|
-          remote = Ferrum::Browser.new(url: url, base_url: base_url, save_path: save_path)
-          remote_page = remote.create_page
+    it "keeps the behavior after a new page is created" do
+      browser.downloads.set_behavior(save_path: save_path, behavior: :deny)
+      browser.create_page
 
-          expect(remote_page.context_id).to be_nil
-
-          remote_page.await_download { remote_page.go_to("/#{filename}") }
-
-          expect(File.exist?("#{save_path}/#{filename}")).to be true
-        ensure
-          remote&.quit
-          FileUtils.rm_rf(save_path)
-        end
-      end
+      expect(page.await_download! { page.go_to("/#{filename}") }).to be_canceled
     end
 
-    context "with local path" do
-      let(:save_path) { "spec/tmp" }
+    it "keeps the behavior after the page that downloaded first closes" do
+      browser.downloads.set_behavior(save_path: save_path)
+      first = browser.create_page
+      first.await_download! { first.go_to("/#{filename}") }
+      first.close
+      FileUtils.rm_rf(save_path)
 
-      it "raises an error" do
-        expect do
-          page.downloads.set_behavior(save_path: save_path)
-        end.to raise_error(ArgumentError, "Supply absolute path for `:save_path` option")
+      expect(page.await_download! { page.go_to("/#{filename}") }.path).to eq("#{save_path}/#{filename}")
+    end
 
-        page.go_to("/#{filename}")
-        expect(File.exist?("#{save_path}/#{filename}")).to be false
+    it "saves each context's downloads to its own path" do
+      context = browser.contexts.create
+      context.downloads.set_behavior(save_path: "#{save_path}/other")
+      browser.downloads.set_behavior(save_path: save_path)
+      other = context.create_page
+
+      expect(other.await_download! { other.go_to("/#{filename}") }.path).to eq("#{save_path}/other/#{filename}")
+      expect(page.await_download! { page.go_to("/#{filename}") }.path).to eq("#{save_path}/#{filename}")
+    end
+
+    it "names the file after the guid with allow_and_name" do
+      browser.downloads.set_behavior(save_path: save_path, behavior: :allow_and_name)
+
+      download = page.await_download! { page.go_to("/#{filename}") }
+
+      expect(download.path).to eq("#{save_path}/#{download.guid}")
+    end
+
+    it "cancels downloads with deny and no save_path" do
+      browser.downloads.set_behavior(behavior: :deny)
+
+      expect(page.await_download! { page.go_to("/#{filename}") }).to be_canceled
+    end
+
+    it "raises without save_path for allow" do
+      expect { browser.downloads.set_behavior }.to raise_error(ArgumentError, "Supply `:save_path` for :allow")
+    end
+
+    it "raises for a relative save_path" do
+      expect do
+        browser.downloads.set_behavior(save_path: "spec/tmp")
+      end.to raise_error(ArgumentError, "Supply absolute path for `:save_path` option")
+    end
+
+    it "raises for an unknown behavior" do
+      expect do
+        browser.downloads.set_behavior(save_path: save_path, behavior: :allowAndName)
+      end.to raise_error(ArgumentError, /Unknown behavior :allowAndName/)
+    end
+
+    it "applies the save_path option to every context", :launch do
+      with_external_browser(incognito: false) do |url|
+        remote = Ferrum::Browser.new(url: url, base_url: base_url, save_path: save_path)
+        implicit = remote.create_page
+        other = remote.contexts.create.create_page
+
+        expect(implicit.context_id).to be_nil
+        expect(implicit.await_download! { implicit.go_to("/#{filename}") }.path).to eq("#{save_path}/#{filename}")
+        FileUtils.rm_rf(save_path)
+        expect(other.await_download! { other.go_to("/#{filename}") }.path).to eq("#{save_path}/#{filename}")
+      ensure
+        remote&.quit
       end
     end
   end

@@ -11,7 +11,6 @@ require "ferrum/network"
 require "ferrum/console"
 require "ferrum/accessibility"
 require "ferrum/interceptable"
-require "ferrum/downloads"
 require "ferrum/page/frames"
 require "ferrum/page/navigation"
 require "ferrum/page/screencast"
@@ -21,6 +20,7 @@ require "ferrum/page/animation"
 require "ferrum/page/tracing"
 require "ferrum/page/stream"
 require "ferrum/page/cookies"
+require "ferrum/page/downloads"
 
 module Ferrum
   #
@@ -97,9 +97,9 @@ module Ferrum
     # @return [Page::Cookies]
     attr_reader :cookies
 
-    # Downloads object.
+    # The downloads the page started, `context.downloads` has all of the context's.
     #
-    # @return [Downloads]
+    # @return [Page::Downloads]
     attr_reader :downloads
 
     # Bumped every time Chrome reports `DOM.documentUpdated` and after every
@@ -131,7 +131,7 @@ module Ferrum
       @console = Console.new(self)
       @accessibility = Accessibility.new(self)
       @tracing = Tracing.new(self)
-      @downloads = Downloads.new(self)
+      @downloads = Downloads.new
 
       subscribe
       prepare_page
@@ -492,7 +492,6 @@ module Ferrum
       frames_subscribe
       network.subscribe
       console.subscribe
-      downloads.subscribe
 
       on("DOM.documentUpdated") { @document_version += 1 }
 
@@ -523,8 +522,6 @@ module Ferrum
       command("Network.enable")
 
       network.authorize(user: @proxy_user, password: @proxy_password, type: :proxy) if use_authorized_proxy?
-
-      downloads.set_behavior(save_path: @options.save_path) if @options.save_path
 
       response = command("Page.getNavigationHistory")
       transition_type = response.dig("entries", 0, "transitionType")

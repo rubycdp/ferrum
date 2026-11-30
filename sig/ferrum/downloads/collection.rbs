@@ -1,0 +1,25 @@
+module Ferrum
+  class Downloads
+    module Collection
+      WAIT_TIMEOUT: ::Integer
+
+      @files: ::Concurrent::Map[String, Download]
+      @waiters: ::Array[{ guid: String?, cell: Concurrency::Cell }]
+      @waiters_mutex: ::Mutex
+
+      def files: () -> ::Array[Download]
+
+      def await_download: (?timeout: (::Numeric | Deadline)) { () -> void } -> Download?
+
+      def await_download!: (?timeout: (::Numeric | Deadline)) { () -> void } -> Download
+
+      def track: (Download download) -> void
+
+      def finish: (Download download) -> void
+
+      private
+
+      def init_collection: () -> void
+    end
+  end
+end

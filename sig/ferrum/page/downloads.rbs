@@ -1,0 +1,9 @@
+module Ferrum
+  class Page
+    class Downloads
+      include Ferrum::Downloads::Collection
+
+      def initialize: () -> void
+    end
+  end
+end

@@ -1,32 +1,21 @@
 module Ferrum
   class Downloads
-    WAIT_TIMEOUT: ::Integer
-    VALID_BEHAVIOR: ::Array[:deny | :allow | :allowAndName | :default]
+    include Downloads::Collection
 
-    @page: Page
-    @idle: Concurrency::Cell
-    @files: ::Hash[String, Download]
-    @waiters: ::Array[{ guid: String?, cell: Concurrency::Cell }]
-    @waiters_mutex: ::Mutex
+    type behavior = :deny | :allow | :allow_and_name | :default
 
-    def initialize: (Page) -> void
+    BEHAVIORS: ::Hash[behavior, String]
+    PATH_BEHAVIORS: ::Array[behavior]
 
-    def files: () -> ::Array[Download]
+    @client: Client
+    @context_id: String?
 
-    def await_download: (?timeout: (::Numeric | Deadline)) { () -> void } -> Download?
+    def initialize: (Client client, String? context_id) -> void
 
-    def await_download!: (?timeout: (::Numeric | Deadline)) { () -> void } -> Download
-
-    def set_behavior: (save_path: String, ?behavior: :deny | :allow | :allowAndName | :default) -> nil
-
-    def subscribe: () -> void
-
-    def subscribe_download_will_begin: () -> void
-
-    def subscribe_download_progress: () -> void
+    def set_behavior: (?save_path: String?, ?behavior: behavior) -> nil
 
     private
 
-    def finish_waiters: (String guid) -> void
+    def validate_behavior: (String? save_path, Symbol behavior) -> void
   end
 end

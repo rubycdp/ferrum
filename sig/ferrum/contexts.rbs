@@ -11,6 +11,7 @@ module Ferrum
     @client: Client
     @default_context: Context?
     @manually_attached: ::Concurrent::Map[String, bool]
+    @downloads: ::Concurrent::Map[String, [Download, ::Array[Downloads::Collection]]]
 
     def initialize: (Client client) -> void
 
@@ -41,6 +42,12 @@ module Ferrum
     def subscribe_attached_target: ((Client | SessionClient) client) -> void
 
     def subscribe_target_created: () -> void
+
+    def subscribe_downloads: () -> void
+
+    def download_views: (String frame_id) -> ::Array[Downloads::Collection]
+
+    def prepare_downloads: (Context context) -> void
 
     def find_frame_owner: (String? context_id, String frame_id) -> Target?
 

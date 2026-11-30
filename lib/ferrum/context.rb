@@ -1,6 +1,7 @@
 # frozen_string_literal: true
 
 require "ferrum/target"
+require "ferrum/downloads"
 
 module Ferrum
   #
@@ -13,6 +14,11 @@ module Ferrum
   class Context
     attr_reader :id
 
+    # The downloads of every page in the context, and where they're saved.
+    #
+    # @return [Downloads]
+    attr_reader :downloads
+
     def initialize(client, contexts, id, implicit: false)
       @id = id
       @implicit = implicit
@@ -21,6 +27,7 @@ module Ferrum
       @targets = Concurrency::AwaitableMap.new
       @page_waiters = []
       @page_waiters_mutex = Mutex.new
+      @downloads = Downloads.new(client, implicit ? nil : id)
     end
 
     # Whether this is the browser's implicit context, the one it puts its

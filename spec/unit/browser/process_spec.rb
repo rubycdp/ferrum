@@ -3,7 +3,12 @@
 describe Ferrum::Browser::Process do
   subject { Ferrum::Browser.new(port: 6000, host: "127.0.0.1") }
 
-  let(:client) { double.as_null_object.tap { |client| allow(client).to receive(:command).and_return(client) } }
+  let(:client) do
+    double.as_null_object.tap do |client|
+      allow(client).to receive(:command).and_return(client)
+      allow(client).to receive(:options).and_return(Ferrum::Browser::Options.new)
+    end
+  end
 
   describe "#stop", skip: Ferrum::Utils::Platform.windows? do
     it "kills the child forcibly if it does not respond to SIGTERM" do

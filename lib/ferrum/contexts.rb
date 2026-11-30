@@ -23,6 +23,7 @@ module Ferrum
       @client = client
       @contexts = Concurrent::Map.new
       @manually_attached = Concurrent::Map.new
+      @downloads = Concurrent::Map.new
       @default_context = find_implicit_context
       subscribe
       auto_attach
@@ -93,6 +94,7 @@ module Ferrum
       context_id = response["browserContextId"]
       context = Context.new(@client, self, context_id)
       @contexts[context_id] = context
+      prepare_downloads(context)
       context
     end
 
@@ -163,6 +165,59 @@ module Ferrum
     def subscribe
       subscribe_attached_target(@client)
       subscribe_target_created
+      subscribe_downloads
+    end
+
+    # Chrome reports the downloads of every context we set the behavior of
+    # on the browser's own session, not on the page's, and tells only the
+    # frame that started one.
+    def subscribe_downloads
+      @client.on("Browser.downloadWillBegin") do |params|
+        views = download_views(params["frameId"])
+        next if views.empty?
+
+        download = Download.new(params)
+        @downloads[download.guid] = [download, views]
+        views.each { |v| v.track(download) }
+      end
+
+      @client.on("Browser.downloadProgress") do |params|
+        download, views = @downloads[params["guid"]]
+        next unless download
+
+        download.update(params)
+        next unless download.completed? || download.canceled?
+
+        @downloads.delete(download.guid)
+        views.each { |v| v.finish(download) }
+      end
+    end
+
+    # The context and the connected page whose frame started a download. A
+    # popup we never connected to reports it on the page that opened it.
+    def download_views(frame_id)
+      each do |context|
+        owner = context.find_target { |t| t.page? && t.connected? && t.page.frame_by(id: frame_id) }
+        return [context.downloads, owner.page.downloads] if owner
+
+        popup = context.target(frame_id)
+        next unless popup
+
+        opener = context.target(popup.opener_id) if popup.opener_id
+        return [context.downloads, (opener.page.downloads if opener&.page? && opener.connected?)].compact
+      end
+      []
+    end
+
+    # Sets the context's download behavior over the browser's session, which
+    # outlives every page, so Chrome reports its downloads on it.
+    def prepare_downloads(context)
+      save_path = @client.options.save_path
+      if save_path
+        context.downloads.set_behavior(save_path: save_path)
+      else
+        context.downloads.set_behavior(behavior: :default)
+      end
     end
 
     # Registered once on the top-level client, and again on every page's/
@@ -338,7 +393,10 @@ module Ferrum
       implicit_id = (target_infos.filter_map { |t| t["browserContextId"] } - created_ids).first
       return unless implicit_id
 
-      @contexts[implicit_id] = Context.new(@client, self, implicit_id, implicit: true)
+      context = Context.new(@client, self, implicit_id, implicit: true)
+      @contexts[implicit_id] = context
+      prepare_downloads(context)
+      context
     end
   end
 end

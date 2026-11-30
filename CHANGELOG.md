@@ -21,6 +21,7 @@
   `process.stop` make up a custom shutdown. `quit` still stops a browser disconnected this way [#750]
 - `browser.shutdown` asks the browser to exit, lets a launched one do so before killing it, and also shuts down a
   remote browser, unlike `quit`. `process.stop(grace:)` waits that long before signaling [#750]
+- `context.downloads` lists and awaits the downloads of every page in the context [#753]
 
 ### Changed
 - `downloads.files` and `await_download` return `Ferrum::Download` objects instead of event hashes, with `path`
@@ -39,6 +40,10 @@
 - An unknown mouse button, `cookies.remove` without `:domain` or `:url`, a relative `go_to` without `:base_url` and a
   relative `:save_path` raise `ArgumentError` instead of `RuntimeError` or `Ferrum::Error`. A failed screencast and
   `debug_url` raise `Ferrum::Error`. Errors that had no message or a misleading one say what's missing now [#557]
+- `set_behavior` moved from `page.downloads` to `context.downloads` and `browser.downloads`, as Chrome sets it for the
+  whole context. `browser.downloads` is the default context's, `page.downloads` lists only the page's downloads [#753]
+- `set_behavior` takes `:allow_and_name` instead of `:allowAndName`, and needs `save_path:` only for `:allow` and
+  `:allow_and_name` [#753]
 
 ### Deprecated
 - `network.clear`, will be removed in 1.0. Use `network.traffic.clear` or `network.clear_cache` [#749]
@@ -56,6 +61,8 @@
   for the rest of the browser's life [#750]
 - `:process_timeout` bounds the TLS handshake of a `wss://` connection too, a host that accepts the connection and
   never answers raises `ConnectTimeoutError` instead of hanging [#741]
+- Downloads are tracked without `:save_path`, and a page sees its own when another page set the behavior. A new or
+  closed page no longer resets it, and a popup's download shows up on the page that opened it [#753]
 
 ### Removed
 - `page.close_connection` and `worker.close_connection`, a page's events stop once Chrome detaches it [#750]

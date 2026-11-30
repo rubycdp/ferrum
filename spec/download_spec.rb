@@ -12,22 +12,22 @@ describe Ferrum::Download do
       expect(download.path).to eq("#{save_path}/attachment.pdf")
     end
 
-    it "returns the file named after the guid with allowAndName" do
-      download = download_with(:allowAndName)
+    it "returns the file named after the guid with allow_and_name" do
+      download = download_with(:allow_and_name)
 
       expect(download.path).to eq("#{save_path}/#{download.guid}")
       expect(File.exist?(download.path)).to be(true)
     end
 
     def download_with(behavior)
-      page.downloads.set_behavior(save_path: save_path, behavior: behavior)
+      browser.downloads.set_behavior(save_path: save_path, behavior: behavior)
       page.await_download! { page.go_to("/attachment.pdf") }
     end
   end
 
   describe "#to_h" do
     it "returns the params of every event of the download" do
-      page.downloads.set_behavior(save_path: save_path)
+      browser.downloads.set_behavior(save_path: save_path)
 
       download = page.await_download! { page.go_to("/attachment.pdf") }
 
