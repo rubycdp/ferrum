@@ -1235,6 +1235,25 @@ describe Ferrum::Browser do
     ensure
       launched&.quit
     end
+
+    it "disconnects and stops the process when Browser.close times out", :launch do
+      expect_cleanup_when_close_raises(Ferrum::TimeoutError)
+    end
+
+    it "disconnects and stops the process when Browser.close returns an error", :launch do
+      expect_cleanup_when_close_raises(Ferrum::BrowserError.new("message" => "not allowed"))
+    end
+
+    def expect_cleanup_when_close_raises(error)
+      browser = Ferrum::Browser.new
+      allow(browser).to receive(:close).and_raise(error)
+
+      expect { browser.shutdown }.to raise_error(error.is_a?(Class) ? error : error.class)
+      expect(browser.client).to be_nil
+      expect(browser.process).to be_nil
+    ensure
+      browser&.quit
+    end
   end
 
   describe "#restart" do

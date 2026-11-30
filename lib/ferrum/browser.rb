@@ -262,19 +262,22 @@ module Ferrum
 
       begin
         close_browser if @client
-        disconnect
       ensure
-        thread = @process&.stop(wait: wait, grace: Process::Killer::KILL_TIMEOUT)
-        @process = nil
+        begin
+          disconnect
+        ensure
+          thread = @process&.stop(wait: wait, grace: Process::Killer::KILL_TIMEOUT)
+          @process = nil
+        end
       end
       thread
     end
 
     #
-    # Closes the page connections and the client connection, leaving the
-    # browser running, whether Ferrum launched it or connected to it. A
-    # launched browser stays reachable through {#process}, so it can be
-    # stopped later with `browser.process.stop` or {#quit}.
+    # Closes the client connection, leaving the browser running, whether
+    # Ferrum launched it or connected to it. A launched browser stays
+    # reachable through {#process}, so it can be stopped later with
+    # `browser.process.stop` or {#quit}.
     #
     # @return [nil]
     #
