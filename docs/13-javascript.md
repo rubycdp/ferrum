@@ -13,6 +13,8 @@ Evaluate JavaScript and return the result, converted to Ruby.
 * args positional arguments, a declaration's parameters or `arguments[0]` and up. Can't be mixed with named ones
 * timeout `Numeric` seconds to wait for the script and any promise it returns, defaults to the page timeout. Raises
   `Ferrum::ScriptTimeoutError` when exceeded, which inherits from `Ferrum::TimeoutError`
+  If the page navigates while the script awaits, `Ferrum::ExecutionContextDestroyedError` is raised and the script
+  isn't run again
 * named named arguments, which become the parameters of a script that isn't a declaration. A `Ferrum::Node` arrives
   as the live element, but can't be put inside an Array or Hash. `timeout` can't be a parameter name
 

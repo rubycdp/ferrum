@@ -77,6 +77,9 @@ module Ferrum
     #
     #   page.evaluate("await fetch(url).then(r => r.text())", url: "/api")
     #
+    # If the page navigates while the script awaits, the script isn't run
+    # again and {ExecutionContextDestroyedError} is raised.
+    #
     # ## Timeouts
     #
     # If the script hasn't settled within `timeout:` seconds (defaulting to
@@ -109,10 +112,11 @@ module Ferrum
     #    `function() { a(); return (b) }`. {#execute} uses the script as
     #    written as the function body instead.
     # 4. **Call.** One `Runtime.callFunctionOn` in the frame's context, or
-    #    with `this` bound to a node or remote object. When it returns a
-    #    promise or a plain object, a second call awaits it, which isn't
-    #    retried after a navigation, as the script has already run. {Node}
-    #    and {RemoteObject} arguments are passed by reference.
+    #    with `this` bound to a node or remote object, which also awaits a
+    #    returned promise or thenable. It's retried only on errors Chrome
+    #    raises before the script runs, so a navigation that cuts off the
+    #    await raises {ExecutionContextDestroyedError}. {Node} and
+    #    {RemoteObject} arguments are passed by reference.
     # 5. **Result.** {#evaluate} converts Chrome's deep serialization into
     #    Ruby, {#evaluate_handle} wraps an object in a {RemoteObject}, and
     #    {#execute} returns `true`. A thrown value raises {JavaScriptError}.
@@ -129,9 +133,8 @@ module Ferrum
     #   );
     #   }
     #
-    # with the arguments `[{ value: "/ping" }]`. Chrome answers with a
-    # promise, a second call awaits it and gets
-    # `{ type: "number", value: 200 }`, which comes back as
+    # with the arguments `[{ value: "/ping" }]`. Chrome awaits the promise
+    # and answers with `{ type: "number", value: 200 }`, which comes back as
     # `200`. A declaration takes positional arguments instead:
     #
     #   node.evaluate("function(prefix, suffix) { return prefix + this.id + suffix }", "#", "!")
@@ -182,6 +185,9 @@ module Ferrum
       #
       # @raise [JavaScriptError]
       #   The script threw.
+      #
+      # @raise [ExecutionContextDestroyedError]
+      #   The page navigated while the script was awaiting a promise.
       #
       # @example
       #   browser.evaluate("[window.scrollX, window.scrollY]") # => [0, 0]
@@ -335,9 +341,11 @@ module Ferrum
       end
 
       #
-      # Sends the declaration with `Runtime.callFunctionOn`, retrying while
-      # the frame's context is being replaced unless `this` is bound to an
-      # existing node, and converts the result.
+      # Sends the declaration with `Runtime.callFunctionOn`, awaiting a
+      # returned promise in the same call, and converts the result. Unless
+      # `this` is bound to an existing node, it's retried while the frame's
+      # context is being replaced or a {Node} argument can't be resolved,
+      # both of which fail before the script runs.
       #
       # @param [Symbol] mode
       #   `:value` resolves the result into Ruby, `:handle` returns a
@@ -354,7 +362,6 @@ module Ferrum
         handle_error(response, declaration)
 
         result = response["result"]
-        result = await_promise(result, serialization, deadline) if thenable?(result)
         case mode
         when :none then nil
         when :handle then handle_remote_object(result)
@@ -364,29 +371,8 @@ module Ferrum
 
       def call_function(declaration, values, target, serialization, deadline)
         @page.command("Runtime.callFunctionOn",
-                      timeout: deadline, slowmoable: true, serializationOptions: serialization,
+                      timeout: deadline, slowmoable: true, awaitPromise: true, serializationOptions: serialization,
                       functionDeclaration: declaration, arguments: prepare_args(values), **target)
-      rescue TimeoutError
-        raise ScriptTimeoutError
-      rescue BrowserError => e
-        raise_deep_error(e)
-      end
-
-      # A promise, or a plain object that may be one, such as the promises of
-      # zone.js or Bluebird, which Chrome doesn't report as `promise`.
-      def thenable?(result)
-        result["type"] == "object" && [nil, "promise"].include?(result["subtype"])
-      end
-
-      # Awaited outside the retries: by now the script has run, and running
-      # it again after a navigation would repeat what it did. Awaiting an
-      # object that isn't thenable returns it as it is.
-      def await_promise(promise, serialization, deadline)
-        response = @page.command("Runtime.callFunctionOn",
-                                 timeout: deadline, awaitPromise: true, serializationOptions: serialization,
-                                 functionDeclaration: "function() { return this }", objectId: promise["objectId"])
-        handle_error(response)
-        response["result"]
       rescue TimeoutError
         raise ScriptTimeoutError
       rescue BrowserError => e

@@ -767,7 +767,7 @@ module Ferrum
     def exists?
       page.command("DOM.resolveNode", nodeId: node_id)
       true
-    rescue Ferrum::NodeNotFoundError
+    rescue NodeNotFoundError, ExecutionContextDestroyedError
       false
     end
 

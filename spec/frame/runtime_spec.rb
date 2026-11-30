@@ -162,6 +162,12 @@ describe Ferrum::Frame::Runtime do
       expect { browser.evaluate(code) }.to raise_error(Ferrum::ResultTooDeepError, /nested too deeply/)
     end
 
+    it "returns an object from a script that starts a navigation" do
+      browser.go_to("/index")
+
+      expect(browser.evaluate("location.href = '/simple'; ({ a: 1 })")).to eq("a" => 1)
+    end
+
     context "with a cyclic structure" do
       let(:cyclic) { Ferrum::CyclicObject.instance }
 
@@ -283,7 +289,7 @@ describe Ferrum::Frame::Runtime do
         expect(elapsed).to be < Ferrum::Frame::Runtime::INTERMITTENT_SLEEP
       end
 
-      it "raises NodeNotFoundError for a handle resolved on the previous page" do
+      it "raises ForeignObjectError for a handle resolved on the previous page" do
         browser.go_to("/table")
         handle = browser.evaluate_handle("({ a: 1 })")
 
@@ -291,7 +297,7 @@ describe Ferrum::Frame::Runtime do
 
         expect do
           browser.evaluate("arguments[0].a", handle)
-        end.to raise_error(Ferrum::NodeNotFoundError, /same JavaScript world/)
+        end.to raise_error(Ferrum::ForeignObjectError, /same JavaScript world/)
       end
     end
 
@@ -457,8 +463,17 @@ describe Ferrum::Frame::Runtime do
             setTimeout(() => location.reload(), 50);
             await new Promise(() => {});
           JS
-        end.to raise_error(Ferrum::NodeNotFoundError)
+        end.to raise_error(Ferrum::ExecutionContextDestroyedError)
         expect(browser.evaluate("sessionStorage.runs")).to eq("1")
+      end
+
+      it "raises ExecutionContextDestroyedError when an iframe navigates while awaiting" do
+        browser.go_to("/frame_parent")
+        frame = browser.at_css("#childFrame").frame
+
+        expect do
+          frame.evaluate("setTimeout(() => location.reload(), 50); await new Promise(() => {})")
+        end.to raise_error(Ferrum::ExecutionContextDestroyedError)
       end
 
       it "times out" do

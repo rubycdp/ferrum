@@ -836,6 +836,16 @@ describe Ferrum::Node do
 
       expect(node.exists?).to be_falsey
     end
+
+    it "returns false when the page navigates while checking" do
+      browser.go_to("/simple")
+      node = browser.at_css("#break")
+      error = Ferrum::ExecutionContextDestroyedError.new({ "message" => "Inspected target navigated or closed" })
+      allow(browser.page).to receive(:command).and_call_original
+      allow(browser.page).to receive(:command).with("DOM.resolveNode", anything).and_raise(error)
+
+      expect(node.exists?).to be(false)
+    end
   end
 
   describe "#value" do

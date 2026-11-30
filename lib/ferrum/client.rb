@@ -420,13 +420,15 @@ module Ferrum
       case error["message"]
       # Node has disappeared while we were trying to get it
       when "No node with given id found",
-           "Could not find node with given id",
-           "Inspected target navigated or closed",
-           "Argument should belong to the same JavaScript world as target object"
+           "Could not find node with given id"
         raise NodeNotFoundError, error
+      when "Argument should belong to the same JavaScript world as target object"
+        raise ForeignObjectError, error
       # Context is lost, page is reloading
       when "Cannot find context with specified id"
         raise NoExecutionContextError, error
+      when "Inspected target navigated or closed", "Execution context was destroyed."
+        raise ExecutionContextDestroyedError, error
       when "No target with given id found"
         raise NoSuchPageError, no_target_message(message)
       when /Could not compute content quads/
