@@ -333,7 +333,7 @@ module Ferrum
 
     #
     # Adds JavaScript to run in every new document of this page and its in-process frames, before the document's own
-    # scripts. For every page and iframe of the browser, see {Browser::Options#add_extension}.
+    # scripts. For every page and iframe of the browser, see {Browser::Options#add_init_script}.
     #
     # @param [String] source
     #

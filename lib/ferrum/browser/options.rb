@@ -17,12 +17,15 @@ module Ferrum
       BASE_URL_SCHEMES = %w[http https].freeze
       DEFAULT_TIMEOUT = ENV.fetch("FERRUM_DEFAULT_TIMEOUT", 5).to_f
       PROCESS_TIMEOUT = ENV.fetch("FERRUM_PROCESS_TIMEOUT", 10).to_i
+      EXTENSIONS_DEPRECATED = "The :extensions option will be removed in Ferrum 1.0. Use :init_scripts instead."
+      EXTENSIONS_READER_DEPRECATED = "extensions will be removed in Ferrum 1.0. Use init_scripts instead."
+      ADD_EXTENSION_DEPRECATED = "add_extension will be removed in Ferrum 1.0. Use add_init_script instead."
 
       attr_reader :window_size, :logger, :log, :ws_max_receive_size,
                   :base_url, :slowmo,
                   :url, :ws_url, :env, :process_timeout, :browser_path,
                   :save_path, :proxy, :port, :host, :headless, :incognito, :dockerize, :browser_options,
-                  :ignore_default_browser_options, :xvfb, :extensions, :ssl_context
+                  :ignore_default_browser_options, :xvfb, :init_scripts, :ssl_context
       attr_accessor :timeout, :default_user_agent
 
       def initialize(options = nil)
@@ -51,7 +54,7 @@ module Ferrum
         @base_url = parse_base_url(@options[:base_url]) if @options[:base_url]
         @url = @options[:url].to_s if @options[:url]
         @ws_url = @options[:ws_url].to_s if @options[:ws_url]
-        @extensions = Array(@options[:extensions]).map { |e| read_extension(e) }.freeze
+        @init_scripts = parse_init_scripts
         @page_handlers = [].freeze
 
         @options = @options.merge(window_size: @window_size).freeze
@@ -71,24 +74,54 @@ module Ferrum
       end
 
       #
-      # Adds an extension to run in every new document, before the document's own scripts. Applies to pages and
-      # iframes attached after the call: pages already open keep the extensions they were attached with.
+      # Adds a script to run in every new document, before the document's own scripts. Applies to pages and
+      # iframes attached after the call: pages already open keep the scripts they were attached with.
       #
-      # @param [String, Hash] extension
+      # @param [String, Hash] script
       #   A path to a JS file, or `{ source: "..." }`.
       #
       # @return [Array<String>]
-      #   JS source code of every extension.
+      #   JS source code of every init script.
       #
       # @raise [Errno::ENOENT]
       #   If the file doesn't exist.
       #
       # @example
-      #   browser.add_extension("/path/to/stub.js")
-      #   browser.add_extension(source: "window.secret = 'top'")
+      #   browser.add_init_script("/path/to/stub.js")
+      #   browser.add_init_script(source: "window.secret = 'top'")
+      #
+      def add_init_script(script)
+        @init_scripts = [*@init_scripts, read_init_script(script)].freeze
+      end
+
+      #
+      # Adds a script to run in every new document.
+      #
+      # @deprecated Use {#add_init_script}.
+      #
+      # @param [String, Hash] extension
+      #   A path to a JS file, or `{ source: "..." }`.
+      #
+      # @return [Array<String>]
+      #
+      # @raise [Errno::ENOENT]
+      #   If the file doesn't exist.
       #
       def add_extension(extension)
-        @extensions = [*@extensions, read_extension(extension)].freeze
+        Utils::Deprecate.warn(ADD_EXTENSION_DEPRECATED, user_code: true)
+        add_init_script(extension)
+      end
+
+      #
+      # JS source code of every init script.
+      #
+      # @deprecated Use {#init_scripts}.
+      #
+      # @return [Array<String>]
+      #
+      def extensions
+        Utils::Deprecate.warn(EXTENSIONS_READER_DEPRECATED, user_code: true)
+        init_scripts
       end
 
       #
@@ -157,8 +190,13 @@ module Ferrum
 
       private
 
-      def read_extension(extension)
-        (extension.is_a?(Hash) && extension[:source]) || File.read(extension)
+      def parse_init_scripts
+        Utils::Deprecate.warn(EXTENSIONS_DEPRECATED, user_code: true) if @options.key?(:extensions)
+        [*@options[:extensions], *@options[:init_scripts]].map { |s| read_init_script(s) }.freeze
+      end
+
+      def read_init_script(script)
+        (script.is_a?(Hash) && script[:source]) || File.read(script)
       end
 
       def parse_logger(logger)

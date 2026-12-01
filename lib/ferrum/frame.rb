@@ -270,7 +270,7 @@ module Ferrum
 
     #
     # The frame's isolated worlds used so far, by {#isolated_world},
-    # {Page#evaluate_on_new_document} with `world_name:` or extensions.
+    # {Page#evaluate_on_new_document} with `world_name:` or init scripts.
     #
     # @return [Array<IsolatedWorld>]
     #

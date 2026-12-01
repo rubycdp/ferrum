@@ -13,6 +13,12 @@ module Ferrum
 
       PROCESS_TIMEOUT: ::Integer
 
+      EXTENSIONS_DEPRECATED: String
+
+      EXTENSIONS_READER_DEPRECATED: String
+
+      ADD_EXTENSION_DEPRECATED: String
+
       attr_reader window_size: ::Array[::Integer]
 
       attr_accessor timeout: ::Numeric
@@ -81,7 +87,7 @@ module Ferrum
       @url: String?
       @ws_url: String?
       @browser_options: Hash[String, (String | bool | nil)]
-      @extensions: ::Array[String]
+      @init_scripts: ::Array[String]
       @page_handlers: ::Array[^(Page) -> void]
       @default_user_agent: String?
 
@@ -89,9 +95,13 @@ module Ferrum
 
       def base_url=: (String value) -> ::Addressable::URI
 
-      def extensions: () -> ::Array[String]
+      attr_reader init_scripts: ::Array[String]
 
-      def add_extension: (String | Hash[Symbol, String] extension) -> ::Array[String]
+      def add_init_script: (String | Hash[Symbol, String] script) -> ::Array[String]
+
+      %a{deprecated} def add_extension: (String | Hash[Symbol, String] extension) -> ::Array[String]
+
+      %a{deprecated} def extensions: () -> ::Array[String]
 
       def on_page: () { (Page page) -> void } -> nil
 
@@ -103,7 +113,9 @@ module Ferrum
 
       private
 
-      def read_extension: (String | Hash[Symbol, String] extension) -> String
+      def parse_init_scripts: () -> ::Array[String]
+
+      def read_init_script: (String | Hash[Symbol, String] script) -> String
 
       def parse_logger: (untyped logger) -> [untyped, Log?]
 

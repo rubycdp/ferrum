@@ -333,7 +333,7 @@ describe Ferrum::Browser do
 
     it "extends the browser's world with files", :launch do
       browser = Ferrum::Browser.new(base_url: base_url,
-                                    extensions: [File.expand_path("support/geolocation.js", __dir__)])
+                                    init_scripts: [File.expand_path("support/geolocation.js", __dir__)])
 
       browser.go_to("/requiring_custom_extension")
 
@@ -354,7 +354,7 @@ describe Ferrum::Browser do
 
     it "extends the browser's world with source", :launch do
       browser = Ferrum::Browser.new(base_url: base_url,
-                                    extensions: [{ source: "window.secret = 'top'" }])
+                                    init_scripts: [{ source: "window.secret = 'top'" }])
 
       browser.go_to("/requiring_custom_extension")
 
@@ -365,7 +365,7 @@ describe Ferrum::Browser do
 
     it "extends a popup's world before its scripts run", :launch do
       browser = Ferrum::Browser.new(base_url: base_url,
-                                    extensions: [File.expand_path("support/geolocation.js", __dir__)])
+                                    init_scripts: [File.expand_path("support/geolocation.js", __dir__)])
       browser.go_to
 
       popup = browser.await_page { browser.execute(%(window.open("/requiring_custom_extension", "popup"))) }
@@ -383,7 +383,7 @@ describe Ferrum::Browser do
       JS
       browser = Ferrum::Browser.new(base_url: base_url,
                                     browser_options: { "site-per-process" => nil },
-                                    extensions: [File.expand_path("support/geolocation.js", __dir__), { source: report }])
+                                    init_scripts: [File.expand_path("support/geolocation.js", __dir__), { source: report }])
       browser.go_to
       browser.execute(<<~JS)
         addEventListener("message", (event) => { window.iframeLocation = event.data });
@@ -400,10 +400,27 @@ describe Ferrum::Browser do
       browser&.quit
     end
 
-    it "raises when an extension is unavailable", :launch do
+    it "raises when an init script is unavailable", :launch do
       expect do
-        Ferrum::Browser.new(extensions: [File.expand_path("../support/non_existent.js", __dir__)])
+        Ferrum::Browser.new(init_scripts: [File.expand_path("../support/non_existent.js", __dir__)])
       end.to raise_error(Errno::ENOENT)
+    end
+
+    it "warns that :extensions is deprecated and runs them before :init_scripts", :launch do
+      Ferrum::Utils::Deprecate.reset!
+      browser = nil
+
+      expect do
+        browser = Ferrum::Browser.new(base_url: base_url,
+                                      extensions: [{ source: "window.order = ['extension']" }],
+                                      init_scripts: [{ source: "window.order.push('init script')" }])
+      end.to output(/The :extensions option will be removed in Ferrum 1\.0.*called from #{__FILE__}/m).to_stderr
+      browser.go_to
+
+      expect(browser.evaluate("window.order")).to eq(["extension", "init script"])
+    ensure
+      browser&.quit
+      Ferrum::Utils::Deprecate.reset!
     end
 
     it "supports :port argument", :launch do
@@ -1038,11 +1055,11 @@ describe Ferrum::Browser do
     end
   end
 
-  describe "#add_extension" do
+  describe "#add_init_script" do
     it "extends the world of pages opened afterwards", :launch do
       browser = Ferrum::Browser.new(base_url: base_url)
 
-      browser.add_extension(source: "window.secret = 'top'")
+      browser.add_init_script(source: "window.secret = 'top'")
       page = browser.create_page
       page.go_to("/requiring_custom_extension")
 
@@ -1051,14 +1068,47 @@ describe Ferrum::Browser do
       browser&.quit
     end
 
-    it "errors when extension is unavailable", :launch do
+    it "raises when the init script is unavailable", :launch do
       browser = Ferrum::Browser.new
 
       expect do
-        browser.add_extension(File.expand_path("../support/non_existent.js", __dir__))
+        browser.add_init_script(File.expand_path("../support/non_existent.js", __dir__))
       end.to raise_error(Errno::ENOENT)
     ensure
       browser&.quit
+    end
+  end
+
+  describe "#add_extension" do
+    it "warns that add_extension is deprecated and adds an init script", :launch do
+      browser = Ferrum::Browser.new(base_url: base_url)
+      Ferrum::Utils::Deprecate.reset!
+
+      expect { browser.add_extension(source: "window.secret = 'top'") }
+        .to output(/add_extension will be removed in Ferrum 1\.0.*called from #{__FILE__}/m).to_stderr
+      page = browser.create_page
+      page.go_to("/requiring_custom_extension")
+
+      expect(page.evaluate("window.secret")).to eq("top")
+    ensure
+      browser&.quit
+      Ferrum::Utils::Deprecate.reset!
+    end
+  end
+
+  describe "#extensions" do
+    it "warns that extensions is deprecated and returns the init scripts", :launch do
+      browser = Ferrum::Browser.new(init_scripts: [{ source: "window.secret = 'top'" }])
+      Ferrum::Utils::Deprecate.reset!
+
+      scripts = nil
+
+      expect { scripts = browser.extensions }
+        .to output(/extensions will be removed in Ferrum 1\.0.*called from #{__FILE__}/m).to_stderr
+      expect(scripts).to eq(["window.secret = 'top'"])
+    ensure
+      browser&.quit
+      Ferrum::Utils::Deprecate.reset!
     end
   end
 
