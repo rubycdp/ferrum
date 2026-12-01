@@ -39,6 +39,8 @@ module Ferrum
 
     %a{deprecated} def clear: (:traffic | :cache `type`) -> nil
 
+    def clear_traffic: () -> nil
+
     def clear_cache: () -> nil
 
     def blacklist=: (untyped patterns) -> untyped
