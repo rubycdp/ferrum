@@ -94,6 +94,16 @@ module Ferrum
       nil
     end
 
+    # Wakes the threads waiting for the worker's execution context for good,
+    # the worker is gone and no context is coming.
+    #
+    # @return [void]
+    #
+    # @api private
+    def release_waiters
+      @execution_id.close
+    end
+
     # Debug representation of the worker.
     #
     # @return [String]

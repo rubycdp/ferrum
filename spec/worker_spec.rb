@@ -50,4 +50,17 @@ describe Ferrum::Worker do
       wait_for { browser.targets.key?(worker.target_id) }.to be(false)
     end
   end
+
+  describe "#evaluate" do
+    it "raises at once when the worker is closed while it has no context" do
+      worker = spawn_worker
+      worker.send(:execution_id=, nil)
+
+      worker.close
+
+      started = Ferrum::Utils::ElapsedTime.monotonic_time
+      expect { worker.evaluate("1", timeout: 10) }.to raise_error(Ferrum::NoExecutionContextError)
+      expect(Ferrum::Utils::ElapsedTime.monotonic_time - started).to be < 2
+    end
+  end
 end

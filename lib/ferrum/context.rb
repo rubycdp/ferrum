@@ -253,7 +253,9 @@ module Ferrum
     #
     # @api private
     def delete_target(target_id)
-      @targets.delete(target_id)
+      target = @targets.delete(target_id)
+      target&.release_waiters
+      target
     end
 
     # Manually attaches to a target, e.g. a service worker discovered via

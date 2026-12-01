@@ -103,7 +103,7 @@ module Ferrum
           if frame&.main?
             frame.execution_id = nil
           else
-            @frames.delete(params["frameId"])
+            @frames.delete(params["frameId"])&.release_waiters
             @idle.set(true) if @main_frame.idle? && frame&.idle? == false && frames.size == 1
           end
         end
@@ -256,7 +256,7 @@ module Ferrum
             end
           end
 
-          children.each { |id| @frames.delete(id) }
+          children.each { |id| @frames.delete(id)&.release_waiters }
         end
       end
 

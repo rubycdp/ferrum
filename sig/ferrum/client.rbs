@@ -49,6 +49,7 @@ module Ferrum
     @responses: Concurrency::AwaitableMap[::Integer, Hash[String, untyped]]
     @ws: Client::WebSocket
     @dispatcher: Concurrency::Dispatcher
+    @close_callbacks: ::Concurrent::Array[Proc]
     @thread: ::Thread
 
     def initialize: ((String | ::Addressable::URI) ws_url, Browser::Options options) -> void
@@ -68,6 +69,8 @@ module Ferrum
     def subscribed?: (String event) -> bool
 
     def session: (String session_id) -> SessionClient
+
+    def on_close: () { () -> void } -> void
 
     def close: () -> void
 

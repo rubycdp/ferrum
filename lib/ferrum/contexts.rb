@@ -25,6 +25,7 @@ module Ferrum
       @manually_attached = Concurrent::Map.new
       @downloads = Concurrent::Map.new
       @default_context = find_implicit_context
+      @client.on_close { @contexts.each_value { |c| c.targets.each_value(&:release_waiters) } }
       subscribe
       auto_attach
       discover
@@ -347,7 +348,10 @@ module Ferrum
     def forget_session(target_id, session_id)
       @client.session(session_id).unsubscribe
       target = find_by(target_id: target_id)&.target(target_id)
-      target.session_id = nil if target&.session_id == session_id
+      return unless target&.session_id == session_id
+
+      target.session_id = nil
+      target.release_waiters
     end
 
     def silent_detach(session_id, parent)

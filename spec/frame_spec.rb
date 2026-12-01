@@ -1,6 +1,12 @@
 # frozen_string_literal: true
 
 describe Ferrum::Frame do
+  def expect_no_context_at_once(frame)
+    started = Ferrum::Utils::ElapsedTime.monotonic_time
+    expect { frame.execution_id!(10) }.to raise_error(Ferrum::NoExecutionContextError)
+    expect(Ferrum::Utils::ElapsedTime.monotonic_time - started).to be < 2
+  end
+
   describe "#parent_id" do
     it "returns the id of the parent frame" do
       page.go_to("/frame_parent")
@@ -177,6 +183,46 @@ describe Ferrum::Frame do
       page.main_frame.isolated_world("two")
 
       expect(page.main_frame.isolated_worlds.map(&:name)).to include("one", "two")
+    end
+  end
+
+  describe "#execution_id!" do
+    it "returns the id of the frame's context" do
+      page.go_to("/simple")
+
+      expect(page.main_frame.execution_id!).to eq(page.main_frame.execution_id)
+    end
+
+    it "raises at once when the frame is removed while it has no context" do
+      page.content = %(<iframe name="child" srcdoc="<p>child</p>"></iframe>)
+      wait_until { page.frame_by(name: "child")&.execution_id }
+      frame = page.frame_by(name: "child")
+      frame.execution_id = nil
+
+      page.execute("document.querySelector('iframe').remove()")
+
+      expect_no_context_at_once(frame)
+    end
+
+    it "raises at once when the page is closed while it has no context" do
+      closed = browser.create_page
+      closed.main_frame.execution_id = nil
+
+      closed.close
+
+      expect_no_context_at_once(closed.main_frame)
+    end
+
+    it "raises at once when the browser dies while the frame has no context", :launch do
+      remote = Ferrum::Browser.new(base_url: base_url, timeout: 10)
+      frame = remote.create_page.main_frame
+      frame.execution_id = nil
+
+      Process.kill("KILL", remote.process.pid)
+
+      expect_no_context_at_once(frame)
+    ensure
+      remote&.quit
     end
   end
 end

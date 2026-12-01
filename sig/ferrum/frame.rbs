@@ -42,6 +42,8 @@ module Ferrum
 
     def execution_id=: (untyped value) -> untyped
 
+    def release_waiters: () -> void
+
     def isolated_world: (String name) -> IsolatedWorld
 
     def isolated_worlds: () -> ::Array[IsolatedWorld]

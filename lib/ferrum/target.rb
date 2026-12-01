@@ -48,6 +48,17 @@ module Ferrum
       !!@page || !!@worker
     end
 
+    # Releases what waits on the target's page or worker, Chrome has
+    # detached, destroyed or lost it.
+    #
+    # @return [void]
+    #
+    # @api private
+    def release_waiters
+      @page&.release_waiters
+      @worker&.release_waiters
+    end
+
     # Connects to and returns this target's {Page}.
     #
     # @return [Page]

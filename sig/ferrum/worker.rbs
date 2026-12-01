@@ -30,6 +30,8 @@ module Ferrum
 
     def close: () -> nil
 
+    def release_waiters: () -> void
+
     def inspect: () -> ::String
 
     private

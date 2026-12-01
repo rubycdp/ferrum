@@ -151,6 +151,17 @@ module Ferrum
     end
 
     #
+    # Wakes the threads waiting for an execution context in any of the page's
+    # frames, the page is gone.
+    #
+    # @return [void]
+    #
+    # @api private
+    def release_waiters
+      frames.each(&:release_waiters)
+    end
+
+    #
     # Turns the page's own scripts on or off. Scripts skipped while they were off don't run when they are turned back
     # on, reload the page for that. JavaScript evaluated with Ferrum runs either way.
     #
