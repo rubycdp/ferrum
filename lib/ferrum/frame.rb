@@ -251,6 +251,17 @@ module Ferrum
     end
 
     #
+    # Wakes the threads waiting for the frame's execution context for good,
+    # the frame is gone and no context is coming.
+    #
+    # @return [void]
+    #
+    # @api private
+    def release_waiters
+      @execution_id.close
+    end
+
+    #
     # Returns the frame's isolated world with the given name: its own
     # JavaScript globals over the frame's DOM. Created on first use.
     #

@@ -177,6 +177,7 @@ module Ferrum
       @ws = WebSocket.new(ws_url, options.ws_max_receive_size, options.log,
                           connect_timeout: options.process_timeout, ssl_context: options.ssl_context)
       @dispatcher = Concurrency::Dispatcher.new
+      @close_callbacks = Concurrent::Array.new
 
       start
     end
@@ -321,6 +322,20 @@ module Ferrum
     end
 
     #
+    # Registers a block to run once the connection is gone, closed by Ferrum
+    # or lost, so that what waits on the browser can be released.
+    #
+    # @yield Called on the thread that read the connection, so it must not
+    #   send commands.
+    #
+    # @return [void]
+    #
+    # @api private
+    def on_close(&block)
+      @close_callbacks << block
+    end
+
+    #
     # Closes the underlying websocket, drops pending commands and stops
     # the message-processing thread and dispatcher.
     #
@@ -404,6 +419,7 @@ module Ferrum
     # is gone, release them instead of making each wait out its timeout.
     def release_commands
       @responses.close
+      @close_callbacks.each(&:call)
     end
 
     def dead_browser_error

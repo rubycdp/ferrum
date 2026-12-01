@@ -20,6 +20,8 @@ module Ferrum
 
     def connected?: () -> bool
 
+    def release_waiters: () -> void
+
     def page: () -> Page
 
     def worker: () -> Worker
