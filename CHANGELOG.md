@@ -53,6 +53,8 @@
   `:allow_and_name` [#753]
 
 ### Deprecated
+- `:extensions`, `browser.add_extension` and `browser.extensions`, will be removed in 1.0. Use `:init_scripts`,
+  `browser.add_init_script` and `browser.init_scripts`
 - `network.clear`, will be removed in 1.0. Use `network.traffic.clear` or `network.clear_cache` [#749]
 - `browser.reset`, will be removed in 1.0. Use `browser.contexts.reset` [#748]
 

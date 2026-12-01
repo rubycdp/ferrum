@@ -296,18 +296,18 @@ module Ferrum
       elsif target.worker? || target.shared_worker?
         connect_worker(target)
       else
-        add_extensions_and_resume(session_id, params["waitingForDebugger"])
+        add_init_scripts_and_resume(session_id, params["waitingForDebugger"])
       end
     end
 
-    # A page or iframe is paused until we resume it, so the extensions we
+    # A page or iframe is paused until we resume it, so the init scripts we
     # register now run before any script of its first document. An
     # out-of-process iframe ignores them until the Page domain is enabled.
-    def add_extensions_and_resume(session_id, waiting)
-      extensions = @client.options.extensions
+    def add_init_scripts_and_resume(session_id, waiting)
+      scripts = @client.options.init_scripts
       session = @client.session(session_id)
-      session.notify("Page.enable") if extensions.any?
-      extensions.each do |source|
+      session.notify("Page.enable") if scripts.any?
+      scripts.each do |source|
         session.notify("Page.addScriptToEvaluateOnNewDocument", source: source)
       end
       resume(session_id) if waiting

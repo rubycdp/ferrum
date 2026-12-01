@@ -49,8 +49,8 @@ module Ferrum
 
     attr_reader :client, :process, :contexts, :options
 
-    delegate %i[timeout timeout= base_url base_url= default_user_agent default_user_agent= extensions
-                add_extension on_page] => :options
+    delegate %i[timeout timeout= base_url base_url= default_user_agent default_user_agent= init_scripts
+                add_init_script extensions add_extension on_page] => :options
 
     #
     # Initializes the browser.
@@ -71,12 +71,16 @@ module Ferrum
     #   Run browser in a virtual framebuffer.
     #
     # @option options [(Integer, Integer)] :window_size ([1024, 768])
-    #   The dimensions of the browser window in which to test, expressed as a
-    #   2-element array, e.g. `[1024, 768]`.
+    #   The size of the browser window, `[width, height]`. It's the outer window, so the viewport is smaller by
+    #   Chrome's toolbars, use {Page#resize} for an exact viewport. With `:xvfb` it's the virtual screen size too.
+    #   Only applies to a Chrome that Ferrum starts.
+    #
+    # @option options [Array<String, Hash>] :init_scripts
+    #   Paths to JS files or JS source code to run in every page and iframe before their own scripts, e.g.
+    #   `["/path/to/script.js", { source: "window.secret = 'top'" }]`.
     #
     # @option options [Array<String, Hash>] :extensions
-    #   An array of paths to files or JS source code to be preloaded into the
-    #   browser e.g.: `["/path/to/script.js", { source: "window.secret = 'top'" }]`
+    #   Deprecated, use `:init_scripts`.
     #
     # @option options [#puts, Logger] :logger
     #   When present, debug output is written to this object, see {Log}.

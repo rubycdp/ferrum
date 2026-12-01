@@ -15,11 +15,15 @@ Ferrum::Browser.new(options)
     * `:incognito` (Boolean) - Create an incognito profile for the browser startup window, `true` by default.
     * `:dockerize` (Boolean) - Provide CLI flags to the browser to run it in a container, `false` by default.
     * `:xvfb` (Boolean) - Run browser in a virtual framebuffer, `false` by default.
-    * `:window_size` (Array) - The dimensions of the browser window in which to
-      test, expressed as a 2-element array, e.g. [1024, 768]. Default: [1024, 768]
-    * `:extensions` (Array[String | Hash]) - An array of paths to files or JS
-      source code to run in every page and iframe before it loads, e.g.:
-      `["/path/to/script.js", { source: "window.secret = 'top'" }]`. Files are read in `Browser.new`.
+    * `:window_size` (Array) - The size of the browser window, `[width, height]`, `[1024, 768]` by default. It's
+      the outer window, so the viewport is smaller by Chrome's toolbars: `[1024, 681]` headless with the default
+      size. Use `page.resize(width:, height:)` to get an exact viewport. With `:xvfb` it's the virtual
+      screen size too. Only applies to a Chrome that Ferrum starts, for a remote one see
+      [Docker](/docs/ferrum/docker#options-per-connection).
+    * `:init_scripts` (Array[String | Hash]) - Paths to JS files or JS source code to run in every page and iframe
+      before their own scripts, e.g. `["/path/to/script.js", { source: "window.secret = 'top'" }]`. Files are read in
+      `Browser.new`. See `add_init_script` in [JavaScript](/docs/ferrum/javascript).
+    * `:extensions` - Deprecated, use `:init_scripts`.
     * `:logger` (Object responding to `puts`, or a `Logger`) - When present, debug output is
       written to it, see [Logging](#logging).
     * `:slowmo` (Integer | Float) - Set a delay in seconds to wait before sending command.

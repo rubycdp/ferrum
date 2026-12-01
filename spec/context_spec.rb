@@ -310,7 +310,7 @@ describe Ferrum::Context do
   describe "#attach_target" do
     it "reuses the session of an already attached target", :launch do
       browser = Ferrum::Browser.new(base_url: base_url,
-                                    extensions: [{ source: "window.runs = (window.runs || 0) + 1" }])
+                                    init_scripts: [{ source: "window.runs = (window.runs || 0) + 1" }])
       page = browser.create_page
       page.go_to
       target = browser.targets[page.target_id]

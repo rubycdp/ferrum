@@ -31,9 +31,13 @@ module Ferrum
     def create_page: (?new_context: bool, ?new_window: bool, ?proxy: Hash[Symbol, (String | ::Integer)]?) -> Page
                    | [T] (?new_context: bool, ?new_window: bool, ?proxy: Hash[Symbol, (String | ::Integer)]?) { (Page) -> T } -> T
 
-    def extensions: () -> ::Array[String]
+    def init_scripts: () -> ::Array[String]
 
-    def add_extension: (String | Hash[Symbol, String] extension) -> ::Array[String]
+    def add_init_script: (String | Hash[Symbol, String] script) -> ::Array[String]
+
+    %a{deprecated} def extensions: () -> ::Array[String]
+
+    %a{deprecated} def add_extension: (String | Hash[Symbol, String] extension) -> ::Array[String]
 
     def command: (String method, ?timeout: (::Numeric | Deadline)?, **untyped params) -> Hash[String, untyped]
 
