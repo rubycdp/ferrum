@@ -225,6 +225,19 @@ describe Ferrum::Network do
     end
   end
 
+  describe "#clear_traffic" do
+    it "clears the traffic and the main frame's request and response" do
+      page.go_to("/with_js")
+      expect(traffic.length).to eq(4)
+
+      network.clear_traffic
+
+      expect(traffic).to be_empty
+      expect(network.request).to be_nil
+      expect(network.response).to be_nil
+    end
+  end
+
   describe "#clear_cache" do
     it "clears memory cache" do
       page.network.clear_cache
@@ -334,7 +347,7 @@ describe Ferrum::Network do
       expect(page.html).not_to include("Disappearing header")
 
       network.blacklist = /jquery/
-      network.traffic.clear
+      network.clear_traffic
       page.go_to("/url_blacklist")
 
       expect(blocked_urls.size).to eq(1)
@@ -362,7 +375,7 @@ describe Ferrum::Network do
       page.go_to("/url_blacklist")
       expect(traffic.select(&:blocked?).length).to eq(3)
 
-      network.traffic.clear
+      network.clear_traffic
 
       expect(traffic.select(&:blocked?).length).to eq(0)
     end

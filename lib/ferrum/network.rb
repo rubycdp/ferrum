@@ -19,7 +19,7 @@ module Ferrum
   class Network
     WAIT_INTERVAL = 0.05
     CLEAR_TYPE = %i[traffic cache].freeze
-    CLEAR_DEPRECATED = "network.clear will be removed in Ferrum 1.0. Use network.traffic.clear or " \
+    CLEAR_DEPRECATED = "network.clear will be removed in Ferrum 1.0. Use network.clear_traffic or " \
                        "network.clear_cache instead."
     EMULATE_KEYS = %i[user_agent accept_language platform metadata].freeze
     METADATA_REQUIRED = %i[platform platform_version architecture model mobile].freeze
@@ -42,7 +42,7 @@ module Ferrum
     # @example
     #   browser.go_to("https://github.com/")
     #   browser.network.traffic # => [#<Ferrum::Network::Exchange, ...]
-    #   browser.network.traffic.clear
+    #   browser.network.clear_traffic
     attr_reader :traffic
 
     def initialize(page)
@@ -182,7 +182,7 @@ module Ferrum
     #
     # Clear browser's cache or collected traffic.
     #
-    # @deprecated Use `traffic.clear` or {#clear_cache}.
+    # @deprecated Use {#clear_traffic} or {#clear_cache}.
     #
     # @param [:traffic, :cache] type
     #   The type of traffic to clear.
@@ -195,8 +195,24 @@ module Ferrum
       raise ArgumentError, ":type should be #{CLEAR_TYPE.map(&:inspect).join(' | ')}" unless CLEAR_TYPE.include?(type)
 
       Utils::Deprecate.warn(CLEAR_DEPRECATED, user_code: true)
-      type == :traffic ? @traffic.clear : clear_cache
-      nil
+      type == :traffic ? clear_traffic : clear_cache
+    end
+
+    #
+    # Forgets the collected traffic, including the main frame's {#request} and
+    # {#response}.
+    #
+    # @return [nil]
+    #
+    # @example
+    #   browser.go_to("https://github.com/")
+    #   browser.network.traffic.size # => 51
+    #   browser.network.clear_traffic
+    #   browser.network.traffic.size # => 0
+    #
+    def clear_traffic
+      @mutex.synchronize { @traffic.clear }
+      @exchange = nil
     end
 
     #
