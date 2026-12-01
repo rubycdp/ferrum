@@ -202,29 +202,6 @@ describe Ferrum::Network do
     end
   end
 
-  describe "#clear" do
-    it "raises error when type is not in the list" do
-      page.go_to("/with_js")
-      expect(traffic.length).to eq(4)
-
-      expect { network.clear(:something) }.to raise_error(ArgumentError, ":type should be :traffic | :cache")
-
-      expect(traffic.length).to eq(4)
-    end
-
-    it "warns that clear is deprecated and clears all the traffic" do
-      page.go_to("/with_js")
-      expect(traffic.length).to eq(4)
-      Ferrum::Utils::Deprecate.reset!
-
-      expect { page.network.clear(:traffic) }
-        .to output(/network\.clear will be removed in Ferrum 1\.0.*called from #{__FILE__}/m).to_stderr
-      expect(traffic.length).to eq(0)
-    ensure
-      Ferrum::Utils::Deprecate.reset!
-    end
-  end
-
   describe "#clear_traffic" do
     it "clears the traffic and the main frame's request and response" do
       page.go_to("/with_js")

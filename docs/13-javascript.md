@@ -133,8 +133,7 @@ page.remove_script_on_new_document(id)
 
 Adds an init script, see the `:init_scripts` option. It runs in every page and iframe, popups and out-of-process
 iframes included, attached after the call, before their own scripts. Pages already open keep the scripts they had.
-`browser.init_scripts` returns the source of every init script. `add_extension` and `extensions` are deprecated
-aliases.
+`browser.init_scripts` returns the source of every init script.
 
 * script `String | Hash` a path to a JS file or `{ source: "..." }`
 

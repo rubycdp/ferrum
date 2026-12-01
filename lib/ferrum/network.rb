@@ -18,9 +18,6 @@ module Ferrum
   #
   class Network
     WAIT_INTERVAL = 0.05
-    CLEAR_TYPE = %i[traffic cache].freeze
-    CLEAR_DEPRECATED = "network.clear will be removed in Ferrum 1.0. Use network.clear_traffic or " \
-                       "network.clear_cache instead."
     EMULATE_KEYS = %i[user_agent accept_language platform metadata].freeze
     METADATA_REQUIRED = %i[platform platform_version architecture model mobile].freeze
     METADATA_OPTIONAL = %i[brands full_version_list full_version bitness wow64 form_factors].freeze
@@ -177,25 +174,6 @@ module Ferrum
     #
     def status
       response&.status
-    end
-
-    #
-    # Clear browser's cache or collected traffic.
-    #
-    # @deprecated Use {#clear_traffic} or {#clear_cache}.
-    #
-    # @param [:traffic, :cache] type
-    #   The type of traffic to clear.
-    #
-    # @return [nil]
-    #
-    # @raise [TimeoutError]
-    #
-    def clear(type)
-      raise ArgumentError, ":type should be #{CLEAR_TYPE.map(&:inspect).join(' | ')}" unless CLEAR_TYPE.include?(type)
-
-      Utils::Deprecate.warn(CLEAR_DEPRECATED, user_code: true)
-      type == :traffic ? clear_traffic : clear_cache
     end
 
     #

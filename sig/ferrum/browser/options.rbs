@@ -13,12 +13,6 @@ module Ferrum
 
       PROCESS_TIMEOUT: ::Integer
 
-      EXTENSIONS_DEPRECATED: String
-
-      EXTENSIONS_READER_DEPRECATED: String
-
-      ADD_EXTENSION_DEPRECATED: String
-
       attr_reader window_size: ::Array[::Integer]
 
       attr_accessor timeout: ::Numeric
@@ -98,10 +92,6 @@ module Ferrum
       attr_reader init_scripts: ::Array[String]
 
       def add_init_script: (String | Hash[Symbol, String] script) -> ::Array[String]
-
-      %a{deprecated} def add_extension: (String | Hash[Symbol, String] extension) -> ::Array[String]
-
-      %a{deprecated} def extensions: () -> ::Array[String]
 
       def on_page: () { (Page page) -> void } -> nil
 

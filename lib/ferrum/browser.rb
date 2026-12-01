@@ -26,8 +26,6 @@ module Ferrum
   class Browser
     extend Forwardable
 
-    RESET_DEPRECATED = "browser.reset will be removed in Ferrum 1.0. Use browser.contexts.reset instead."
-
     delegate %i[default_context] => :contexts
     delegate %i[targets create_target page pages await_page await_page! workers service_workers
                 attach_target close_target cookies downloads] => :default_context
@@ -50,7 +48,7 @@ module Ferrum
     attr_reader :client, :process, :contexts, :options
 
     delegate %i[timeout timeout= base_url base_url= default_user_agent default_user_agent= init_scripts
-                add_init_script extensions add_extension on_page] => :options
+                add_init_script on_page] => :options
 
     #
     # Initializes the browser.
@@ -78,9 +76,6 @@ module Ferrum
     # @option options [Array<String, Hash>] :init_scripts
     #   Paths to JS files or JS source code to run in every page and iframe before their own scripts, e.g.
     #   `["/path/to/script.js", { source: "window.secret = 'top'" }]`.
-    #
-    # @option options [Array<String, Hash>] :extensions
-    #   Deprecated, use `:init_scripts`.
     #
     # @option options [#puts, Logger] :logger
     #   When present, debug output is written to this object, see {Log}.
@@ -193,21 +188,6 @@ module Ferrum
         page&.close
         context&.dispose if new_context
       end
-    end
-
-    #
-    # Closes browser tabs opened by the `Browser` instance.
-    #
-    # @deprecated Use {Contexts#reset} via `browser.contexts.reset`.
-    #
-    # @return [nil]
-    #
-    # @raise [TimeoutError]
-    #
-    def reset
-      Utils::Deprecate.warn(RESET_DEPRECATED, user_code: true)
-      contexts.reset
-      nil
     end
 
     #

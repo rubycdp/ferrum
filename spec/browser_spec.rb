@@ -406,23 +406,6 @@ describe Ferrum::Browser do
       end.to raise_error(Errno::ENOENT)
     end
 
-    it "warns that :extensions is deprecated and runs them before :init_scripts", :launch do
-      Ferrum::Utils::Deprecate.reset!
-      browser = nil
-
-      expect do
-        browser = Ferrum::Browser.new(base_url: base_url,
-                                      extensions: [{ source: "window.order = ['extension']" }],
-                                      init_scripts: [{ source: "window.order.push('init script')" }])
-      end.to output(/The :extensions option will be removed in Ferrum 1\.0.*called from #{__FILE__}/m).to_stderr
-      browser.go_to
-
-      expect(browser.evaluate("window.order")).to eq(["extension", "init script"])
-    ensure
-      browser&.quit
-      Ferrum::Utils::Deprecate.reset!
-    end
-
     it "supports :port argument", :launch do
       browser = Ferrum::Browser.new(port: 12_345)
       browser.go_to(base_url)
@@ -1079,39 +1062,6 @@ describe Ferrum::Browser do
     end
   end
 
-  describe "#add_extension" do
-    it "warns that add_extension is deprecated and adds an init script", :launch do
-      browser = Ferrum::Browser.new(base_url: base_url)
-      Ferrum::Utils::Deprecate.reset!
-
-      expect { browser.add_extension(source: "window.secret = 'top'") }
-        .to output(/add_extension will be removed in Ferrum 1\.0.*called from #{__FILE__}/m).to_stderr
-      page = browser.create_page
-      page.go_to("/requiring_custom_extension")
-
-      expect(page.evaluate("window.secret")).to eq("top")
-    ensure
-      browser&.quit
-      Ferrum::Utils::Deprecate.reset!
-    end
-  end
-
-  describe "#extensions" do
-    it "warns that extensions is deprecated and returns the init scripts", :launch do
-      browser = Ferrum::Browser.new(init_scripts: [{ source: "window.secret = 'top'" }])
-      Ferrum::Utils::Deprecate.reset!
-
-      scripts = nil
-
-      expect { scripts = browser.extensions }
-        .to output(/extensions will be removed in Ferrum 1\.0.*called from #{__FILE__}/m).to_stderr
-      expect(scripts).to eq(["window.secret = 'top'"])
-    ensure
-      browser&.quit
-      Ferrum::Utils::Deprecate.reset!
-    end
-  end
-
   describe "#crash" do
     it "works after crash with explicit restart" do
       expect { browser.crash }.to raise_error(Ferrum::DeadBrowserError)
@@ -1409,19 +1359,6 @@ describe Ferrum::Browser do
       sleep 0.1
 
       expect(browser.targets.size).to eq(2)
-    end
-  end
-
-  describe "#reset" do
-    it "warns that reset is deprecated and disposes the contexts" do
-      context = browser.contexts.create
-      Ferrum::Utils::Deprecate.reset!
-
-      expect { browser.reset }
-        .to output(/browser\.reset will be removed in Ferrum 1\.0.*called from #{__FILE__}/m).to_stderr
-      expect(browser.contexts[context.id]).to be_nil
-    ensure
-      Ferrum::Utils::Deprecate.reset!
     end
   end
 

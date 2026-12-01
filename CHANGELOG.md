@@ -1,3 +1,19 @@
+## [Unreleased](https://github.com/rubycdp/ferrum/compare/v0.22.0...main) ##
+
+### Added
+
+### Changed
+
+### Deprecated
+
+### Fixed
+
+### Removed
+- `:extensions`, `browser.add_extension` and `browser.extensions`, use `:init_scripts`, `add_init_script` and
+  `init_scripts`
+- `network.clear`, use `network.clear_traffic` or `network.clear_cache`
+- `browser.reset`, use `browser.contexts.reset`
+
 ## [0.22.0](https://github.com/rubycdp/ferrum/compare/v0.21.0...v0.22.0) (December 1, 2026) ##
 
 ### Added
