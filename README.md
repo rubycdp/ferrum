@@ -130,7 +130,7 @@ page.at_css("input").evaluate("this.value")
 ```
 
 Some scripts written for Ferrum before 0.21 behave differently now, see
-[upgrading to 0.21](docs/13-javascript.md#upgrading-to-021).
+[upgrading](docs/24-upgrading.md#javascript).
 
 Do any mouse movements you like:
 
