@@ -1,4 +1,4 @@
-## [Unreleased](https://github.com/rubycdp/ferrum/compare/v0.21.0...main) ##
+## [0.22.0](https://github.com/rubycdp/ferrum/compare/v0.21.0...v0.22.0) (December 1, 2026) ##
 
 ### Added
 - `network.clear_cache` clears the browser's HTTP cache, `network.clear_traffic` the collected traffic [#749]
