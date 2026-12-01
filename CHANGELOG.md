@@ -1,6 +1,8 @@
 ## [Unreleased](https://github.com/rubycdp/ferrum/compare/v0.22.0...main) ##
 
 ### Added
+- [Upgrading to 1.0](docs/24-upgrading.md) lists every breaking change since 0.20, and
+  [Troubleshooting](docs/23-troubleshooting.md) what to do about common errors
 
 ### Changed
 
