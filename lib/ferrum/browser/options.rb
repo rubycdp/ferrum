@@ -17,9 +17,6 @@ module Ferrum
       BASE_URL_SCHEMES = %w[http https].freeze
       DEFAULT_TIMEOUT = ENV.fetch("FERRUM_DEFAULT_TIMEOUT", 5).to_f
       PROCESS_TIMEOUT = ENV.fetch("FERRUM_PROCESS_TIMEOUT", 10).to_i
-      EXTENSIONS_DEPRECATED = "The :extensions option will be removed in Ferrum 1.0. Use :init_scripts instead."
-      EXTENSIONS_READER_DEPRECATED = "extensions will be removed in Ferrum 1.0. Use init_scripts instead."
-      ADD_EXTENSION_DEPRECATED = "add_extension will be removed in Ferrum 1.0. Use add_init_script instead."
 
       attr_reader :window_size, :logger, :log, :ws_max_receive_size,
                   :base_url, :slowmo,
@@ -95,36 +92,6 @@ module Ferrum
       end
 
       #
-      # Adds a script to run in every new document.
-      #
-      # @deprecated Use {#add_init_script}.
-      #
-      # @param [String, Hash] extension
-      #   A path to a JS file, or `{ source: "..." }`.
-      #
-      # @return [Array<String>]
-      #
-      # @raise [Errno::ENOENT]
-      #   If the file doesn't exist.
-      #
-      def add_extension(extension)
-        Utils::Deprecate.warn(ADD_EXTENSION_DEPRECATED, user_code: true)
-        add_init_script(extension)
-      end
-
-      #
-      # JS source code of every init script.
-      #
-      # @deprecated Use {#init_scripts}.
-      #
-      # @return [Array<String>]
-      #
-      def extensions
-        Utils::Deprecate.warn(EXTENSIONS_READER_DEPRECATED, user_code: true)
-        init_scripts
-      end
-
-      #
       # Calls the block with every new page before Ferrum returns it, so the page can be set up before anything runs
       # on it. That covers pages you create and pages other pages open, like popups. Pages already open when you call
       # this aren't passed.
@@ -191,8 +158,7 @@ module Ferrum
       private
 
       def parse_init_scripts
-        Utils::Deprecate.warn(EXTENSIONS_DEPRECATED, user_code: true) if @options.key?(:extensions)
-        [*@options[:extensions], *@options[:init_scripts]].map { |s| read_init_script(s) }.freeze
+        Array(@options[:init_scripts]).map { |s| read_init_script(s) }.freeze
       end
 
       def read_init_script(script)

@@ -23,7 +23,6 @@ Ferrum::Browser.new(options)
     * `:init_scripts` (Array[String | Hash]) - Paths to JS files or JS source code to run in every page and iframe
       before their own scripts, e.g. `["/path/to/script.js", { source: "window.secret = 'top'" }]`. Files are read in
       `Browser.new`. See `add_init_script` in [JavaScript](/docs/ferrum/javascript).
-    * `:extensions` - Deprecated, use `:init_scripts`.
     * `:logger` (Object responding to `puts`, or a `Logger`) - When present, debug output is
       written to it, see [Logging](#logging).
     * `:slowmo` (Integer | Float) - Set a delay in seconds to wait before sending command.
