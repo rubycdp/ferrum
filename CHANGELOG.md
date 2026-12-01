@@ -61,6 +61,8 @@
 ### Fixed
 - `evaluate` of a script that starts a navigation and returns an object raised `NoExecutionContextError`, it returns
   the object now
+- Objects and arrays returned by `evaluate` and `execute` are released in the page, they stayed alive until it
+  navigated to another document
 - `keyboard.type` and `node.type` type `\n` in a string as Enter, it was dropped
 - A failed `Browser.new` interrupted while it cleans up, e.g. by `Timeout.timeout`, closes the socket, stops its
   threads and the browser process instead of leaking them [#738]

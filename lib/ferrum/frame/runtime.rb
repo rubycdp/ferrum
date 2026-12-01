@@ -1,5 +1,6 @@
 # frozen_string_literal: true
 
+require "securerandom"
 require "singleton"
 require "ferrum/frame/script"
 
@@ -356,8 +357,9 @@ module Ferrum
         errors = on ? [] : [NodeNotFoundError, NoExecutionContextError]
 
         serialization = mode == :value ? DEEP_SERIALIZATION : SHALLOW_SERIALIZATION
+        group = object_group(mode)
         response = Utils::Attempt.with_retry(errors: errors, max: INTERMITTENT_ATTEMPTS, wait: INTERMITTENT_SLEEP) do
-          call_function(declaration, values, call_target(on, deadline), serialization, deadline)
+          call_function(declaration, values, call_target(on, deadline), serialization, group, deadline)
         end
         handle_error(response, declaration)
 
@@ -367,16 +369,27 @@ module Ferrum
         when :handle then handle_remote_object(result)
         else handle_response(result)
         end
+      ensure
+        @page.client.notify("Runtime.releaseObjectGroup", objectGroup: group) if group
       end
 
-      def call_function(declaration, values, target, serialization, deadline)
+      def object_group(mode)
+        "ferrum-#{SecureRandom.uuid}" unless mode == :handle
+      end
+
+      def call_function(declaration, values, target, serialization, group, deadline)
         @page.command("Runtime.callFunctionOn",
                       timeout: deadline, slowmoable: true, awaitPromise: true, serializationOptions: serialization,
-                      functionDeclaration: declaration, arguments: prepare_args(values), **target)
+                      functionDeclaration: declaration, arguments: prepare_args(values),
+                      **object_group_option(group), **target)
       rescue TimeoutError
         raise ScriptTimeoutError
       rescue BrowserError => e
         raise_deep_error(e)
+      end
+
+      def object_group_option(group)
+        group ? { objectGroup: group } : {}
       end
 
       def raise_deep_error(error)

@@ -38,13 +38,17 @@ module Ferrum
 
       def call: (::String declaration, ::Array[untyped] values, on: (Node | RemoteObject)?, mode: ::Symbol, deadline: Deadline) -> untyped
 
-      def call_function: (::String declaration, ::Array[untyped] values, ::Hash[::Symbol, untyped] target, ::Hash[::Symbol, untyped] serialization, Deadline deadline) -> untyped
+      def object_group: (::Symbol mode) -> ::String?
+
+      def call_function: (::String declaration, ::Array[untyped] values, ::Hash[::Symbol, untyped] target, ::Hash[::Symbol, untyped] serialization, ::String? group, Deadline deadline) -> untyped
 
       def call_target: ((Node | RemoteObject)? on, Deadline deadline) -> ::Hash[::Symbol, untyped]
 
       def handle_error: (untyped response, ?::String? declaration) -> void
 
       def handle_remote_object: (untyped result) -> untyped
+
+      def object_group_option: (::String? group) -> ::Hash[::Symbol, ::String]
 
       def raise_deep_error: (BrowserError error) -> bot
 

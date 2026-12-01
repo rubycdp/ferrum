@@ -1,6 +1,18 @@
 # frozen_string_literal: true
 
 describe Ferrum::Frame::Runtime do
+  def alive_holders
+    browser.page.command("HeapProfiler.collectGarbage")
+    prototype = browser.page.command("Runtime.evaluate", expression: "Holder.prototype", objectGroup: "spec")
+    holders = browser.page.command("Runtime.queryObjects", prototypeObjectId: prototype.dig("result", "objectId"),
+                                                           objectGroup: "spec")
+    count = browser.page.command("Runtime.callFunctionOn", objectId: holders.dig("objects", "objectId"),
+                                                           returnByValue: true,
+                                                           functionDeclaration: "function() { return this.length }")
+    browser.page.command("Runtime.releaseObjectGroup", objectGroup: "spec")
+    count.dig("result", "value")
+  end
+
   describe "#execute" do
     it "raises when a string is thrown" do
       expect { browser.execute(%(throw "smth")) }.to raise_error(Ferrum::JavaScriptError, "Uncaught smth")
@@ -23,9 +35,30 @@ describe Ferrum::Frame::Runtime do
       expect(browser.evaluate("[window.i, window.ran]")).to eq([3, true])
       expect(browser.evaluate("a + 1;", a: 1)).to eq(2)
     end
+
+    it "releases the objects the script returns" do
+      browser.execute("window.Holder = class Holder {}")
+      3.times { browser.execute("return new Holder()") }
+
+      expect(alive_holders).to eq(0)
+    end
   end
 
   describe "#evaluate" do
+    it "releases the objects it returns" do
+      browser.execute("window.Holder = class Holder {}")
+      3.times { browser.evaluate("new Holder()") }
+
+      expect(alive_holders).to eq(0)
+    end
+
+    it "releases the objects a promise resolves to" do
+      browser.execute("window.Holder = class Holder {}")
+      3.times { browser.evaluate("Promise.resolve(new Holder())") }
+
+      expect(alive_holders).to eq(0)
+    end
+
     context "with an expression" do
       it "returns an element" do
         browser.go_to("/type")
