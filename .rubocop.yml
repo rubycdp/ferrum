@@ -32,38 +32,30 @@ Style/MultilineBlockChain:
   Exclude:
     - spec/**/*
 
-Style/Documentation:
-  Enabled: false
-
 Metrics/BlockLength:
   Exclude:
     - spec/**/*
-    - "*.gemspec"
 
 Metrics/ParameterLists:
   Max: 6
 
 Metrics/AbcSize:
-  Max: 66
+  Max: 61
 
 Metrics/ClassLength:
   Max: 300
-  Exclude:
-    - spec/**/*
 
 Metrics/CyclomaticComplexity:
-  Max: 14
+  Max: 13
 
 Metrics/MethodLength:
-  Max: 52
+  Max: 46
 
 Metrics/ModuleLength:
-  Exclude:
-    - spec/**/*
-  Max: 602
+  Max: 200
 
 Metrics/PerceivedComplexity:
-  Max: 14
+  Max: 13
 
 plugins:
   - rubocop-rake
