@@ -9,6 +9,7 @@
 ### Deprecated
 
 ### Fixed
+- `require "ferrum/proxy"` raised `LoadError` on Ruby 4.0 without `logger` in the Gemfile
 
 ### Removed
 - `:extensions`, `browser.add_extension` and `browser.extensions`, use `:init_scripts`, `add_init_script` and

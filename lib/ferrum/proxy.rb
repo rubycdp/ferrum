@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "logger"
 require "tempfile"
 
 begin
@@ -52,7 +51,7 @@ module Ferrum
     def start
       options = {
         ProxyURI: nil, ServerType: Thread,
-        Logger: Logger.new(IO::NULL), AccessLog: [],
+        Logger: WEBrick::Log.new(IO::NULL), AccessLog: [],
         BindAddress: host, Port: port
       }
 
@@ -63,7 +62,7 @@ module Ferrum
         htpasswd.flush
         authenticator = WEBrick::HTTPAuth::ProxyBasicAuth.new(Realm: "Proxy Realm",
                                                               UserDB: htpasswd,
-                                                              Logger: Logger.new(IO::NULL))
+                                                              Logger: WEBrick::Log.new(IO::NULL))
         options.merge!(ProxyAuthProc: authenticator.method(:authenticate).to_proc)
       end
 
