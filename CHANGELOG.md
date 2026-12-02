@@ -1,4 +1,4 @@
-## [Unreleased](https://github.com/rubycdp/ferrum/compare/v0.22.0...main) ##
+## [1.0.0](https://github.com/rubycdp/ferrum/compare/v0.22.0...v1.0.0) (December 2, 2026) ##
 
 ### Added
 - [Upgrading to 1.0](docs/24-upgrading.md) lists every breaking change since 0.20, and
