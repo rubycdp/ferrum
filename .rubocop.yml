@@ -19,10 +19,6 @@ Naming/MethodParameterName:
     - x
     - y
 
-Naming/FileName:
-  Exclude:
-    - 'gemfiles/*.gemfile'
-
 Style/StringLiterals:
   EnforcedStyle: double_quotes
 
