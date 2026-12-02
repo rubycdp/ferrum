@@ -5,6 +5,8 @@
   [Troubleshooting](docs/23-troubleshooting.md) what to do about common errors
 
 ### Changed
+- Ferrum needs `websocket-driver` 0.9.1, `concurrent-ruby` 1.3.7 and `addressable` 2.10 or newer, older versions have
+  known security vulnerabilities
 
 ### Deprecated
 

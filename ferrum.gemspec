@@ -25,8 +25,8 @@ Gem::Specification.new do |s|
 
   s.required_ruby_version = ">= 3.3"
 
-  s.add_dependency "addressable",      "~> 2.5"
+  s.add_dependency "addressable",      "~> 2.10"
   s.add_dependency "base64",           "~> 0.2"
-  s.add_dependency "concurrent-ruby",  "~> 1.1"
-  s.add_dependency "websocket-driver", "~> 0.7"
+  s.add_dependency "concurrent-ruby",  "~> 1.3", ">= 1.3.7"
+  s.add_dependency "websocket-driver", "~> 0.9", ">= 0.9.1"
 end

@@ -174,3 +174,4 @@ context's `cookies` for those. `set` and `remove` default to the page's host, `c
 ### 1.0
 
 - Ruby 3.3 or newer is required.
+- `websocket-driver` 0.9.1, `concurrent-ruby` 1.3.7 and `addressable` 2.10 or newer are required.
