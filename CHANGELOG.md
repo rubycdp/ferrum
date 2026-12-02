@@ -12,6 +12,7 @@
 - `require "ferrum/proxy"` raised `LoadError` on Ruby 4.0 without `logger` in the Gemfile
 
 ### Removed
+- Ruby 3.2 support, Ferrum requires Ruby 3.3 or newer
 - `:extensions`, `browser.add_extension` and `browser.extensions`, use `:init_scripts`, `add_init_script` and
   `init_scripts`
 - `network.clear`, use `network.clear_traffic` or `network.clear_cache`

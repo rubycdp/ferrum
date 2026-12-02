@@ -170,3 +170,7 @@ context's `cookies` for those. `set` and `remove` default to the page's host, `c
 - `window_bounds` returns symbol keys with `window_state:`, the shape `window_bounds=` takes.
 - Bad arguments raise `ArgumentError` instead of `RuntimeError` or `Ferrum::Error`: an unknown mouse button,
   `cookies.remove` without `:domain` or `:url`, a relative `go_to` without `:base_url`, a relative `:save_path`.
+
+### 1.0
+
+- Ruby 3.3 or newer is required.
