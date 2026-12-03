@@ -167,6 +167,14 @@ push git commits and the created tag, and push the `.gem` file to [rubygems.org]
 
 Bug reports and pull requests are welcome on [GitHub](https://github.com/rubycdp/ferrum).
 
+## Sponsorship
+
+If you or your company use Ferrum, please consider [sponsoring its development](https://github.com/sponsors/rubycdp).
+Sponsorship pays for maintenance, bug fixes and new features.
+
+We don't sell advertising: no backlinks, SEO placements, banners or promotion of any kind in the README, documentation
+or website. Please don't email us about it.
+
 ## License
 
 The gem is available as open source under the terms of the
