@@ -539,7 +539,9 @@ module Ferrum
     end
 
     #
-    # Returns the given JavaScript property of the node.
+    # Returns the given JavaScript property of the node, its current state
+    # with a JavaScript type, e.g. what was typed into an input. Use
+    # {#attribute} for what the HTML says.
     #
     # @param [String] name
     #
@@ -548,7 +550,8 @@ module Ferrum
     # @raise [TimeoutError]
     #
     # @example
-    #   page.at_css("input").property("value") # => "Foo"
+    #   # <input value="Foo">, then the user types "Bar" over it
+    #   page.at_css("input").property("value") # => "Bar"
     #
     def property(name)
       evaluate("this[name]", name: name)
@@ -556,16 +559,17 @@ module Ferrum
 
     #
     # Returns the value of the given HTML attribute, i.e.
-    # `getAttribute(name)`. Unlike {#property}, it reads the attribute as
-    # defined in markup rather than the live DOM property.
+    # `getAttribute(name)`, as the markup or a script set it. It doesn't
+    # follow user input, use {#property} for the current state.
     #
     # @param [String] name
     #
-    # @return [String, nil]
+    # @return [String, nil] `nil` when the attribute is missing.
     #
     # @raise [TimeoutError]
     #
     # @example
+    #   # <input value="Foo">, then the user types "Bar" over it
     #   page.at_css("input").attribute("value") # => "Foo"
     #
     def attribute(name)
