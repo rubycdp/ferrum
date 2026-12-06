@@ -237,22 +237,26 @@ page.at_css("input[name='q']").value # => "ferrum"
 
 #### property(name) : `Object`
 
-The JavaScript property of the node.
+The JavaScript property of the node, its current state with a JavaScript type, e.g. what was typed into an input. See
+[Attribute or property?](#attribute-or-property).
 
 * name `String`
 
 ```ruby
-page.at_css("input").property("value") # => "Foo"
+# <input value="Foo">, then the user types "Bar" over it
+page.at_css("input").property("value") # => "Bar"
 ```
 
 #### attribute(name) : `String` | `nil`
 
-The HTML attribute of the node, i.e. `getAttribute(name)`. Unlike `property` it is what the markup says rather than the
-live state of the node.
+The HTML attribute of the node, i.e. `getAttribute(name)`: a string, or `nil` when the attribute is missing. It is what
+the HTML says, as the markup or a script set it, and doesn't follow user input. See
+[Attribute or property?](#attribute-or-property).
 
 * name `String`
 
 ```ruby
+# <input value="Foo">, then the user types "Bar" over it
 page.at_css("input").attribute("value") # => "Foo"
 ```
 
@@ -355,3 +359,26 @@ twice is equal to itself.
 ```ruby
 page.at_css("a") == page.at_css("a") # => true
 ```
+
+## Attribute or property?
+
+An element has two sides. Its attributes are the HTML: strings, the same ones `outerHTML` shows and CSS selectors match.
+Its properties belong to the JavaScript object: typed values that change as the user interacts with the page. Many
+attributes have a property of the same name, but the two can disagree:
+
+| HTML | `attribute(name)` | `property(name)` |
+|---|---|---|
+| `<input value="Foo">`, the user typed "Bar" over it | `"Foo"` | `"Bar"` |
+| `<input type="checkbox" checked>`, the user unchecked it | `""` | `false` |
+| `<button disabled>` | `""` | `true` |
+| `<a href="/about">` | `"/about"` | `"https://example.com/about"` |
+| `<label class="btn" for="q">` | `"btn"` for `class`, `"q"` for `for` | `nil` for both, use `className` and `htmlFor` |
+
+* When you match a selector, check the attribute: `input[value='Foo']` keeps matching the input above after the user
+  typed "Bar", and `input[value='Bar']` doesn't match it at all.
+* When you check what the user sees or did, read the property: the current value of an input, whether a checkbox is
+  checked or a button is disabled.
+* A boolean attribute like `checked` or `disabled` is `""` when present and `nil` when missing, so compare it to `nil`
+  rather than treating it as `true` or `false`.
+* For `value` and `checked`, the attribute is only the default. Once the user changes the field, setting the attribute
+  from a script no longer changes the property.
