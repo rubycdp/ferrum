@@ -19,7 +19,7 @@ Two images, both for amd64 and arm64: `chromium` ships Debian's Chromium, `chrom
 connection gets its own Chrome with a fresh profile, which is stopped as soon as the connection closes. Nothing else
 talks to your browser: the driver inside passes CDP through unchanged.
 
-Tags are `latest`, the major version (`155`) and the full version (`155.0.8059.84`). New browser releases are picked up
+Tags are `latest`, the browser's major version and its full version. New browser releases are picked up
 daily. Older tags stay available, so you can pin a version, but only the current version gets new builds: Google and
 Debian serve only their newest packages, so an old version can't be rebuilt. Rebuilding the current version with a newer
 driver moves its tags, so pin a digest to keep an exact image. The driver's commit is in the
