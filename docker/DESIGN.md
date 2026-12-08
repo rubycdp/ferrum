@@ -200,7 +200,7 @@ This follows the Evil Martians "System of a test" setup:
 
 - **The `chrome` service.** Use `ghcr.io/rubycdp/chrome` or `chromium`. One tag works on amd64 and arm64, and
   `depends_on` can use `service_healthy`.
-- **Connecting.** `url: ENV["CHROME_URL"]` (`http://chrome:3333`) works as is: one `/json/version`, then the
+- **Connecting.** `url: ENV["CHROME_URL"]` (`http://chrome:3000`) works as is: one `/json/version`, then the
   WebSocket. The TCP availability check with fallback to a local Chrome also works as is.
 - **Sessions.** Cuprite opens one connection per test process and calls `reset` between tests, so it's one Chrome
   per process. Parallel workers each get their own, so set `CONCURRENT` to at least the worker count.
