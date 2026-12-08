@@ -72,7 +72,7 @@ input.focus
 
 #### focusable? : `Boolean`
 
-Whether the node can receive focus. It tries to [focus](#focus) the node to find out, and leaves it focused when it can:
+Whether the node can receive focus. It tries to [focus](#focus--node) the node to find out, and leaves it focused when it can:
 
 ```ruby
 page.at_css("input[type=hidden]").focusable? # => false
