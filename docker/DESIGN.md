@@ -170,7 +170,7 @@ under it, which crashpad needs (ferrum#541, #544). Downloads then belong to the 
 - `debian:trixie-slim`, never Alpine (Chromium on musl aborts at startup, ferrum#571). Not Ubuntu either, because
   Ubuntu's `chromium` package is a snap, which doesn't work in Docker.
 - Two images, `ghcr.io/rubycdp/chrome` (Google's `.deb`) and `ghcr.io/rubycdp/chromium` (Debian's package), each
-  for amd64 and arm64. Tags: `latest`, the browser's major version (`155`) and its full version (`155.0.8059.39`).
+  for amd64 and arm64. Tags: `latest`, the browser's major version and its full version.
   The driver's commit is in the `org.opencontainers.image.revision` label.
 - The Go binary is cross-compiled in a build stage, so the image has no Node, Playwright or npm.
 - `.github/workflows/docker.yml` runs the Go tests, then builds each browser and architecture pair on a native
@@ -200,7 +200,7 @@ This follows the Evil Martians "System of a test" setup:
 
 - **The `chrome` service.** Use `ghcr.io/rubycdp/chrome` or `chromium`. One tag works on amd64 and arm64, and
   `depends_on` can use `service_healthy`.
-- **Connecting.** `url: ENV["CHROME_URL"]` (`http://chrome:3333`) works as is: one `/json/version`, then the
+- **Connecting.** `url: ENV["CHROME_URL"]` (`http://chrome:3000`) works as is: one `/json/version`, then the
   WebSocket. The TCP availability check with fallback to a local Chrome also works as is.
 - **Sessions.** Cuprite opens one connection per test process and calls `reset` between tests, so it's one Chrome
   per process. Parallel workers each get their own, so set `CONCURRENT` to at least the worker count.

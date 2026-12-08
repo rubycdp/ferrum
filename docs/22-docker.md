@@ -19,8 +19,15 @@ Two images, both for amd64 and arm64: `chromium` ships Debian's Chromium, `chrom
 connection gets its own Chrome with a fresh profile, which is stopped as soon as the connection closes. Nothing else
 talks to your browser: the driver inside passes CDP through unchanged.
 
-Tags are `latest`, the major version (`155`) and the full version (`155.0.8059.84`). New browser releases are picked up
-daily. Older tags stay available, so you can pin a version.
+Tags are `latest`, the browser's major version and its full version. New browser releases are picked up
+daily. Older tags stay available, so you can pin a version, but only the current version gets new builds: Google and
+Debian serve only their newest packages, so an old version can't be rebuilt. Rebuilding the current version with a newer
+driver moves its tags, so pin a digest to keep an exact image. The driver's commit is in the
+`org.opencontainers.image.revision` label.
+
+The images are based on `debian:trixie-slim`, never Alpine, because Chromium on musl aborts at startup
+([#571](https://github.com/rubycdp/ferrum/issues/571)). Besides Debian's fonts they ship open substitutes for common
+Microsoft fonts: Selawik for Segoe UI, Carlito for Calibri, Caladea for Cambria and DejaVu for Tahoma.
 
 ### Quick start
 
@@ -75,6 +82,14 @@ network. When the app runs on your machine instead, use `host.docker.internal`, 
 Cuprite keeps one connection per test process and calls `reset` between tests, so every parallel worker gets its own
 Chrome. The image has a healthcheck on `/health`.
 
+A few more things to know:
+
+- WebMock and VCR need to allow the `chrome` host, because Ferrum fetches `/json/version` with `Net::HTTP`.
+- `browser_options: { "no-sandbox" => nil }` isn't needed. Ferrum doesn't send launch flags to a remote browser, see
+  [Options per connection](#options-per-connection).
+- On GitHub Actions, service containers start before checkout, so the workspace isn't there to mount. When uploads need
+  it, start the image with `docker run` in a step after checkout.
+
 ### Options per connection
 
 Ferrum's `window_size:` and `browser_options:` only apply to a Chrome that Ferrum starts itself. For a remote one, put
@@ -90,28 +105,34 @@ Ferrum::Browser.new(url: "http://localhost:3000?launch=#{CGI.escape(launch.to_js
 
 - `args`: extra Chrome flags. A flag with the same name as a default replaces it.
 - `defaultViewport`: the window size, 1024x768 by default like Ferrum's.
-- `ignoreDefaultArgs`: `true`, or a list of default flags to drop.
-- `headless: false`: Chrome gets a window on its own virtual display.
+- `ignoreDefaultArgs`: `true`, or a list of default flags to drop, each given as the full flag or just its name.
+- `headless: false`: Chrome gets a window on its own virtual display, sized to the window.
 
-`timeout=<ms>` in the same URL ends the session after that long. `docker run --rm ghcr.io/rubycdp/chromium --help`
-lists everything, including the default flags, which are Ferrum's.
+`timeout=<ms>` in the same URL ends the session after that long, and `0` turns the timeout off. An invalid `launch` gets
+`400` before any Chrome starts. Other keys and parameters are ignored, and `--remote-debugging-port` and
+`--user-data-dir` are always set by the image. `docker run --rm ghcr.io/rubycdp/chromium --help` lists everything,
+including the default flags, which are Ferrum's.
 
 ### Settings
 
 - `CONCURRENT`: how many sessions run at once, the number of CPUs by default. Set it to at least your number of test
   workers.
-- `QUEUED`: how many connections wait for a free slot, 10 by default. Past that they get `429`.
+- `QUEUED`: how many connections wait for a free slot, 10 by default. Past that they get `429` with `Retry-After`, as a
+  plain HTTP response before the WebSocket upgrade.
 - `TIMEOUT`: a session timeout in milliseconds for every connection. There is none by default.
 - `EXTERNAL`: the public URL when the container sits behind a proxy, so the WebSocket address it hands out is
   reachable. Ferrum verifies the certificate of an `https` or `wss` address. If the proxy uses a self-signed one, pass
   `ssl_context:` to `Ferrum::Browser.new`, see [customization](/docs/ferrum/customization).
 - `PORT` and `HOST`: where it listens, `0.0.0.0:3000` by default.
 
+Invalid values stop the container at startup. Each session logs why it ended (`connection closed`, `browser exited`,
+`timeout`, `never claimed` or `shutdown`), so `docker logs` tells you why a browser went away.
+
 ### Files
 
 Chrome resolves file paths inside its own container. Mount the directories that uploads come from and downloads go to
 at the same absolute path in both containers, and `attach_file`, `select_file` and `save_path` work unchanged. Run the
-container as your user so downloaded files belong to you:
+container as your user so downloaded files belong to you. Any uid works, because the image's `HOME` is world-writable:
 
 ```shell
 docker run --rm -p 3000:3000 --user "$(id -u):$(id -g)" -v "$PWD:$PWD" ghcr.io/rubycdp/chromium
@@ -124,6 +145,25 @@ Screenshots and PDFs need no mount, they come back over CDP.
 Open [http://localhost:3000](http://localhost:3000) while tests run. The dashboard lists running sessions and their
 pages, and each page links to DevTools with a live view of it. Pages go away when the test ends, so pause the test
 (`binding.irb`, a breakpoint) to look at one.
+
+### Endpoints
+
+| Route | What it does |
+|---|---|
+| `GET /json/version` | Starts a Chrome for the session and returns its real `/json/version`, with a `webSocketDebuggerUrl` that is reachable from the client and keeps the query string |
+| WS `/devtools/browser/<id>` | Connects to the Chrome started by `/json/version`, this is what `url:` uses |
+| WS `/` | Starts a new Chrome, this is what `ws_url:` uses |
+| `GET /json`, `/json/list` | The targets of every running session |
+| `PUT /json/new?<url>` | Opens a target, only while exactly one session runs (`409` otherwise) |
+| `GET /json/protocol` | Chrome's protocol description |
+| WS `/devtools/page/<id>` | Connects to one target. Closing it doesn't end the session |
+| `GET /devtools/*` | The DevTools frontend |
+| `GET /` | The dashboard of running sessions |
+| `GET /health` | Liveness, never starts a Chrome |
+
+Every route also works with a trailing slash. A Chrome started by `/json/version` that no WebSocket claims within 30
+seconds, for example after a stray `curl`, is stopped. The WebSocket address is built from the `Host`,
+`X-Forwarded-Host` and `X-Forwarded-Proto` headers, or from `EXTERNAL` when it's set.
 
 ### Security
 
@@ -142,7 +182,64 @@ Usually you swap the image and connect to `/`. The differences that matter:
 - There's no `/workspace`, files go through mounts as described above.
 - Nothing resets your viewport or download folder, and `reset` really isolates tests.
 
-The full comparison and the reasons behind it are in the [design notes](https://github.com/rubycdp/ferrum/blob/main/docker/DESIGN.md).
+#### Why not browserless
+
+Most remote Chrome bugs reported to Ferrum and Cuprite come from browserless being too clever, not from CDP:
+
+- Its own Puppeteer connection resets the viewport to 800x600 ([#592](https://github.com/rubycdp/ferrum/issues/592),
+  [#492](https://github.com/rubycdp/ferrum/issues/492)) and sets its own download folder
+  ([cuprite#279](https://github.com/rubycdp/cuprite/issues/279)).
+- When a limit is hit, it writes a raw `HTTP 408` onto a socket that is already a WebSocket
+  ([#538](https://github.com/rubycdp/ferrum/issues/538)).
+- v2 kills sessions after 30 seconds by default ([#501](https://github.com/rubycdp/ferrum/issues/501)).
+- v2 reports `0.0.0.0` as the WebSocket host ([#501](https://github.com/rubycdp/ferrum/issues/501)) and leaves
+  `User-Agent` out of `/json/version` ([cuprite#300](https://github.com/rubycdp/cuprite/issues/300)).
+- `?token=` gets lost on the way ([#216](https://github.com/rubycdp/ferrum/issues/216),
+  [#439](https://github.com/rubycdp/ferrum/issues/439)), and v2 needs a `/chrome` or `/chromium` path.
+- The startup window's context can't be addressed or disposed ([#578](https://github.com/rubycdp/ferrum/issues/578),
+  [#540](https://github.com/rubycdp/ferrum/issues/540)). Ferrum adopts it as its default context, so `reset` can't
+  clean it and cookies and storage leak from one test to the next. Our images start Chrome with `--no-startup-window`.
+- `quit` doesn't end the session ([#418](https://github.com/rubycdp/ferrum/issues/418)), and orphaned Chrome trees
+  pile up ([#505](https://github.com/rubycdp/ferrum/issues/505)).
+- Zombie processes pile up when the main process is pid 1 ([#364](https://github.com/rubycdp/ferrum/issues/364)),
+  and there's no native arm64 image ([#270](https://github.com/rubycdp/ferrum/issues/270)).
+
+#### What stays the same
+
+- Port 3000, uid 999 and dumb-init.
+- The `PORT`, `HOST`, `CONCURRENT`, `QUEUED`, `TIMEOUT` and `EXTERNAL` / `PROXY_URL` variables.
+- The `launch` (Puppeteer's launch format, JSON or base64) and `timeout` query parameters.
+
+#### What's different
+
+| | browserless v2 | Our images |
+|---|---|---|
+| Runtime | A TypeScript app on Node, with Puppeteer and Playwright | One static Go binary |
+| Image size | About 3 GB, 1 GB compressed | About 1 GB, under 500 MB compressed |
+| Architectures | `chromium`: amd64 and arm64, `chrome`: amd64 only | Both images on amd64 and arm64 |
+| Your targets | Its own Puppeteer connection sets the viewport and the download folder | Nothing besides your client talks to Chrome |
+| Session timeout | 30 seconds by default | None by default |
+| `/json/version` | A Chrome started once at boot, cached metadata, a generic URL without path or query | The session's own Chrome, real metadata, a URL you can reach, query kept |
+| `headless: false` | One shared Xvfb at 1024x768x16 | One Xvfb per session, sized to the window |
+| `--user <uid>` | `HOME` belongs to `blessuser` | Any uid works |
+| Default flags | Puppeteer's plus browserless's | Ferrum's |
+| Auth | `TOKEN` | None, so never publish the port |
+
+#### What's left out
+
+These won't be added, because Ferrum and Cuprite drive Chrome over CDP themselves and files go through mounts:
+
+- the REST APIs (`/screenshot`, `/pdf`, `/content`, `/function`, `/download`, `/scrape`, `/performance`);
+- the `/chrome` and `/chromium` paths, since an image has one browser, so connect to `/`;
+- Playwright endpoints, and Firefox, WebKit and Edge images;
+- token auth, CORS, `ALLOW_GET` and `ALLOW_FILE_PROTOCOL`;
+- the sessions, metrics, pressure and config endpoints, the debugger UI and alert webhooks, the dashboard at `/`
+  covers live debugging;
+- ad blocking, stealth, recording and reconnecting to a kept-alive browser;
+- the file workspace, `DATA_DIR` and `DOWNLOAD_DIR`.
+
+The reasoning behind all of this and how the image works inside are in the
+[design notes](https://github.com/rubycdp/ferrum/blob/main/docker/DESIGN.md).
 
 ## Running Chrome yourself
 
