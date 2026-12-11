@@ -77,7 +77,7 @@ module Ferrum
       end
 
       #
-      # Specifies whether the cookie is secure or not.
+      # Whether the cookie is secure.
       #
       # @return [Boolean]
       #
@@ -86,7 +86,7 @@ module Ferrum
       end
 
       #
-      # Specifies whether the cookie is HTTP-only or not.
+      # Whether the cookie is HTTP-only.
       #
       # @return [Boolean]
       #
@@ -96,7 +96,7 @@ module Ferrum
       alias http_only? httponly?
 
       #
-      # Specifies whether the cookie is a session cookie or not.
+      # Whether the cookie is a session cookie.
       #
       # @return [Boolean]
       #
@@ -105,7 +105,7 @@ module Ferrum
       end
 
       #
-      # Specifies when the cookie will expire.
+      # When the cookie expires.
       #
       # @return [Time, nil]
       #
@@ -141,7 +141,7 @@ module Ferrum
       end
 
       #
-      # Compares different cookie objects.
+      # Compares two cookies.
       #
       # @return [Boolean]
       #

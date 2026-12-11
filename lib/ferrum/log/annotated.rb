@@ -5,8 +5,8 @@ require "ferrum/log/paint"
 module Ferrum
   class Log
     #
-    # Formats CDP messages one line each, the JSON whole after a header: the
-    # direction, the elapsed time, the command id and method. Received
+    # Formats each CDP message on one line: a header with the direction, the
+    # elapsed time, the command id and method, then the whole JSON. Received
     # messages are indented under the commands sent. A response also
     # names the method of its command and how long the answer took. Picked
     # with `FERRUM_LOG_FORMAT=annotated`.

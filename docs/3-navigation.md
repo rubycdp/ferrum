@@ -9,16 +9,16 @@ raises `Ferrum::NavigationTimeoutError` instead, naming the requests still pendi
 
 #### go_to(url, \*\*options) : `String` | `nil`
 
-Navigate page to. Returns the navigated frame's id, or `nil` when the page doesn't load in time. It raises once an
-enclosing `Ferrum::Deadline.within` has run out.
+Navigate the page to `url`. Returns the navigated frame's id, or `nil` when the page doesn't load in time. It raises
+once an enclosing `Ferrum::Deadline.within` has run out.
 
-* url `String` The url should include scheme unless you set `base_url` when
-  configuring driver.
+* url `String` The URL should include the scheme unless you set `base_url` when
+  configuring the browser.
 * options `Hash`
   * :timeout `Numeric` How long the whole navigation may take, sending the request and loading the page together,
     the page timeout by default.
   * :referrer `String` The referrer of this navigation only: the document request sends it as `Referer` and
-    `document.referrer` returns it, the page's other requests don't carry it. A `Referer` set with `headers` is sent
+    `document.referrer` returns it, but the page's other requests don't carry it. A `Referer` set with `headers` is sent
     with every request and takes its place.
 
 ```ruby
@@ -37,7 +37,7 @@ page.go_to!("https://github.com/")
 
 #### back(timeout: nil) : `true` | `nil`
 
-Navigate to the previous page in history. Returns `nil` when there's no previous page or it doesn't load in time,
+Navigate to the previous page in history. Returns `nil` when there's no previous page or it doesn't load in time;
 `back!` raises in the latter case.
 
 * timeout `Numeric` how long the history lookup and the page load may take together, the page timeout by default
@@ -51,7 +51,7 @@ page.back!(timeout: 10)
 
 #### forward(timeout: nil) : `true` | `nil`
 
-Navigate to the next page in history. Returns `nil` when there's no next page or it doesn't load in time,
+Navigate to the next page in history. Returns `nil` when there's no next page or it doesn't load in time;
 `forward!` raises in the latter case.
 
 * timeout `Numeric` how long the history lookup and the page load may take together, the page timeout by default
@@ -65,7 +65,7 @@ page.forward
 
 #### refresh(timeout: nil) : `true` | `nil`
 
-Reload current page. Returns `nil` when it doesn't load in time, `refresh!` raises instead.
+Reload the current page. Returns `nil` when it doesn't load in time; `refresh!` raises instead.
 
 * timeout `Numeric` how long the whole reload may take, the page timeout by default
 
@@ -76,7 +76,7 @@ page.refresh
 
 #### stop
 
-Stop all navigations and loading pending resources on the page
+Stop all navigations and the loading of pending resources on the page.
 
 ```ruby
 page.go_to("https://github.com/")
@@ -108,8 +108,8 @@ page.await_navigation! { page.at_css("a").evaluate("this.click()") }
 
 #### wait_until(timeout: nil, interval: 0.05) { } : `Object` | `nil`
 
-Runs the block until it returns a truthy value and returns it, or `nil` if it doesn't within `timeout`, the page
-timeout by default. `wait_until!` raises `Ferrum::TimeoutError` instead.
+Runs the block until it returns a truthy value and returns that value, or `nil` if none comes within `timeout` (the
+page timeout by default). `wait_until!` raises `Ferrum::TimeoutError` instead.
 
 ```ruby
 page.wait_until { page.evaluate("window.ready") } # => true
@@ -117,7 +117,7 @@ page.wait_until { page.evaluate("window.ready") } # => true
 
 #### position = \*\*options
 
-Set the position for the browser window
+Set the position of the browser window.
 
 * options `Hash`
   * :left `Integer`
@@ -129,7 +129,7 @@ browser.position = { left: 10, top: 20 }
 
 #### position : `Array<Integer>`
 
-Get the position for the browser window
+Get the position of the browser window.
 
 ```ruby
 browser.position # => [10, 20]
@@ -137,7 +137,7 @@ browser.position # => [10, 20]
 
 #### window_bounds = \*\*options
 
-Set window bounds
+Sets the window's position, size and state.
 
 * options `Hash`
   * :left `Integer`
@@ -152,7 +152,7 @@ browser.window_bounds = { left: 10, top: 20, width: 1024, height: 768, window_st
 
 #### window_bounds : `Hash<Symbol, Integer | String>`
 
-Get window bounds
+Get the window bounds.
 
 ```ruby
 browser.window_bounds # => { left: 0, top: 1286, width: 10, height: 10, window_state: "normal" }
@@ -160,7 +160,7 @@ browser.window_bounds # => { left: 0, top: 1286, width: 10, height: 10, window_s
 
 #### window_id : `Integer`
 
-Current window id
+The current window id.
 
 ```ruby
 browser.window_id # => 1
@@ -172,7 +172,7 @@ Runs the block and returns the page it opens, in a tab or a window, e.g. through
 `target="_blank"`. Returns `nil` if no page opens in time.
 
 * options `Hash`
-  * :opener `Page` only return a page opened by this page, by default a page opened by any page of the context
+  * :opener `Page` only return a page opened by this page; by default, a page opened by any page of the context
   * :timeout `Numeric` how long the block and the new page may take together, the browser's `timeout` by default
 
 ```ruby
@@ -190,7 +190,7 @@ Same as `await_page`, but raises `Ferrum::TimeoutError` if no page opens in time
 
 Both only see a page that another page opened, through `window.open` or a link with `target="_blank"`, with or
 without `noopener`. Chrome reports no opener for a page the user opens from a link: a click with Ctrl, Cmd or Shift
-held, or a middle click. Such a page is not returned, compare the targets before and after the click instead:
+held, or a middle click. Such a page isn't returned; compare the targets before and after the click instead:
 
 ```ruby
 known = browser.targets.keys

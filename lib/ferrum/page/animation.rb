@@ -9,7 +9,7 @@ module Ferrum
     #
     module Animation
       #
-      # Returns playback rate for CSS animations, defaults to `1`.
+      # Returns the playback rate of CSS animations, `1` by default.
       #
       # @return [Number]
       #
@@ -20,7 +20,7 @@ module Ferrum
       end
 
       #
-      # Sets playback rate of CSS animations.
+      # Sets the playback rate of CSS animations.
       #
       # @param [Number] value
       #

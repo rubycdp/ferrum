@@ -53,8 +53,8 @@ module Ferrum
       # @api private
       attr_writer :error
 
-      # Determines if the network exchange is unknown due to
-      # a lost of its context
+      # Determines if the network exchange is unknown because its context was
+      # lost.
       #
       # @return Boolean
       #
@@ -131,8 +131,9 @@ module Ferrum
       end
 
       #
-      # Determines if the request was blocked, a response was returned, or if an
-      # error occurred or the exchange is unknown and cannot be inferred.
+      # Determines if the request was blocked, a response was loaded, an error
+      # occurred, it's a ping or `blob:` request, or the exchange is unknown and
+      # its state can't be inferred.
       #
       # @return [Boolean]
       #
@@ -141,7 +142,7 @@ module Ferrum
       end
 
       #
-      # Determines if the network exchange is still not finished.
+      # Determines if the network exchange isn't finished yet.
       #
       # @return [Boolean]
       #
@@ -177,7 +178,7 @@ module Ferrum
       end
 
       #
-      # Determines if the exchange is ping.
+      # Determines if the exchange is a ping.
       #
       # @return [Boolean]
       #
@@ -186,7 +187,7 @@ module Ferrum
       end
 
       #
-      # Determines if the exchange is blob.
+      # Determines if the exchange is a blob.
       #
       # @return [Boolean]
       #
@@ -195,7 +196,7 @@ module Ferrum
       end
 
       #
-      # Returns request's URL.
+      # Returns the request's URL.
       #
       # @return [String, nil]
       #

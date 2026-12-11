@@ -38,7 +38,7 @@ page.mouse.scroll_to(y: 0)
 
 Turns the mouse wheel at the current pointer position. Unlike `scroll_by` it fires a `wheel` event the page can
 listen to or cancel, and scrolls whatever is under the pointer, not only the window. It returns once Chrome takes the
-event, passive `wheel` listeners and the scroll itself may run a frame later.
+event; passive `wheel` listeners and the scroll itself may run a frame later.
 
 * delta_x `Integer` the horizontal pixels to scroll by
 * delta_y `Integer` the vertical pixels to scroll by
@@ -50,7 +50,7 @@ page.mouse.move(x: 100, y: 200).wheel(delta_y: 400)
 
 #### click(\*\*options) : `Mouse`
 
-Click given coordinates, fires mouse move, down and up events.
+Clicks at the given coordinates, firing mouse move, down and up events.
 
 * options `Hash`
     * :x `Integer`
@@ -67,7 +67,7 @@ Click given coordinates, fires mouse move, down and up events.
 
 #### down(\*\*options) : `Mouse`
 
-Mouse down for given coordinates.
+Presses the mouse button at the current pointer position.
 
 * options `Hash`
     * :button `Symbol` :left | :right | :middle | :back | :forward, defaults to :left
@@ -78,7 +78,7 @@ Mouse down for given coordinates.
 
 #### up(\*\*options) : `Mouse`
 
-Mouse up for given coordinates.
+Releases the mouse button at the current pointer position.
 
 * options `Hash`
     * :button `Symbol` :left | :right | :middle | :back | :forward, defaults to :left
@@ -92,7 +92,7 @@ Mouse up for given coordinates.
 
 #### move(x:, y:, steps: 1, modifiers: nil, timeout: nil) : `Mouse`
 
-Mouse move to given x and y.
+Moves the mouse to the given x and y.
 
 * options `Hash`
     * :x `Integer`
@@ -111,23 +111,23 @@ Mouse move to given x and y.
 
 Dispatches a keydown event.
 
-* key `String` | `Symbol` Name of key such as "a", :enter, :backspace. Raises `ArgumentError` for a modifier,
-  use `hold` instead
+* key `String` | `Symbol` the key name, such as "a", :enter or :backspace. Raises `ArgumentError` for a
+  modifier; use `hold` instead
 
 #### up(key) : `Keyboard`
 
 Dispatches a keyup event.
 
-* key `String` | `Symbol` Name of key such as "b", :enter, :backspace. Raises `ArgumentError` for a modifier,
-  use `hold` instead
+* key `String` | `Symbol` the key name, such as "b", :enter or :backspace. Raises `ArgumentError` for a
+  modifier; use `hold` instead
 
 #### type(\*keys, timeout: nil) : `Keyboard`
 
 Sends a keydown, keypress/input, and keyup event for each character in the text.
 
-* text `String` | `Array<String> | Array<Symbol>` A text to type into a focused
-  element, `[:Shift, "s"], "tring"`
-* timeout `Numeric` how long typing all the keys may take together, the page timeout by default. Raise it for a long
+* text `String` | `Array<String> | Array<Symbol>` text to type into the focused
+  element, e.g. `[:Shift, "s"], "tring"`
+* timeout `Numeric` how long typing all the keys may take together, the page timeout by default. Raise it for long
   text
 
 #### hold(\*keys) { } : `Object`

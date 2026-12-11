@@ -4,7 +4,7 @@ module Ferrum
   class Log
     #
     # Formats CDP messages as JSON alone, one message per line, for tools such
-    # as `jq`. Commands, responses and events tell apart by their keys: `id`
+    # as `jq`. Commands, responses and events differ by their keys: `id`
     # and `method`, `id` and `result` or `error`, `method` alone. Never
     # colored. Picked with `FERRUM_LOG_FORMAT=json`.
     #

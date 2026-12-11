@@ -11,11 +11,11 @@ module Ferrum
       # OS-level process termination and user-data-directory removal, kept
       # separate from the rest of {Process} (spawning, CDP handshake, ...).
       # Both the GC finalizer and the explicit {Process#stop} path need to
-      # run the exact same kill/cleanup logic on plain pid/path values --
+      # run the exact same kill/cleanup logic on plain pid/path values,
       # never on `self`. A finalizer proc that closes over the object it's
       # attached to creates a reference cycle GC can never collect, so the
       # finalizer would never run; keeping this logic as free functions
-      # taking plain arguments sidesteps that entirely.
+      # taking plain arguments avoids that.
       #
       module Killer
         module_function
@@ -55,7 +55,7 @@ module Ferrum
           start = Utils::ElapsedTime.monotonic_time
           loop do
             # The leader (the pid we actually spawned and can #wait on) may
-            # exit well before the rest of its process group does -- e.g. a
+            # exit well before the rest of its process group does, e.g. a
             # renderer/zygote that ignores TERM. Reaping the leader must not
             # by itself end the loop, or that child is orphaned forever
             # since KILL is only ever sent from the timeout branch below.

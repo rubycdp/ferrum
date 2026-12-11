@@ -11,7 +11,7 @@ module Ferrum
       # Navigates the page to a URL and waits for it to load.
       #
       # @param [String, nil] url
-      #   The URL to navigate to. The url should include scheme unless you set
+      #   The URL to navigate to. The URL should include a scheme unless you set
       #   `{Browser#base_url = url}` when configuring.
       #
       # @param [Numeric, Deadline, nil] timeout
@@ -121,7 +121,7 @@ module Ferrum
       end
 
       #
-      # Stop all navigations and loading pending resources on the page.
+      # Stops all navigations and the loading of pending resources on the page.
       #
       # @return [nil]
       #

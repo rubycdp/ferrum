@@ -8,7 +8,7 @@ module Ferrum
     #
     module Viewport
       #
-      # Overrides device screen dimensions and emulates viewport according to parameters
+      # Overrides the device screen dimensions and emulates the viewport according to the parameters.
       #
       # Read more [here](https://chromedevtools.github.io/devtools-protocol/tot/Emulation/#method-setDeviceMetricsOverride).
       #

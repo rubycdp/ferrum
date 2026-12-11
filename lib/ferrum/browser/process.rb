@@ -75,7 +75,7 @@ module Ferrum
       # @return [void]
       #
       def start
-        # Don't do anything as browser is already running as external process.
+        # Don't do anything, the browser is already running as an external process.
         return if ws_url
 
         begin

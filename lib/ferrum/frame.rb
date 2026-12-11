@@ -22,7 +22,7 @@ module Ferrum
       canceled
     ].freeze
 
-    # The Frame's unique id.
+    # The frame's unique id.
     #
     # @return [String]
     #
@@ -32,7 +32,7 @@ module Ferrum
     # @api private
     attr_writer :id
 
-    # If frame was given a name it should be here.
+    # The frame's name, if it was given one.
     #
     # @return [String, nil]
     #
@@ -47,19 +47,19 @@ module Ferrum
     # @return [Page]
     attr_reader :page
 
-    # Parent frame id if this one is nested in another one.
+    # The parent frame's id if this frame is nested in another one.
     #
     # @return [String, nil]
     attr_reader :parent_id
 
-    # One of the states frame's in.
+    # The frame's current state.
     #
     # @return [:started_loading, :navigated, :stopped_loading, :canceled, nil]
     #
     # @note The writer is a private API, Ferrum sets it.
     attr_reader :state
 
-    # Frame loader id.
+    # The frame's loader id.
     #
     # @return [String, nil]
     #
@@ -69,7 +69,7 @@ module Ferrum
     # @api private
     attr_writer :loader_id
 
-    # Frame's lifecycle events (navigation, load, paint, etc.).
+    # The frame's lifecycle events (navigation, load, paint, etc.).
     #
     # @return [Array<Hash{String => (String|Float)}>]
     #
@@ -105,7 +105,7 @@ module Ferrum
     end
 
     #
-    # Returns current frame's `location.href`.
+    # Returns the frame's `location.href`.
     #
     # @return [String]
     #
@@ -121,7 +121,7 @@ module Ferrum
     end
 
     #
-    # Returns current frame's title.
+    # Returns the frame's title.
     #
     # @return [String]
     #
@@ -137,7 +137,7 @@ module Ferrum
     end
 
     #
-    # If current frame is the main frame of the page (top of the tree).
+    # Whether the frame is the main frame of the page (the top of the tree).
     #
     # @return [Boolean]
     #
@@ -152,7 +152,7 @@ module Ferrum
 
     #
     # Returns whether the frame has finished loading (+:stopped_loading+ state).
-    # Frames in +:canceled+ state (execution context torn down mid-navigation)
+    # Frames in the +:canceled+ state (execution context torn down mid-navigation)
     # are not considered idle.
     #
     # @return [Boolean]
@@ -182,7 +182,7 @@ module Ferrum
     end
 
     #
-    # Sets a content of a given frame.
+    # Sets the content of the frame.
     #
     # @param [String] html
     #
@@ -205,10 +205,9 @@ module Ferrum
     end
 
     #
-    # Execution context id which is used by JS, each frame has it's own
-    # context in which JS evaluates. Locks for a page timeout and raises
-    # an error if an execution id hasn't been set yet, if id is set
-    # returns immediately.
+    # The id of the execution context JS runs in; each frame has its own.
+    # Waits up to the timeout for the id to be set and raises if it still
+    # isn't, or returns right away when it's already set.
     #
     # @param [Numeric, Deadline, nil] timeout
     #   How long to wait for the id, defaults to the page's `timeout`.
@@ -223,8 +222,7 @@ module Ferrum
     end
 
     #
-    # Execution context id which is used by JS, each frame has it's own
-    # context in which JS evaluates.
+    # The id of the execution context JS runs in; each frame has its own.
     #
     # @return [Integer, nil]
     #
@@ -251,7 +249,7 @@ module Ferrum
     end
 
     #
-    # Wakes the threads waiting for the frame's execution context for good,
+    # Wakes the threads waiting for the frame's execution context for good:
     # the frame is gone and no context is coming.
     #
     # @return [void]

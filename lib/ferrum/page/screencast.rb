@@ -8,7 +8,7 @@ module Ferrum
     # renders.
     #
     module Screencast
-      # Starts sending frames to record screencast to the given block.
+      # Starts sending screencast frames to the given block.
       #
       # @param [Hash{Symbol => Object}] opts
       #

@@ -5,7 +5,7 @@ sidebar_position: 11
 # Cookies
 
 Cookies belong to a [context](/docs/ferrum/introduction#thread-safety), and every page in it shares them.
-`context.cookies` has all of them, whatever their domain. `browser.cookies` is the cookies of the default context.
+`context.cookies` has all of them, whatever their domain. `browser.cookies` has the cookies of the default context.
 `page.cookies` narrows them down to what the page sees: the cookies sent to its URL and the URLs of its frames.
 
 ```ruby
@@ -29,8 +29,8 @@ browser.cookies.select { |cookie| cookie.domain == ".google.com" }
 
 #### \[\](name, domain: `String`, path: `String`) : `Cookie` | `nil`
 
-The first cookie with the given name. A name can be used by several cookies, on different domains or paths, `domain`
-and `path` pick one of them. Both are exact, a cookie sent to every subdomain has a domain with a leading dot.
+The first cookie with the given name. Several cookies can share a name on different domains or paths; `domain` and
+`path` pick one of them. Both must match exactly, and a cookie sent to every subdomain has a domain with a leading dot.
 
 * name `String`
 * domain `String`
@@ -69,8 +69,8 @@ browser.cookies.set(nid_cookie)
 
 #### remove(\*\*options)
 
-Removes the cookies with the given name, on the exact domain, the `:base_url` host by default, or the ones sent to the
-URL.
+Removes the cookies with the given name on the exact domain (the `:base_url` host by default), or the ones sent to
+the URL.
 
 * options `Hash`
   * :name `String`
@@ -113,7 +113,7 @@ browser.cookies.load
 
 #### each(urls: `Array<String>`) : `Enumerator<Cookie>`
 
-The cookies sent to the page's URL and the URLs of its frames, or to the given URLs. Nothing before the page has
+The cookies sent to the page's URL and the URLs of its frames, or to the given URLs. Yields nothing until the page has
 loaded a URL.
 
 ```ruby
@@ -131,8 +131,8 @@ page.cookies["NID"] # => <Ferrum::Cookies::Cookie:0x0000558624b67a88>
 
 #### set(value)
 
-Sets a cookie, takes the same options as the context's `set`. Without `:domain` or `:url` it's set for the page's host,
-or the `:base_url` host before the page has loaded anything.
+Sets a cookie and takes the same options as the context's `set`. Without `:domain` or `:url`, the cookie is set for
+the page's host, or for the `:base_url` host before the page has loaded anything.
 
 ```ruby
 page.cookies.set(name: "stealth", value: "omg")

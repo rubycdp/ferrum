@@ -6,11 +6,11 @@ module Ferrum
   #
   # Wraps the CDP [Accessibility](https://chromedevtools.github.io/devtools-protocol/tot/Accessibility/)
   # domain. The query commands work without `enable`; `enable`/`disable` are
-  # provided for completeness (live AX events).
+  # only needed for the live AX events.
   #
   # @note The node-scoped methods (`node_for`, `partial_tree`, `query` with a
-  #   `node:`) issue the command against the node's owning page session. They
-  #   support same-process (same-target) iframes; nodes living in an
+  #   `node:`) send the command to the session of the page that owns the node.
+  #   They support same-process (same-target) iframes; nodes in an
   #   out-of-process iframe (OOPIF, separate CDP target) are not resolvable and
   #   will error or return an empty result.
   #
@@ -60,7 +60,7 @@ module Ferrum
     end
 
     #
-    # Query the AX tree by accessible name and/or role.
+    # Queries the AX tree by accessible name and/or role.
     #
     # @param [String, nil] name
     # @param [String, nil] role
@@ -90,8 +90,8 @@ module Ferrum
     end
 
     #
-    # Turns the Accessibility domain on or off. Only needed for its live AX
-    # events, the query methods work without it.
+    # Turns the Accessibility domain on or off. It's only needed for its live
+    # AX events; the query methods work without it.
     #
     # @param [Boolean] enabled
     #
