@@ -11,23 +11,21 @@ Ferrum is a high-level API to control Chrome in Ruby.
      alt="Ferrum logo"
      src="https://raw.githubusercontent.com/rubycdp/ferrum/main/logo.svg?sanitize=true" />
 
-It is Ruby clean and high-level API to Chrome. Runs headless by default, but you
-can configure it to run in a headful mode. All you need is Ruby and [Chrome](https://www.google.com/chrome/) or [Chromium](https://www.chromium.org/).
-Ferrum connects to the browser by [CDP protocol](https://chromedevtools.github.io/devtools-protocol/) and  there's _no_
-Selenium/WebDriver/ChromeDriver dependency. The emphasis was made on a raw CDP
-protocol because Chrome allows you to do so many things that are barely
-supported by WebDriver because it should have consistent design with other
-browsers.
+It runs headless by default, and you can configure it to run in headful mode.
+All you need is Ruby and [Chrome](https://www.google.com/chrome/) or [Chromium](https://www.chromium.org/).
+Ferrum talks to the browser over the [CDP protocol](https://chromedevtools.github.io/devtools-protocol/), and there's _no_
+Selenium/WebDriver/ChromeDriver dependency. Ferrum uses raw CDP because Chrome can
+do many things that WebDriver barely supports, since WebDriver has to keep a
+design that is consistent across browsers.
 
 <br clear="right" />
 
 ## Installation
 
-There's no official Chrome or Chromium package for Linux don't install it this
-way because it's either outdated or unofficial, both are bad. Download it from
-official source for [Chrome](https://www.google.com/chrome/) or [Chromium](https://www.chromium.org/getting-involved/download-chromium).
-Chrome binary should be in the `PATH` or `BROWSER_PATH` and you can pass it as an
-option to browser instance see `:browser_path` in
+Don't install Chrome or Chromium from your Linux distribution's packages: they are
+often outdated or unofficial. Download it from the official source for [Chrome](https://www.google.com/chrome/) or [Chromium](https://www.chromium.org/getting-involved/download-chromium).
+The Chrome binary should be in `PATH` or `BROWSER_PATH`, or you can pass its path
+to the browser instance, see `:browser_path` in
 [Customization](/docs/ferrum/customization).
 
 Add this to your `Gemfile` and run `bundle install`.
@@ -42,7 +40,7 @@ To skip installing Chrome, run it in a container with our images, `ghcr.io/rubyc
 `ghcr.io/rubycdp/chromium`, and connect with `Ferrum::Browser.new(url: "http://localhost:3000")`. See
 [Docker](/docs/ferrum/docker) for that and for running Chrome in your own container.
 
-## Quick Start
+## Quick start
 
 Navigate to a website and save a screenshot:
 
@@ -53,9 +51,9 @@ browser.screenshot(path: "google.png")
 browser.quit
 ```
 
-When you work with browser instance Ferrum creates and maintains a default page for you, in fact all the methods above
-are sent to the `page` instance that is created in the `default_context` of the `browser` instance. You can interact
-with a page created manually and this is preferred:
+When you work with a browser instance, Ferrum creates and maintains a default page for you. All the methods above
+are in fact sent to the `page` instance created in the `default_context` of the `browser` instance. The preferred way
+is to create a page yourself and work with it:
 
 ```ruby
 browser = Ferrum::Browser.new
@@ -67,7 +65,7 @@ page.at_css("a > h3").text # => "rubycdp/ferrum: Ruby Chrome/Chromium driver - G
 browser.quit
 ```
 
-Evaluate some JavaScript and get full width/height:
+Evaluate some JavaScript and get the full width and height:
 
 ```ruby
 browser = Ferrum::Browser.new
@@ -81,7 +79,7 @@ JS
 browser.quit
 ```
 
-Do any mouse movements you like:
+Move the mouse however you like:
 
 ```ruby
 # Trace a 100x100 square
@@ -100,9 +98,9 @@ page.mouse
 browser.quit
 ```
 
-## Clean Up
+## Clean up
 
-Closes browser tabs opened by the `Browser` instance.
+`browser.contexts.reset` closes the browser tabs opened by the `Browser` instance.
 
 ```ruby
 # connect to a long-running Chrome process
@@ -140,7 +138,7 @@ browser.shutdown
 Both are made of steps you can combine yourself: `#close` asks Chrome to exit through CDP, `#disconnect` closes the
 connections and leaves the browser running, and `process.stop` kills a launched browser and removes its temporary
 user data directory, after waiting `grace:` seconds for it to exit on its own. `#quit` is `#disconnect` followed by
-`process.stop`, `#shutdown` is the same as:
+`process.stop`, and `#shutdown` is the same as:
 
 ```ruby
 browser.close
@@ -163,10 +161,10 @@ browser.on("Page.frameNavigated") { |params| puts params["frame"]["url"] } # sam
 
 ## Thread safety
 
-Ferrum is fully thread-safe. You can create one browser or a few as you wish and
-start playing around using threads. Example below shows how to create a few pages
-which share the same context. Context is similar to an incognito profile but you
-can have more than one, think of it like it's independent browser session:
+Ferrum is fully thread-safe. You can create one browser or several and use them
+from threads. The example below creates a few pages that share the same context.
+A context is similar to an incognito profile, except you can have more than one;
+think of it as an independent browser session:
 
 ```ruby
 browser = Ferrum::Browser.new
@@ -222,12 +220,12 @@ browser.quit
 
 After checking out the repo, run `bundle install` to install dependencies.
 
-Then, run `bundle exec rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will
-allow you to experiment.
+Then run `bundle exec rake test` to run the tests. You can also run `bin/console` for an interactive prompt to
+experiment in.
 
 To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the
-version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version,
-push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+version number in `version.rb`, and then run `bundle exec rake release`, which creates a git tag for the version,
+pushes git commits and the tag, and pushes the `.gem` file to [rubygems.org](https://rubygems.org).
 
 
 ## Contributing

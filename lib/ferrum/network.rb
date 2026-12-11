@@ -11,10 +11,10 @@ module Ferrum
   #
   # Tracks a page's network activity, exposing it as a list of {#traffic}
   # {Network::Exchange}s built from the underlying CDP `Network.*` events.
-  # Also provides request interception/authorization (`intercept`,
-  # `authorize`, `blacklist=`/`whitelist=`) and network condition emulation
-  # (`throttle`, `offline=`), and user agent, language
-  # platform and client hints emulation (`emulate`).
+  # Also handles request interception and authorization (`intercept`,
+  # `authorize`, `blacklist=`/`whitelist=`), network condition emulation
+  # (`throttle`, `offline=`), and user agent, language, platform and client
+  # hints emulation (`emulate`).
   #
   class Network
     WAIT_INTERVAL = 0.05
@@ -32,9 +32,8 @@ module Ferrum
     # Network traffic.
     #
     # @return [Array<Exchange>]
-    #   Returns all information about network traffic as {Exchange}
-    #   instance which in general is a wrapper around `request`, `response` and
-    #   `error`.
+    #   All network traffic as {Exchange} instances, each of which mostly
+    #   wraps a `request`, a `response` and an `error`.
     #
     # @example
     #   browser.go_to("https://github.com/")
@@ -163,8 +162,8 @@ module Ferrum
     end
 
     #
-    # Contains the status code of the main page response (e.g., 200 for a
-    # success). This is just a shortcut for `response.status`.
+    # The status code of the main page response, e.g. 200 for a success. A
+    # shortcut for `response.status`.
     #
     # @return [Integer, nil]
     #
@@ -251,14 +250,14 @@ module Ferrum
     alias allowlist= whitelist=
 
     #
-    # Narrows which requests are intercepted. `on(:request)` turns interception
-    # on for every request by itself, call this to pause only some of them.
-    # The others reach no `on(:request)` or `on(:auth)` callback, {#authorize}
-    # and {#blacklist=}/{#whitelist=} included. Once it's on, a request no
-    # callback handles is continued.
+    # Narrows which requests are intercepted. `on(:request)` alone turns
+    # interception on for every request; call this to pause only some of them.
+    # The others reach no `on(:request)` or `on(:auth)` callback, including
+    # {#authorize} and {#blacklist=}/{#whitelist=}. Once interception is on, a
+    # request that no callback handles is continued.
     #
     # @param [String] pattern
-    #   A wildcard URL pattern, `*` matches any characters and `?` a single one.
+    #   A wildcard URL pattern: `*` matches any characters and `?` a single one.
     #
     # @param [Symbol, nil] resource_type
     #   One of the [resource types](https://chromedevtools.github.io/devtools-protocol/tot/Network#type-ResourceType)
@@ -323,7 +322,8 @@ module Ferrum
 
     #
     # Sets HTTP Basic-Auth credentials. Chrome only raises auth challenges
-    # for the requests {#intercept} lets through, every request by default.
+    # for the requests {#intercept} lets through, which is every request by
+    # default.
     #
     # @param [String] user
     #   The username to send.
@@ -332,7 +332,7 @@ module Ferrum
     #   The password to send.
     #
     # @param [:server, :proxy] type
-    #   Specifies whether the credentials are for a website or a proxy.
+    #   Whether the credentials are for a website or a proxy.
     #
     # @yield [request]
     #   Optional, added as an `on(:request)` callback. Requests no callback
@@ -445,17 +445,17 @@ module Ferrum
     end
 
     #
-    # Slows the page's network down. Each call replaces the previous conditions and turns {#offline=} off, Chrome
-    # keeps a single set of them.
+    # Slows the page's network down. Chrome keeps a single set of conditions, so each call replaces the previous
+    # ones and turns {#offline=} off.
     #
     # @param [Integer] latency
     #   Minimum latency from request sent to response headers received (ms).
     #
     # @param [Integer] download
-    #   Maximal aggregated download throughput (bytes/sec), `-1` for no limit.
+    #   Maximum aggregated download throughput (bytes/sec), `-1` for no limit.
     #
     # @param [Integer] upload
-    #   Maximal aggregated upload throughput (bytes/sec), `-1` for no limit.
+    #   Maximum aggregated upload throughput (bytes/sec), `-1` for no limit.
     #
     # @param [String, nil] connection_type
     #   Connection type if known:
@@ -485,7 +485,7 @@ module Ferrum
 
     #
     # Takes the page offline or back online. It replaces the conditions set by {#throttle}, so going back online
-    # leaves the network unthrottled, call {#throttle} again to restore them.
+    # leaves the network unthrottled; call {#throttle} again to restore them.
     #
     # @param [Boolean] offline
     #
@@ -505,12 +505,13 @@ module Ferrum
     # Overrides the user agent, the accept language, the platform and the
     # client hints the page reports, both in the request headers and to
     # JavaScript via `navigator`. Chrome replaces the whole override on every
-    # call, so the values you don't pass keep their previous ones. Pass `nil`
-    # to bring one back to the browser's default.
+    # call, so each call resends the earlier values: the ones you don't pass
+    # keep their previous values. Pass `nil` to reset one to the browser's
+    # default.
     #
-    # While an override is active Chrome stops sending client hints
+    # While an override is active, Chrome stops sending client hints
     # (`Sec-CH-UA-*` headers and `navigator.userAgentData`) unless you pass
-    # `:metadata`. Once every option is back to `nil` the override is removed
+    # `:metadata`. Once every option is back to `nil`, the override is removed
     # and Chrome sends them again.
     #
     # Setting the `User-Agent` or `Accept-Language` through {Headers} goes
@@ -528,11 +529,11 @@ module Ferrum
     #   `navigator.platform`, e.g. `"Win32"`.
     #
     # @option overrides [Hash{Symbol => Object}, nil] :metadata
-    #   The client hints, needs all of `:platform`, `:platform_version`,
-    #   `:architecture`, `:model` and `:mobile`. `:brands` and
-    #   `:full_version_list` take an array of `{ brand:, version: }`, and
-    #   `:full_version`, `:bitness`, `:wow64` and `:form_factors` are optional
-    #   too.
+    #   The client hints. Requires `:platform`, `:platform_version`,
+    #   `:architecture`, `:model` and `:mobile`. The optional keys are
+    #   `:brands` and `:full_version_list`, each an array of
+    #   `{ brand:, version: }`, plus `:full_version`, `:bitness`, `:wow64` and
+    #   `:form_factors`.
     #
     # @return [nil]
     #
@@ -614,22 +615,23 @@ module Ferrum
       @page.on("Network.requestWillBeSent") do |params|
         request = Network::Request.new(params)
 
-        # On redirects Chrome doesn't change `requestId` and there's no
-        # `Network.responseReceived` event for such request. If there's already
-        # exchange object with this id then we got redirected and params has
-        # `redirectResponse` key which contains the response.
+        # On redirects Chrome doesn't change `requestId`, and there's no
+        # `Network.responseReceived` event for such a request. If there's already
+        # an exchange with this id, we got redirected, and params has a
+        # `redirectResponse` key that contains the response.
         if params["redirectResponse"] && (previous_exchange = select(request.id).last)
           response = Network::Response.new(@page, params)
           response.loaded = true
           previous_exchange.response = response
         end
 
-        # We can build exchange in two places, here on the event or when request
-        # is interrupted. So we have to be careful when to create new one. We
-        # create a new exchange only if there's no with such an id or there's, but
-        # it's filled with request which means this one is new but has a response
-        # for a redirect. So we assign a response from the params to the previous
-        # exchange and build a new exchange to assign this request to it.
+        # We can build an exchange in two places: here on the event, or when the
+        # request is intercepted. So we have to be careful about when to create a
+        # new one. We create a new exchange only if there's none with this id, or
+        # there is one but it already has a request, which means this request is
+        # new and the params carry the response for a redirect. In that case we
+        # assign the response from the params to the previous exchange and build
+        # a new exchange for this request.
         exchange = @mutex.synchronize do
           ex = select(request.id).last
           ex.nil? || !ex.blank? ? build_exchange(request.id) : ex
@@ -763,7 +765,7 @@ module Ferrum
     end
 
     # When the main frame navigates Chrome doesn't send `Network.loadingFailed`
-    # for pending async requests. Therefore, we mark pending connections as unknown since
+    # for pending async requests, so we mark pending connections as unknown since
     # they are not relevant to the current navigation.
     def classify_pending_exchanges(new_loader_id)
       @traffic.each do |exchange|

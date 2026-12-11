@@ -5,15 +5,15 @@ sidebar_position: 20
 # Accessibility
 
 Ferrum wraps the CDP [Accessibility](https://chromedevtools.github.io/devtools-protocol/tot/Accessibility/) domain,
-letting you read the accessibility (AX) tree that assistive technologies (like screen readers) rely on. The query
-methods below work without enabling the domain first, `enabled = true` is only needed for live AX events.
+so you can read the accessibility (AX) tree that assistive technologies such as screen readers rely on. The query
+methods below work without enabling the domain first; you only need `enabled = true` for live AX events.
 
 `page.accessibility` returns the `Ferrum::Accessibility` instance for a page.
 
 :::note
-The node-scoped methods (`node_for`, `partial_tree`, and `query` with a `node:`) issue their command against the
-node's owning page session. They support same-process (same-target) iframes; nodes living in an out-of-process
-iframe (OOPIF, a separate CDP target) are not resolvable and will error or return an empty result.
+The node-scoped methods (`node_for`, `partial_tree`, and `query` with a `node:`) send their command to the session
+of the page that owns the node. They support same-process (same-target) iframes. Nodes in an out-of-process iframe
+(OOPIF, a separate CDP target) can't be resolved, so these methods raise an error or return an empty result.
 :::
 
 #### node_for(node) : `AXNode | nil`
@@ -27,7 +27,7 @@ node = page.at_css("button")
 page.accessibility.node_for(node) # => #<Ferrum::Accessibility::AXNode ...>
 ```
 
-You can also get to it directly from the node itself:
+You can also get it from the node itself:
 
 #### ax_node : `AXNode | nil`
 
@@ -56,7 +56,7 @@ Returns the full AX tree for the page.
 
 * options `Hash`
     * :depth `Integer` how many levels deep to fetch, unlimited by default
-    * :frame_id `String` restrict the snapshot to a given frame
+    * :frame_id `String` limits the snapshot to the given frame
 
 ```ruby
 page.accessibility.snapshot
@@ -64,10 +64,10 @@ page.accessibility.snapshot
 
 #### root(\*\*options) : `AXNode | nil`
 
-Returns the root `AXNode` of the (optionally framed) document.
+Returns the root `AXNode` of the document, or of a frame's document.
 
 * options `Hash`
-    * :frame_id `String` restrict to a given frame
+    * :frame_id `String` limits the result to the given frame
 
 ```ruby
 page.accessibility.root
@@ -75,12 +75,12 @@ page.accessibility.root
 
 #### query(\*\*options) : `Array[AXNode]`
 
-Query the AX tree by accessible name and/or role.
+Queries the AX tree by accessible name, role or both.
 
 * options `Hash`
     * :name `String` accessible name to match
     * :role `String` AX role to match, e.g. `"button"`
-    * :node `Ferrum::Node` scope the query to this node's subtree, whole page by default
+    * :node `Ferrum::Node` limits the query to this node's subtree, the whole page by default
 
 ```ruby
 page.accessibility.query(role: "button")
@@ -89,7 +89,7 @@ page.accessibility.query(name: "Submit", role: "button")
 
 #### enabled=(enabled)
 
-Turns the CDP Accessibility domain on or off, only needed if you want live AX events; the query methods above work
+Turns the CDP Accessibility domain on or off. You only need it for live AX events; the query methods above work
 without it.
 
 ```ruby
@@ -100,7 +100,7 @@ page.on("Accessibility.nodesUpdated") { |params| puts params["nodes"].size }
 ## AXNode
 
 Represents a single [AXNode](https://chromedevtools.github.io/devtools-protocol/tot/Accessibility/#type-AXNode)
-from the CDP Accessibility domain. Instances are returned by the methods above, never constructed directly.
+from the CDP Accessibility domain. The methods above return instances; you don't construct them directly.
 
 #### role : `String | nil`
 
@@ -116,7 +116,7 @@ The accessible description.
 
 #### value : `String | Numeric | Boolean | nil`
 
-The raw CDP `AXValue#value`; type varies by control (e.g. a checkbox's value is a boolean).
+The raw CDP `AXValue#value`. Its type depends on the control, e.g. a checkbox's value is a boolean.
 
 #### properties : `Hash`
 

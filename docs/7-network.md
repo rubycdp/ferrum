@@ -8,8 +8,8 @@ sidebar_position: 7
 
 #### traffic `Array<Network::Exchange>`
 
-Returns all information about network traffic as `Network::Exchange` instance
-which in general is a wrapper around `request`, `response` and `error`.
+Returns all network traffic as `Network::Exchange` instances. An exchange wraps a
+`request`, its `response` and `error`.
 
 ```ruby
 page.go_to("https://github.com/")
@@ -18,7 +18,7 @@ page.network.traffic # => [#<Ferrum::Network::Exchange, ...]
 
 #### request : `Network::Request`
 
-Page request of the main frame.
+The page request of the main frame.
 
 ```ruby
 page.go_to("https://github.com/")
@@ -27,7 +27,7 @@ page.network.request # => #<Ferrum::Network::Request...
 
 #### response : `Network::Response`
 
-Page response of the main frame.
+The page response of the main frame.
 
 ```ruby
 page.go_to("https://github.com/")
@@ -36,8 +36,8 @@ page.network.response # => #<Ferrum::Network::Response...
 
 #### status : `Integer`
 
-Contains the status code of the main page response (e.g., 200 for a
-success). This is just a shortcut for `response.status`.
+The status code of the main page response (e.g., 200 for a success), a
+shortcut for `response.status`.
 
 ```ruby
 page.go_to("https://github.com/")
@@ -46,7 +46,7 @@ page.network.status # => 200
 
 #### wait_idle(\*\*options) : `true` | `nil`
 
-Polls `idle?` until the network is idle, returns `true`, or `nil` if connections are still pending after `timeout`.
+Polls `idle?` until the network is idle and returns `true`, or `nil` if connections are still pending after `timeout`.
 `wait_idle!` takes the same options and raises `Ferrum::TimeoutError` instead.
 
 * options `Hash`
@@ -94,14 +94,14 @@ subscription id you can pass to `off` to unsubscribe.
   Callbacks run in the order they were added and the rest are skipped once one handles the request.
 * `:response` a request's response once it's fully loaded, yielded as a `Network::Exchange`, see below. Works
   without `intercept`.
-* `:auth` a proxy/basic auth challenge, see `authorize` below. Works like `:request`, an unhandled challenge gets
+* `:auth` a proxy/basic auth challenge, see `authorize` below. Works like `:request`; an unhandled challenge gets
   Chrome's default response.
 * `:dialog` a JS dialog (`alert`/`confirm`/`prompt`), see [Dialogs](./16-dialogs.md).
 * anything else is passed straight through as a raw CDP event name, e.g. `page.on("Page.frameNavigated") { |params| ... }`.
 
 ##### on(:response, &block)
 
-Subscribes to a callback fired once a request's response has fully loaded, i.e. after
+Adds a callback that fires once a request's response has fully loaded, i.e. after
 Chrome's `Network.loadingFinished` event, so `exchange.response.body` is always
 available. Doesn't require `intercept` to be set up. Despite the event's name, the block
 receives the `Network::Exchange` for that request, not a `Network::Response`: it pairs
@@ -133,20 +133,20 @@ page.off(:response, id)
 
 #### intercept(\*\*options)
 
-`page.on(:request)` intercepts requests by itself, the first callback turns interception on for every request.
+`page.on(:request)` intercepts requests by itself: the first callback turns interception on for every request.
 Callbacks run in the order they were added and receive only the request. The first one that continues, responds to
 or aborts it handles it and the rest are skipped, so a callback that doesn't care about a request just returns. A
-request no callback handled is continued, also once the last callback is removed.
+request that no callback handles is continued, and so is every request once the last callback is removed.
 
 ```ruby
 page.on(:request) { |request| request.abort if request.match?(/ads/) }
 page.on(:request) { |request| request.respond(body: "stub") if request.match?(/api/) }
 ```
 
-`request.handled?` tells whether it was already handled.
+`request.handled?` tells whether a request was already handled.
 
-Call `intercept` to pause only some requests, the others go through without reaching the callbacks, `authorize`,
-`blacklist` and `whitelist` included. Each call replaces the previous options.
+Call `intercept` to pause only some requests. The others go through without reaching the callbacks, and `authorize`,
+`blacklist` and `whitelist` don't apply to them either. Each call replaces the previous options.
 
 * options `Hash`
     * :pattern `String` wildcard URL pattern, `*` by default
@@ -168,8 +168,8 @@ page.go_to("https://google.com")
 
 #### authorize(\*\*options, &block)
 
-If site or proxy uses authorization you can provide credentials using this method. It answers the auth challenges
-of the given type for the requests `intercept` lets through, every request by default.
+If a site or proxy uses authorization, you can provide credentials with this method. It answers the auth challenges
+of the given type for the requests `intercept` lets through, which is every request by default.
 
 * options `Hash`
     * :type `Symbol` `:server` | `:proxy` site or proxy authorization
@@ -184,7 +184,7 @@ puts page.network.status # => 200
 puts page.html # => Welcome, authenticated client
 ```
 
-It works along with your own `on(:request)` callbacks, requests none of them handles are continued:
+It works alongside your own `on(:request)` callbacks. Requests that none of them handles are continued:
 
 ```ruby
 page.on(:request) { |request| request.abort if request.resource_type == "Image" }
@@ -194,13 +194,13 @@ page.go_to("https://google.com")
 
 #### throttle(\*\*options)
 
-Slows the page's network down. Each call replaces the previous conditions and takes the page back online, Chrome keeps
-a single set of them.
+Slows down the page's network. Chrome keeps a single set of conditions, so each call replaces the previous ones and
+takes the page back online.
 
 * options `Hash`
     * :latency `Integer` minimum latency from request sent to response headers received (ms), `0` by default
-    * :download `Integer` maximal aggregated download throughput (bytes/sec), `-1` by default, no limit
-    * :upload `Integer` maximal aggregated upload throughput (bytes/sec), `-1` by default, no limit
+    * :download `Integer` maximum aggregated download throughput (bytes/sec), `-1` by default, no limit
+    * :upload `Integer` maximum aggregated upload throughput (bytes/sec), `-1` by default, no limit
     * :connection_type `String` connection type if known, one of: none, cellular2g, cellular3g, cellular4g,
       bluetooth, ethernet, wifi, wimax, other. `nil` by default
 
@@ -212,7 +212,7 @@ page.go_to("https://github.com/")
 #### offline=(offline)
 
 Takes the page offline or back online. It replaces the conditions set by `throttle`, so going back online leaves the
-network unthrottled, call `throttle` again to restore them.
+network unthrottled. Call `throttle` again to restore them.
 
 ```ruby
 page.network.offline = true
@@ -223,7 +223,8 @@ page.network.offline = false
 #### emulate(\*\*options)
 
 Overrides the user agent, the accept language, the platform and the client hints the page reports, in the request
-headers and in `navigator`. The options you don't pass keep their previous values, `nil` brings one back to the browser's default.
+headers and in `navigator`. Options you don't pass keep their previous values, and `nil` resets one to the browser's
+default.
 
 * options `Hash`
     * :user_agent `String` the `User-Agent` header and `navigator.userAgent`
@@ -231,15 +232,15 @@ headers and in `navigator`. The options you don't pass keep their previous value
     * :platform `String` `navigator.platform`, e.g. `"Win32"`
     * :metadata `Hash` the client hints (`Sec-CH-UA-*` headers and `navigator.userAgentData`), needs all of
       `:platform`, `:platform_version`, `:architecture`, `:model` and `:mobile`. `:brands` and `:full_version_list` take
-      an array of `{ brand:, version: }`, `:full_version`, `:bitness`, `:wow64` and `:form_factors` are optional
+      an array of `{ brand:, version: }`; `:full_version`, `:bitness`, `:wow64` and `:form_factors` are optional
 
 ```ruby
 page.network.emulate(platform: "Win32", accept_language: "de-DE")
 page.go_to("https://github.com/")
 ```
 
-While an override is active Chrome stops sending client hints, so a user agent that says Windows Chrome with no hints
-stands out. Pass `:metadata` with it to keep them, the other options leave the hints off:
+While an override is active, Chrome stops sending client hints, so a user agent that claims Chrome on Windows but sends
+no hints stands out. Pass `:metadata` along with it to keep them; the other options leave the hints off:
 
 ```ruby
 page.network.emulate(

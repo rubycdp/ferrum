@@ -4,64 +4,63 @@ sidebar_position: 2
 
 # Customization
 
-You can customize options with the following code in your test setup:
+Pass options to `Ferrum::Browser.new` to customize the browser, for example in your test setup:
 
 ``` ruby
 Ferrum::Browser.new(options)
 ```
 
 * options `Hash`
-    * `:headless` (Boolean) - Set browser as headless or not, `true` by default.
+    * `:headless` (Boolean) - Whether to run the browser headless, `true` by default.
     * `:incognito` (Boolean) - Create an incognito profile for the browser startup window, `true` by default.
-    * `:dockerize` (Boolean) - Provide CLI flags to the browser to run it in a container, `false` by default.
-    * `:xvfb` (Boolean) - Run browser in a virtual framebuffer, `false` by default.
+    * `:dockerize` (Boolean) - Pass the browser the flags it needs to run in a container, `false` by default.
+    * `:xvfb` (Boolean) - Run the browser in a virtual framebuffer, `false` by default.
     * `:window_size` (Array) - The size of the browser window, `[width, height]`, `[1024, 768]` by default. It's
       the outer window, so the viewport is smaller by Chrome's toolbars: `[1024, 681]` headless with the default
       size. Use `page.resize(width:, height:)` to get an exact viewport. With `:xvfb` it's the virtual
-      screen size too. Only applies to a Chrome that Ferrum starts, for a remote one see
+      screen size too. It only applies to a Chrome that Ferrum starts. For a remote one, see
       [Docker](/docs/ferrum/docker#options-per-connection).
     * `:init_scripts` (Array[String | Hash]) - Paths to JS files or JS source code to run in every page and iframe
       before their own scripts, e.g. `["/path/to/script.js", { source: "window.secret = 'top'" }]`. Files are read in
       `Browser.new`. See `add_init_script` in [JavaScript](/docs/ferrum/javascript).
     * `:logger` (Object responding to `puts`, or a `Logger`) - When present, debug output is
       written to it, see [Logging](#logging).
-    * `:slowmo` (Integer | Float) - Set a delay in seconds to wait before sending command.
-      Useful companion of headless option, so that you have time to see changes.
+    * `:slowmo` (Integer | Float) - Delay in seconds to wait before each command that acts on the page: input events,
+      focus, file selection, script calls, viewport changes, reload, history navigation and dialog handling.
+      Useful with a headful browser, so you have time to see the changes.
     * `:timeout` (Numeric) - How long a call waits for the browser, in seconds, `FERRUM_DEFAULT_TIMEOUT` or 5 by
       default. `go_to`, `refresh` and `await_navigation` wait for the page to load within it. A call that only sends
       commands, like `evaluate` or `at_css`, waits for the browser's answer. A call that runs out raises
       `Ferrum::TimeoutError`. Pass `timeout:` to `go_to`, `refresh` or `await_navigation` to change it for one
       call, or wrap calls in `Ferrum::Deadline.within` to bound them together, see [Timeouts](#timeouts).
-    * `:browser_path` (String) - Path to Chrome binary, or to an Opera or Edge one, you can also set ENV
-      variable as `BROWSER_PATH=some/path/chrome bundle exec rspec`.
-    * `:browser_options` (Hash) - Additional command line options,
-      [see them all](https://peter.sh/experiments/chromium-command-line-switches/)
-      e.g. `{ "ignore-certificate-errors" => nil }`
-    * `:ignore_default_browser_options` (Boolean) - Ferrum has a number of default
-      options it passes to the browser, if you set this to `true` then only
-      options you put in `:browser_options` will be passed to the browser,
-      except required ones of course.
+    * `:browser_path` (String) - Path to the Chrome binary, or to an Opera or Edge one. You can also set the
+      `BROWSER_PATH` environment variable, e.g. `BROWSER_PATH=some/path/chrome bundle exec rspec`.
+    * `:browser_options` (Hash) - Additional command line options, e.g. `{ "ignore-certificate-errors" => nil }`,
+      [see them all](https://peter.sh/experiments/chromium-command-line-switches/).
+    * `:ignore_default_browser_options` (Boolean) - Ferrum passes a number of default
+      options to the browser. Set this to `true` to pass only the options from
+      `:browser_options`, plus the required ones.
     * `:port` (Integer) - Remote debugging port for headless Chrome.
-    * `:host` (String) - Host we communicate with when spawning browser, `127.0.0.1` by default.
+    * `:host` (String) - Host Ferrum connects to when it spawns the browser, `127.0.0.1` by default.
       Chrome always listens on `127.0.0.1` regardless of this option, so the host must resolve to `127.0.0.1` for
-      Ferrum to actually be able to connect.
-    * `:url` (String) - URL for a running instance of Chrome. If this is set, a
-      browser process will not be spawned.
-    * `:ws_url` (String) - Websocket url for a running instance of Chrome. If this is set, a
-      browser process will not be spawned. It's higher priority than `:url`, setting both doesn't make sense.
+      Ferrum to connect.
+    * `:url` (String) - URL of a running Chrome instance. When it's set, Ferrum
+      doesn't spawn a browser process.
+    * `:ws_url` (String) - WebSocket URL of a running Chrome instance. When it's set, Ferrum
+      doesn't spawn a browser process. It takes priority over `:url`, so there's no point in setting both.
     * `:process_timeout` (Integer) - How long to wait for the Chrome process to
       respond on startup, or to connect to the browser at `:url` or `:ws_url`.
-    * `:ws_max_receive_size` (Integer) - How big messages to accept from Chrome
-      over the web socket, in bytes. Defaults to 64MB. Incoming messages larger
-      than this will cause a `Ferrum::DeadBrowserError`.
+    * `:ws_max_receive_size` (Integer) - The largest message to accept from Chrome
+      over the WebSocket, in bytes, 64MB by default. A larger incoming message
+      causes a `Ferrum::DeadBrowserError`.
     * `:ssl_context` (OpenSSL::SSL::SSLContext) - TLS settings for connecting to the
       browser at an `https` `:url` or a `wss` `:ws_url`. By default the certificate and
       the host name are verified against the system's trusted certificates. Pass a
       context that trusts your own certificate, or one with `verify_mode`
       `OpenSSL::SSL::VERIFY_NONE` to skip verification.
-    * `:proxy` (Hash) - Specify proxy settings, [read more](/docs/ferrum/proxy)
+    * `:proxy` (Hash) - Proxy settings, [read more](/docs/ferrum/proxy)
     * `:save_path` (String) - Where every context saves downloaded files, see [Downloads](/docs/ferrum/downloads).
-    * `:env` (Hash) - Environment variables you'd like to pass through to the process
+    * `:env` (Hash) - Environment variables to pass to the browser process
 
 ## Logging
 
@@ -105,7 +104,7 @@ same, and files, pipes, `StringIO` and `Logger`s get it without colors, as does 
 A `Logger` gets every line at debug level, with `ferrum:protocol` or `ferrum:browser` as program name, and nothing is
 built when its level is higher.
 
-Console messages aren't logged, subscribe to them with [`page.on(:console)`](/docs/ferrum/javascript#console) and
+Console messages aren't logged. Subscribe to them with [`page.on(:console)`](/docs/ferrum/javascript#console) and
 write them wherever you like.
 
 Chrome's output is also kept when nothing is logged: `browser.process.output.lines` holds its last 100 lines, and
@@ -114,8 +113,8 @@ Chrome's output is also kept when nothing is logged: `browser.process.output.lin
 ## The crashpad handler
 
 Chrome starts two `chrome_crashpad_handler` processes per browser on Linux. Their only job is to collect and upload
-crash reports, which no automated browser has any use for, but **Ferrum does not disable them**, because there is no
-safe way to.
+crash reports, which an automated browser has no use for. Ferrum still doesn't disable them, because there is no safe
+way to do it.
 
 Handlers Chrome starts on Linux:
 
@@ -135,15 +134,15 @@ Chrome. Headful has always behaved like new headless.
 | `--disable-breakpad` | Stops crash *reporting*, not the handler process |
 | `--disable-crash-reporter` | Same |
 | `--no-crashpad` | Not a Chromium switch at all, so Chrome ignores it |
-| `--disable-crashpad-for-testing` | Real, and it does stop them — but it breaks the browser |
+| `--disable-crashpad-for-testing` | Real, and it does stop them, but it breaks the browser |
 
 :::danger
 Do not pass `--disable-crashpad-for-testing`. It is named `for-testing` because it is meant for Chromium's own test
 harness, where the process tree is fully controlled. In a normally launched browser, child processes die at startup
 with `Crashing due to FD ownership violation`, and the network service crash-loops.
 
-The failure is near-invisible: the browser process survives, so it starts normally and CDP answers every command.
-There is simply no network service behind it, so every navigation returns `net::ERR_ABORTED` and the document stays
+The failure is hard to spot: the browser process survives, so it starts normally and CDP answers every command.
+There is no network service behind it, so every navigation returns `net::ERR_ABORTED` and the document stays
 `about:blank`.
 :::
 
@@ -164,10 +163,10 @@ $ ps -Ao pid=,ppid=,comm= | grep crashpad
 ### Why this matters most in Docker
 
 The handler is harmless outside a container. It is not in Chrome's process group, so the signal Ferrum sends on
-teardown never reaches it — and does not need to: it watches the browser and exits by itself once Chrome is gone.
+teardown never reaches it. It doesn't need to, because it watches the browser and exits by itself once Chrome is gone.
 What is left behind is an exit status, and because the handler double-forks away from Chrome its parent is pid 1.
-Collecting it is PID 1's job which doesn't exist in a container, so the handlers pile up as `<defunct>` entries.
-See [Docker](/docs/ferrum/docker).
+Collecting it is the job of an init process at PID 1, and a container doesn't have one, so the handlers pile up as
+`<defunct>` entries. See [Docker](/docs/ferrum/docker).
 
 ## Examples
 
@@ -205,5 +204,5 @@ end
 # => raises Ferrum::TimeoutError from the first call that runs out of the 10 seconds
 ```
 
-Blocks nest, the shorter budget wins. Other threads, such as event callbacks, don't inherit it, open a block of their own
-there.
+Blocks nest, and the shorter budget wins. Other threads, such as event callbacks, don't inherit the budget, so open a
+block of their own there.

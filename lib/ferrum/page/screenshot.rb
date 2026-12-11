@@ -37,12 +37,12 @@ module Ferrum
       }.freeze
 
       #
-      # Saves screenshot on a disk or returns it as base64.
+      # Saves a screenshot to disk or returns it as Base64.
       #
       # @param [Hash{Symbol => Object}] opts
       #
       # @option opts [String] :path
-      #  The path to save a screenshot on the disk. `:encoding` will be set to
+      #  The path to save the screenshot to. `:encoding` is set to
       #  `:binary` automatically.
       #
       # @option opts [:base64, :binary] :encoding
@@ -52,16 +52,16 @@ module Ferrum
       #   The format the image should be returned in.
       #
       # @option opts [Integer] :quality
-      #   The image quality. **Note:** 0-100 works for jpeg only.
+      #   The image quality, 0-100, for jpeg and webp only. 75 by default.
       #
       # @option opts [Boolean] :full
-      #   Whether you need full page screenshot or a viewport.
+      #   Whether to capture the full page or only the viewport.
       #
       # @option opts [String] :selector
-      #   CSS selector for the given element.
+      #   CSS selector of the element to capture.
       #
       # @option opts [Hash] :area
-      #   x, y, width, height to screenshot an area.
+      #   The x, y, width and height of an area to capture.
       #
       # @option opts [Float] :scale
       #   Zoom in/out.
@@ -79,19 +79,19 @@ module Ferrum
       # @example
       #   page.go_to("https://google.com/")
       #
-      # @example Save on the disk in PNG:
+      # @example Save to disk as PNG:
       #   page.screenshot(path: "google.png") # => 134660
       #
-      # @example Save on the disk in JPG:
+      # @example Save to disk as JPG:
       #   page.screenshot(path: "google.jpg") # => 30902
       #
-      # @example Save to Base64 in WebP with reduce quality:
+      # @example Save to Base64 as WebP with reduced quality:
       #   page.screenshot(format: "webp", quality: 60) # "iVBORw0KGgoAAAANS...
       #
-      # @example Save to Base64 the whole page not only viewport and reduce quality:
+      # @example Save the whole page, not only the viewport, to Base64 with reduced quality:
       #   page.screenshot(full: true, format: "jpeg", quality: 60) # "iVBORw0KGgoAAAANS...
       #
-      # @example Save with specific background color:
+      # @example Save with a specific background color:
       #   page.screenshot(background_color: Ferrum::RGBA.new(0, 0, 0, 0.0))
       #
       def screenshot(timeout: DEFAULT_RENDER_TIMEOUT, **opts)
@@ -105,16 +105,16 @@ module Ferrum
       end
 
       #
-      # Saves PDF on a disk or returns it as Base64.
+      # Saves a PDF to disk or returns it as Base64.
       #
       # @param [Hash{Symbol => Object}] opts
       #
       # @option opts [String] :path
-      #  The path to save a screenshot on the disk. `:encoding` will be set to
+      #  The path to save the PDF to. `:encoding` is set to
       #  `:binary` automatically.
       #
       # @option opts [:base64, :binary] :encoding
-      #   The encoding the image should be returned in.
+      #   The encoding the PDF should be returned in.
       #
       # @option opts [Boolean] :landscape (false)
       #   Page orientation.
@@ -155,10 +155,10 @@ module Ferrum
       end
 
       #
-      # Saves MHTML on a disk or returns it as a string.
+      # Saves MHTML to disk or returns it as a string.
       #
       # @param [String, nil] path
-      #   The path to save a file on the disk.
+      #   The path to save the file to.
       #
       # @raise [TimeoutError]
       #

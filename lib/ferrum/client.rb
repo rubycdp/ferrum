@@ -343,7 +343,7 @@ module Ferrum
     #
     def close
       @ws.close
-      # Give a thread some time to handle a tail of messages
+      # Give the thread some time to handle the remaining messages
       @responses.close
       joined = @thread.join(1)
     ensure

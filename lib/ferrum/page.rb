@@ -92,18 +92,18 @@ module Ferrum
     # @return [Headers]
     attr_reader :headers
 
-    # The cookies the page sees, `context.cookies` has all of the context's.
+    # The cookies the page sees; `context.cookies` has all of the context's.
     #
     # @return [Page::Cookies]
     attr_reader :cookies
 
-    # The downloads the page started, `context.downloads` has all of the context's.
+    # The downloads the page started; `context.downloads` has all of the context's.
     #
     # @return [Page::Downloads]
     attr_reader :downloads
 
     # Bumped every time Chrome reports `DOM.documentUpdated` and after every
-    # `DOM.getDocument`, both invalidate every node id handed out before them.
+    # `DOM.getDocument`, since both invalidate every node id handed out before them.
     #
     # @return [Integer]
     #
@@ -152,7 +152,7 @@ module Ferrum
 
     #
     # Wakes the threads waiting for an execution context in any of the page's
-    # frames, the page is gone.
+    # frames, since the page is gone.
     #
     # @return [void]
     #
@@ -163,7 +163,7 @@ module Ferrum
 
     #
     # Turns the page's own scripts on or off. Scripts skipped while they were off don't run when they are turned back
-    # on, reload the page for that. JavaScript evaluated with Ferrum runs either way.
+    # on; reload the page to run them. JavaScript evaluated with Ferrum runs either way.
     #
     # @param [Boolean] enabled
     #
@@ -224,24 +224,24 @@ module Ferrum
       self.window_bounds = { left: options[:left], top: options[:top] }
     end
 
-    # Sets the position of the window.
+    # Sets the window's position, size and state.
     #
     # @param [Hash{Symbol => Object}] bounds
     #
-    # @option options [Integer] :left
+    # @option bounds [Integer] :left
     #   The number of pixels from the left-hand side of the screen.
     #
-    # @option options [Integer] :top
+    # @option bounds [Integer] :top
     #   The number of pixels from the top of the screen.
     #
-    # @option options [Integer] :width
+    # @option bounds [Integer] :width
     #   The window width in pixels.
     #
-    # @option options [Integer] :height
+    # @option bounds [Integer] :height
     #   The window height in pixels.
     #
-    # @option options [String] :window_state
-    #   The window state. Default to normal. Allowed Values: normal, minimized, maximized, fullscreen
+    # @option bounds [String] :window_state
+    #   The window state. Defaults to normal. Allowed values: normal, minimized, maximized, fullscreen
     #
     # @raise [TimeoutError]
     #
@@ -386,8 +386,8 @@ module Ferrum
     end
 
     #
-    # Activates (focuses) the target for the given page.
-    # When you have multiple tabs you work with, and you need to switch a given one.
+    # Activates (focuses) the page's target.
+    # Use it to switch between multiple tabs you work with.
     #
     # @return [nil]
     #
@@ -538,11 +538,11 @@ module Ferrum
       transition_type = response.dig("entries", 0, "transitionType")
       return if transition_type == "auto_toplevel"
 
-      # If we create page by clicking links, submitting forms and so on it
-      # opens a new window for which `frameStoppedLoading` event never
-      # occurs and thus search for nodes cannot be completed. Here we check
-      # the history and if the transitionType for example `link` then
-      # content is already loaded, and we can try to get the document.
+      # A page created by clicking a link, submitting a form and so on
+      # opens in a new window for which the `frameStoppedLoading` event never
+      # occurs, so a search for nodes can't complete. Here we check the
+      # history: if the transitionType is, for example, `link`, the content
+      # is already loaded and we can try to get the document.
       document_node_id
     end
 

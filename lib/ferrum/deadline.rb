@@ -83,7 +83,7 @@ module Ferrum
     end
 
     #
-    # Returns a {Deadline} as is, and starts one for a number of seconds. Within a {.within} block it returns
+    # Returns a {Deadline} as is, or starts one for a number of seconds. Within a {.within} block it returns
     # whichever of the two expires first.
     #
     # @param [Deadline, Numeric] timeout

@@ -4,20 +4,20 @@ sidebar_position: 24
 
 # Upgrading to 1.0
 
-Every breaking change from 0.20 to 1.0 in one place. 0.21, 0.22 and 1.0 each remove what the release before them
+This page lists every breaking change from 0.20 to 1.0. 0.21, 0.22 and 1.0 each remove what the release before them
 deprecated, and change some behavior without a warning. [CHANGELOG.md](https://github.com/rubycdp/ferrum/blob/main/CHANGELOG.md)
 has the full list of each release.
 
 ## Step by step
 
-Go through the releases one at a time, it's the quickest way:
+The quickest way is to go through the releases one at a time:
 
 1. Upgrade to the next release: 0.20.2, then 0.21, then 0.22.
-2. Run your code or suite with `FERRUM_DEPRECATION_WARNINGS=raise`, every deprecated call raises and names the line
-   that made it. Fix them until nothing raises.
+2. Run your code or suite with `FERRUM_DEPRECATION_WARNINGS=raise`. Every deprecated call then raises and names the
+   line that made it. Fix them until nothing raises.
 3. Read that release's part of [Changes without a warning](#changes-without-a-warning) and check your code against it.
 
-Then upgrade to 1.0, it removes what 0.22 deprecated.
+Then upgrade to 1.0, which removes what 0.22 deprecated.
 
 ## Removed APIs
 
@@ -78,9 +78,9 @@ Then upgrade to 1.0, it removes what 0.22 deprecated.
 #### JavaScript
 
 Every script runs the new way: keyword arguments are named parameters, promises are awaited, every statement runs and
-the last one's value is returned, `node.evaluate` returns nodes and dates. Plain expressions and positional arguments,
-`evaluate("document.title")` or `evaluate("arguments[0] + 1", 1)`, work as before. Run your suite on 0.20 with
-`FERRUM_JS_API=new` to get 0.21's behavior before you upgrade. These scripts behave differently:
+the last one's value is returned, and `node.evaluate` returns nodes and dates. Plain expressions and positional
+arguments, such as `evaluate("document.title")` or `evaluate("arguments[0] + 1", 1)`, work as before. Run your suite on
+0.20 with `FERRUM_JS_API=new` to get 0.21's behavior before you upgrade. These scripts behave differently:
 
 | Script | < 0.21 | >= 0.21 | Notes |
 |---|---|---|---|
@@ -103,38 +103,38 @@ the last one's value is returned, `node.evaluate` returns nodes and dates. Plain
   `network.intercept`/`emulate`, `headers.add`/`set`/`clear`, `cookies.set`/`remove`/`clear`/`load`, `console.clear`,
   `browser.close`, `context.dispose`, `contexts.dispose` and `worker.close`.
 - `node.remove`, `select_file` and `execute` return the node.
-- `refresh`, `back` and `forward` return `nil` when the page doesn't load in time, use `refresh!`, `back!` and
+- `refresh`, `back` and `forward` return `nil` when the page doesn't load in time; use `refresh!`, `back!` and
   `forward!` to raise.
 - `browser.targets` and `context.targets` return a copy of the hash.
 - `pdf(path:)` returns the number of bytes written, like `screenshot(path:)`.
 
 #### Input
 
-- `click(offset:)` and `hover(offset:)` measure `x` and `y` from the center, pass `position: :top` for the top-left
+- `click(offset:)` and `hover(offset:)` measure `x` and `y` from the center; pass `position: :top` for the top-left
   corner.
 - `node.click` takes `button:`, `count:` and `modifiers:` like `mouse.click`, and holds the keys of `keyboard.hold`.
-- `keyboard.modifiers` and `held_modifiers` are internal, pass `modifiers:` as key names.
-- `keyboard.down` and `up` raise `ArgumentError` for a modifier like `:shift`, use `hold`.
+- `keyboard.modifiers` and `held_modifiers` are internal; pass `modifiers:` as key names.
+- `keyboard.down` and `up` raise `ArgumentError` for a modifier like `:shift`; use `hold`.
 
 #### Callbacks and interception
 
 - `on(:request)`, `on(:auth)` and `on(:dialog)` callbacks form a chain: they run in order, the rest are skipped once one
-  handles the object, and an unhandled request is continued. They get only the object, not `index` and `total`, use
-  `handled?`.
+  handles the object, and an unhandled request is continued. They get only the object, without `index` and `total`;
+  use `handled?`.
 - `on` with a raw CDP event yields only the params.
 
 #### Cookies
 
-`page.cookies` holds the cookies the page sees, it returned every cookie in the context. Use `browser.cookies` or the
-context's `cookies` for those. `set` and `remove` default to the page's host, `clear` keeps other domains, and
+`page.cookies` holds the cookies the page sees; it used to return every cookie in the context. Use `browser.cookies`
+or the context's `cookies` for those. `set` and `remove` default to the page's host, `clear` keeps other domains, and
 `store`/`load` are on the context only.
 
 #### Timeouts and commands
 
 - One `timeout` covers the whole call for `go_to`, `refresh`, `click`, `keyboard.type`, `wait_css`, the script methods
-  and others, they restarted it for each command they sent.
+  and others. They used to restart it for each command they sent.
 - Creating pages and contexts follows `timeout`.
-- `client.command` needs `timeout:` and has no `async: true`, use `client.notify`. `page.command` doesn't take `wait:`,
+- `client.command` needs `timeout:` and has no `async: true`; use `client.notify`. `page.command` doesn't take `wait:`;
   wrap it in `await_navigation`.
 - `page.event` is `page.idle`, a `Ferrum::Concurrency::Cell`.
 - `NoSuchPageError` is a `NoSuchTargetError`.
@@ -150,7 +150,7 @@ context's `cookies` for those. `set` and `remove` default to the page's host, `c
 
 #### Downloads
 
-- `downloads.files` and `await_download` return `Ferrum::Download` objects instead of event hashes, `to_h` has the raw
+- `downloads.files` and `await_download` return `Ferrum::Download` objects instead of event hashes; `to_h` has the raw
   params.
 - `set_behavior` moved from `page.downloads` to `context.downloads` and `browser.downloads`. It takes `:allow_and_name`
   instead of `:allowAndName`, and needs `save_path:` only for `:allow` and `:allow_and_name`.
@@ -158,16 +158,16 @@ context's `cookies` for those. `set` and `remove` default to the page's host, `c
 
 #### Network
 
-- The first `on(:request)` or `on(:auth)` turns interception on, `network.intercept` only narrows what's paused.
+- The first `on(:request)` or `on(:auth)` turns interception on; `network.intercept` only narrows what's paused.
   `on(:request)` without `intercept` intercepts requests now.
 - A pattern given to `intercept` narrows `authorize`, `blacklist=` and `whitelist=` too.
-- `User-Agent` and `Accept-Language` set through `headers` are only sent with requests, they no longer change what
+- `User-Agent` and `Accept-Language` set through `headers` are only sent with requests; they no longer change what
   `navigator` reports. Use `network.emulate(user_agent:, accept_language:)`.
 
 #### Browser
 
 - A `wss://` connection verifies the browser's certificate and host name. A self-signed one needs `:ssl_context`.
-- `window_bounds` returns symbol keys with `window_state:`, the shape `window_bounds=` takes.
+- `window_bounds` returns symbol keys with `window_state:`, the same shape `window_bounds=` takes.
 - Bad arguments raise `ArgumentError` instead of `RuntimeError` or `Ferrum::Error`: an unknown mouse button,
   `cookies.remove` without `:domain` or `:url`, a relative `go_to` without `:base_url`, a relative `:save_path`.
 

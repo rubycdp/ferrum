@@ -7,26 +7,24 @@
      alt="Ferrum logo"
      src="https://raw.githubusercontent.com/rubycdp/ferrum/main/logo.svg?sanitize=true">
 
-It is Ruby clean and high-level API to Chrome. Runs headless by default, but you
-can configure it to run in a headful mode. All you need is Ruby and [Chrome](https://www.google.com/chrome/) or [Chromium](https://www.chromium.org/).
-Ferrum connects to the browser by [CDP protocol](https://chromedevtools.github.io/devtools-protocol/) and  there's _no_
-Selenium/WebDriver/ChromeDriver dependency. The emphasis was made on a raw CDP
-protocol because Chrome allows you to do so many things that are barely
-supported by WebDriver because it should have consistent design with other
-browsers.
+Ferrum is a clean, high-level Ruby API for Chrome. It runs headless by default,
+and you can switch it to headful mode. All you need is Ruby and [Chrome](https://www.google.com/chrome/) or [Chromium](https://www.chromium.org/).
+Ferrum talks to the browser over the [Chrome DevTools Protocol](https://chromedevtools.github.io/devtools-protocol/), with _no_
+Selenium, WebDriver or ChromeDriver in between. Ferrum uses raw CDP because Chrome
+can do many things through it that WebDriver barely supports, since WebDriver
+has to keep one design across all browsers.
 
-* [Cuprite](https://github.com/rubycdp/cuprite) is a pure Ruby driver for [Capybara](https://github.com/teamcapybara/capybara) based on Ferrum.
-* [Vessel](https://github.com/rubycdp/vessel) high-level web crawling framework based on Ferrum and Mechanize.
+* [Cuprite](https://github.com/rubycdp/cuprite) is a pure Ruby driver for [Capybara](https://github.com/teamcapybara/capybara) built on Ferrum.
+* [Vessel](https://github.com/rubycdp/vessel) is a high-level web crawling framework built on Ferrum and Mechanize.
 
 <br clear="right">
 
 ## Install
 
-There's no official Chrome or Chromium package for Linux don't install it this
-way because it's either outdated or unofficial, both are bad. Download it from
-official source for [Chrome](https://www.google.com/chrome/) or [Chromium](https://www.chromium.org/getting-involved/download-chromium).
-Chrome binary should be in the `PATH` or `BROWSER_PATH` and you can pass it as an
-option to browser instance see `:browser_path` in
+Don't install Chrome or Chromium from your Linux distribution's packages: they are
+often outdated or unofficial. Download it from the official source for [Chrome](https://www.google.com/chrome/) or [Chromium](https://www.chromium.org/getting-involved/download-chromium).
+Ferrum looks for the Chrome binary in `PATH` or `BROWSER_PATH`, or you can pass its
+path to the browser instance with `:browser_path`, see
 [Customization](https://docs.rubycdp.com/docs/ferrum/customization).
 
 Add this to your `Gemfile` and run `bundle install`.
@@ -46,7 +44,7 @@ docker run --rm -p 3000:3000 ghcr.io/rubycdp/chromium
 browser = Ferrum::Browser.new(url: "http://localhost:3000")
 ```
 
-## Quick Start
+## Quick start
 
 Navigate to a website and save a screenshot:
 
@@ -57,9 +55,8 @@ browser.screenshot(path: "google.png")
 browser.quit
 ```
 
-When you work with browser instance Ferrum creates and maintains a default page for you, in fact all the methods above
-are sent to the `page` instance that is created in the `default_context` of the `browser` instance. You can interact
-with a page created manually and this is preferred:
+When you call methods on the browser, Ferrum creates and keeps a default page for you: all the methods above go to
+the `page` created in the browser's `default_context`. Creating a page yourself and working with it is preferred:
 
 ```ruby
 browser = Ferrum::Browser.new
@@ -71,7 +68,7 @@ page.at_css("a > h3").text # => "rubycdp/ferrum: Ruby Chrome/Chromium driver - G
 browser.quit
 ```
 
-Evaluate some JavaScript and get full width/height:
+Evaluate some JavaScript to get the full width and height of the page:
 
 ```ruby
 browser = Ferrum::Browser.new
@@ -85,8 +82,8 @@ JS
 browser.quit
 ```
 
-Pass arguments by name, so the script can use parameters instead of digging
-through `arguments[0]`:
+Pass arguments by name, and the script can use them as variables instead of
+reading `arguments[0]`:
 
 ```ruby
 page.evaluate("a + b", a: 1, b: 2) # => 3
@@ -105,16 +102,16 @@ page.evaluate(<<~JS, 1, 2)
 JS
 ```
 
-`await` works directly, and a function declaration's returned promise is
-awaited:
+You can use `await` directly, and Ferrum awaits the promise a function
+declaration returns:
 
 ```ruby
 page.evaluate("await fetch(url).then(r => r.text())", url: "/api")
 ```
 
-Pass `timeout:` (seconds, defaulting to the page timeout) to bound how long the
-script may take before `Ferrum::ScriptTimeoutError` is raised. `timeout:` is the
-only reserved keyword.
+`timeout:` limits how long the script may run, in seconds, before Ferrum raises
+`Ferrum::ScriptTimeoutError`. It defaults to the page timeout and is the only
+reserved keyword.
 
 Use `#execute` when you only want the side effects, `#evaluate_handle` when you
 want to keep a value in the browser and pass it back in later, and
@@ -132,7 +129,7 @@ page.at_css("input").evaluate("this.value")
 Some scripts written for Ferrum before 0.21 behave differently now, see
 [upgrading](docs/24-upgrading.md#javascript).
 
-Do any mouse movements you like:
+Move the mouse any way you like:
 
 ```ruby
 # Trace a 100x100 square
@@ -155,12 +152,11 @@ browser.quit
 
 After checking out the repo, run `bundle install` to install dependencies.
 
-Then, run `bundle exec rake test` to run the tests. You can also run `bin/console` for an interactive prompt that will
-allow you to experiment.
+Then run `bundle exec rake test` to run the tests, or `bin/console` for an interactive prompt to experiment in.
 
-To install this gem onto your local machine, run `bundle exec rake install`. To release a new version, update the
-version number in `version.rb`, and then run `bundle exec rake release`, which will create a git tag for the version,
-push git commits and the created tag, and push the `.gem` file to [rubygems.org](https://rubygems.org).
+To install this gem on your machine, run `bundle exec rake install`. To release a new version, update the version
+number in `version.rb` and run `bundle exec rake release`. It creates a git tag for the version, pushes the commits
+and the tag, and pushes the `.gem` file to [rubygems.org](https://rubygems.org).
 
 
 ## Contributing

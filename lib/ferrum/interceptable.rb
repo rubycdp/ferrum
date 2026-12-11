@@ -14,9 +14,9 @@ module Ferrum
     #
     # `:request` and `:auth` callbacks form a chain: they run in the order they
     # were added, and the rest are skipped as soon as one of them handles the
-    # object (`continue`, `respond`, `abort`). An object nobody handled is
-    # continued, an auth challenge gets Chrome's default response.
-    # The first `:request` or `:auth` callback turns request interception on,
+    # object (`continue`, `respond`, `abort`). A request nobody handled is
+    # continued, and an auth challenge gets Chrome's default response.
+    # The first `:request` or `:auth` callback turns request interception on;
     # call `network.intercept` first only to narrow what it pauses.
     #
     # @param [Symbol, String] name

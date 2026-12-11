@@ -5,7 +5,7 @@ module Ferrum
     #
     # The cookies one page sees: the ones sent to its URL and the URLs of its
     # frames, via the CDP `Network` domain. The page shares them with every
-    # other page in its {Context}, `context.cookies` has all of them whatever
+    # other page in its {Context}; `context.cookies` has all of them whatever
     # their domain.
     #
     class Cookies
@@ -58,7 +58,7 @@ module Ferrum
       # @raise [TimeoutError]
       #
       # @example
-      #   page.cookies.set(name: "stealth", value: "omg") # => true
+      #   page.cookies.set(name: "stealth", value: "omg") # => nil
       #
       def set(options)
         cookie = cookie_params(options)
@@ -92,7 +92,7 @@ module Ferrum
       # @raise [TimeoutError]
       #
       # @example
-      #   page.cookies.remove(name: "stealth") # => true
+      #   page.cookies.remove(name: "stealth") # => nil
       #
       def remove(name:, **options)
         raise ArgumentError, "Specify :domain or :url option" if !options[:domain] && !options[:url] && !default_domain
@@ -107,14 +107,14 @@ module Ferrum
 
       #
       # Removes the page's cookies, the ones {#each} yields. Cookies on other
-      # domains stay, `context.cookies.clear` removes them too.
+      # domains stay; `context.cookies.clear` removes them too.
       #
       # @return [nil]
       #
       # @raise [TimeoutError]
       #
       # @example
-      #   page.cookies.clear # => true
+      #   page.cookies.clear # => nil
       #
       def clear
         each do |cookie|

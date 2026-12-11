@@ -57,16 +57,16 @@ module Ferrum
     #   Additional browser options.
     #
     # @option options [Boolean] :headless (true)
-    #   Set browser as headless or not.
+    #   Whether to run the browser headless.
     #
     # @option options [Boolean] :incognito (true)
     #   Create an incognito profile for the browser startup window.
     #
     # @option options [Boolean] :dockerize (false)
-    #   Add CLI flags to a browser to run in a container.
+    #   Adds the CLI flags the browser needs to run in a container.
     #
     # @option options [Boolean] :xvfb (false)
-    #   Run browser in a virtual framebuffer.
+    #   Runs the browser in a virtual framebuffer.
     #
     # @option options [(Integer, Integer)] :window_size ([1024, 768])
     #   The size of the browser window, `[width, height]`. It's the outer window, so the viewport is smaller by
@@ -81,9 +81,11 @@ module Ferrum
     #   When present, debug output is written to this object, see {Log}.
     #
     # @option options [Integer, Float] :slowmo
-    #   Set a delay in seconds to wait before sending a command.
-    #   Useful companion of a headless option, so that you have time to see
-    #   changes.
+    #   A delay in seconds to wait before each command that acts on the page:
+    #   input events, focus, file selection, script calls, viewport changes,
+    #   reload, history navigation and dialog handling.
+    #   Useful together with the headless option, so that you have time to see
+    #   the changes.
     #
     # @option options [Numeric] :timeout (5)
     #   How long a call waits for the browser, in seconds: navigations, JS evaluation, DOM queries, dispatching
@@ -93,7 +95,7 @@ module Ferrum
     #   change it for one call, or wrap calls in {Deadline.within} to bound them together.
     #
     # @option options [String] :browser_path
-    #   Path to Chrome binary, you can also set ENV variable as
+    #   Path to the Chrome binary. You can also set it with an ENV variable, e.g.
     #   `BROWSER_PATH=some/path/chrome bundle exec rspec`.
     #
     # @option options [Hash] :browser_options
@@ -101,10 +103,9 @@ module Ferrum
     #   e.g. `{ "ignore-certificate-errors" => nil }`
     #
     # @option options [Boolean] :ignore_default_browser_options
-    #   Ferrum has a number of default options it passes to the browser,
-    #   if you set this to `true` then only options you put in
-    #   `:browser_options` will be passed to the browser, except required ones
-    #   of course.
+    #   Ferrum passes a number of default options to the browser. If you set
+    #   this to `true`, only the options you put in `:browser_options` are
+    #   passed to the browser, along with the required ones.
     #
     # @option options [Integer] :port
     #   Remote debugging port for headless Chrome.
@@ -121,8 +122,8 @@ module Ferrum
     #   connect to the browser at `:url` or `:ws_url`.
     #
     # @option options [Integer] :ws_max_receive_size
-    #   How big messages to accept from Chrome over the web socket, in bytes.
-    #   Defaults to 64MB. Incoming messages larger this will cause a
+    #   The largest message to accept from Chrome over the WebSocket, in bytes.
+    #   Defaults to 64MB. A larger incoming message causes a
     #   {Ferrum::DeadBrowserError}.
     #
     # @option options [OpenSSL::SSL::SSLContext] :ssl_context
@@ -133,10 +134,10 @@ module Ferrum
     #   `OpenSSL::SSL::VERIFY_NONE` to skip verification.
     #
     # @option options [Hash] :proxy
-    #   Specify proxy settings, [read more](https://docs.rubycdp.com/docs/ferrum/proxy).
+    #   Proxy settings, [read more](https://docs.rubycdp.com/docs/ferrum/proxy).
     #
     # @option options [String] :save_path
-    #   Path to save attachments with [Content-Disposition](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Disposition)
+    #   Path to save attachments sent with the [Content-Disposition](https://developer.mozilla.org/en-US/docs/Web/HTTP/Headers/Content-Disposition)
     #   header.
     #
     # @option options [Hash] :env
@@ -159,10 +160,10 @@ module Ferrum
     #   Whether to open the page in a window of its own instead of a tab.
     #
     # @param [Hash] proxy
-    #   Whether to use proxy for a page. The page will be created in a new context if so.
+    #   Whether to use a proxy for the page. The page will be created in a new context if so.
     #
     # @return [Ferrum::Page]
-    #   Created page.
+    #   The created page.
     #
     # @raise [TimeoutError]
     #
@@ -282,7 +283,7 @@ module Ferrum
     end
 
     #
-    # Crashes browser.
+    # Crashes the browser.
     #
     def crash
       command("Browser.crash")
@@ -338,7 +339,7 @@ module Ferrum
     end
 
     #
-    # Opens headless session in the browser devtools frontend.
+    # Opens the headless session in the browser's DevTools frontend.
     #
     # @return [void]
     #
