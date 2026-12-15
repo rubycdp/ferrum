@@ -20,6 +20,14 @@ browsers.
 
 <br clear="right">
 
+<a href="https://gem.coop/updates/2026-fellowship/"><img align="left" width="80" alt="Gem Fellowship 2026 winner" src="https://gem.coop/updates/2026-fellowship/2026.png"></a>
+
+Ferrum 1.0 was funded by the [Gem Fellowship](https://gem.coop/fellowship/) 2026, a grant program by
+[gem.coop](https://gem.coop) and [Contributed Systems](https://contribsys.com).
+Thank you!
+
+<br clear="left">
+
 ## Install
 
 There's no official Chrome or Chromium package for Linux don't install it this
