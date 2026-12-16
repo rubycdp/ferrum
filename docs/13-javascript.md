@@ -12,7 +12,7 @@ Evaluate JavaScript and return the result, converted to Ruby.
   is used as-is
 * args positional arguments, a declaration's parameters or `arguments[0]` and up. Can't be mixed with named ones
 * timeout `Numeric` seconds to wait for the script and any promise it returns, defaults to the page timeout. Raises
-  `Ferrum::ScriptTimeoutError` when exceeded, which inherits from `Ferrum::TimeoutError`
+  `Ferrum::ScriptTimeoutError` when exceeded, which inherits from `Ferrum::TimeoutError`.
   If the page navigates while the script awaits, `Ferrum::ExecutionContextDestroyedError` is raised and the script
   isn't run again
 * named named arguments, which become the parameters of a script that isn't a declaration. A `Ferrum::Node` arrives
@@ -84,9 +84,9 @@ JS
 
 #### isolated_world(name) : `IsolatedWorld`
 
-Returns the frame's isolated world with this name, its own JavaScript globals over the frame's DOM, so the page's
-scripts can't see or override what runs there. It has `evaluate`, `evaluate_handle` and `execute`,
-takes and returns nodes, and comes back empty in every new document. On a page it's the main frame's world, use
+Returns the frame's isolated world with this name: a separate set of JavaScript globals over the frame's DOM, so the
+page's scripts can't see or override what runs there. It has `evaluate`, `evaluate_handle` and `execute`, takes and
+returns nodes, and starts empty in every new document. On a page it's the main frame's world; use
 `frame.isolated_world(name)` for an iframe. It's the same world `evaluate_on_new_document` runs in with
 `world_name:`.
 
@@ -110,8 +110,8 @@ page.remove_script_on_new_document(id)
 
 #### add_init_script(script)
 
-Adds an init script, see the `:init_scripts` option. It runs in every page and iframe, popups and out-of-process
-iframes included, attached after the call, before their own scripts. Pages already open keep the scripts they had.
+Adds an init script, see the `:init_scripts` option. It runs before their own scripts in every page and iframe
+attached after the call, popups and out-of-process iframes included. Pages already open keep the scripts they had.
 `browser.init_scripts` returns the source of every init script.
 
 * script `String | Hash` a path to a JS file or `{ source: "..." }`
@@ -130,7 +130,7 @@ browser.add_init_script(source: "window.secret = 'top'")
   * :type `String` - `text/javascript` by default
 
 ```ruby
-page.add_script_tag(url: "http://example.com/stylesheet.css") # => true
+page.add_script_tag(url: "http://example.com/script.js") # => true
 ```
 
 #### add_style_tag(\*\*options) : `Boolean`
@@ -158,7 +158,7 @@ page.evaluate("window.__injected") # => 42
 #### javascript=(enabled)
 
 Turns the page's own scripts on or off. You can still evaluate JavaScript with `evaluate` or `execute`. Scripts skipped
-while they were off don't run when you turn them back on, reload the page for that. `javascript?` tells whether they
+while they were off don't run when you turn them back on; reload the page to run them. `javascript?` tells whether they
 are on.
 
 ```ruby

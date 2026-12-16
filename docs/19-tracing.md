@@ -4,7 +4,7 @@ sidebar_position: 19
 
 # Tracing
 
-You can use `tracing.record` to create a trace file which can be opened in Chrome DevTools or
+`tracing.record` creates a trace file that you can open in Chrome DevTools or in the
 [timeline viewer](https://chromedevtools.github.io/timeline-viewer/).
 
 ```ruby
@@ -13,17 +13,17 @@ page.tracing.record(path: "trace.json") do
 end
 ```
 
-#### tracing.record(\*\*options) : `String`
+#### tracing.record(\*\*options) : `String` | `true`
 
-Accepts block, records trace and by default returns trace data from `Tracing.tracingComplete` event as output. When
-`path` is specified returns `true` and stores trace data into file.
+Records a trace while the block runs and returns the trace data from the `Tracing.tracingComplete` event. When `path`
+is given, it saves the data to that file and returns `true` instead.
 
 * options `Hash`
-    * :path `String` save data on the disk, `nil` by default
-    * :encoding `Symbol` `:base64` | `:binary` encode output as Base64 or plain text. `:binary` by default
-    * :timeout `Float` wait until file streaming finishes in the specified time or raise error, defaults to `nil`
+    * :path `String` file to save the data to, `nil` by default
+    * :encoding `Symbol` `:base64` | `:binary` return the data as Base64 or raw. `:binary` by default
+    * :timeout `Float` how long to wait for the data to finish streaming before raising an error, the page timeout by default
     * :screenshots `Boolean` capture screenshots in the trace, `false` by default
     * :trace_config `Hash<String, Object>` config for
       [trace](https://chromedevtools.github.io/devtools-protocol/tot/Tracing/#type-TraceConfig), for categories
       see [getCategories](https://chromedevtools.github.io/devtools-protocol/tot/Tracing/#method-getCategories),
-      only one trace config can be active at a time per browser.
+      only one trace config can be active per browser at a time.

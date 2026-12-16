@@ -6,7 +6,7 @@ module Ferrum
     # A thread-safe hash that threads can wait on: {#await} returns the value of a key as soon as it is stored, at
     # once if it already is, so it doesn't matter whether the waiter or the writer comes first.
     #
-    # A writer that only answers waiters, like a response to a command that may have nobody waiting, uses
+    # When a value is only meant for waiters, like a response to a command nobody may be waiting for, call
     # {#expect} on the waiting side and {#fulfill} on the writing side: values nobody expects are dropped.
     #
     # @example

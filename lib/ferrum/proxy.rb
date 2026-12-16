@@ -14,7 +14,7 @@ module Ferrum
   #
   # A local WEBrick-based proxy server, useful for injecting HTTP Basic-Auth
   # credentials into requests or forwarding to (and rotating between)
-  # upstream proxies, cases the browser's own proxy support can't handle
+  # upstream proxies, which the browser's own proxy support can't do
   # directly.
   #
   # @note Requires the `webrick` gem, which isn't a hard dependency of
@@ -158,7 +158,7 @@ module Ferrum
           res.set_error(ex)
           raise WEBrick::HTTPStatus::EOFError
         ensure
-          # At exit os variable sometimes can be nil which results in hanging forever
+          # At exit the os variable can be nil, which makes it hang forever
           raise WEBrick::HTTPStatus::EOFError unless os
 
           if handler = @config[:ProxyContentHandler]
@@ -167,7 +167,7 @@ module Ferrum
           res.send_response(ua)
           access_log(@config, req, res)
 
-          # Should clear request-line not to send the response twice.
+          # Clear the request line so the response isn't sent twice.
           # see: HTTPServer#run
           req.parse(WEBrick::NullReader) rescue nil
         end

@@ -6,8 +6,8 @@ sidebar_position: 4
 
 #### at_css(selector, \*\*options) : `Node` | `nil`
 
-Find node by selector. Runs `document.querySelector` within the document or
-provided node.
+Finds the first node that matches the selector. Runs `document.querySelector`
+within the document, or within the `:within` node when it's given.
 
 * selector `String`
 * options `Hash`
@@ -20,8 +20,8 @@ page.at_css("a[aria-label='Issues you created']") # => Node
 
 #### css(selector, \*\*options) : `Array<Node>` | `[]`
 
-Find nodes by selector. The method runs `document.querySelectorAll` within the
-document or provided node.
+Finds all nodes that match the selector. Runs `document.querySelectorAll`
+within the document, or within the `:within` node when it's given.
 
 * selector `String`
 * options `Hash`
@@ -34,7 +34,7 @@ page.css("a[aria-label='Issues you created']") # => [Node]
 
 #### at_xpath(selector, \*\*options) : `Node` | `nil`
 
-Find node by xpath.
+Finds the first node that matches the XPath.
 
 * selector `String`
 * options `Hash`
@@ -47,7 +47,7 @@ page.at_xpath("//a[@aria-label='Issues you created']") # => Node
 
 #### xpath(selector, \*\*options) : `Array<Node>` | `[]`
 
-Find nodes by xpath.
+Finds all nodes that match the XPath.
 
 * selector `String`
 * options `Hash`
@@ -79,7 +79,7 @@ page.wait_xpath!("//a[@aria-label='Issues you created']") # => Node
 
 #### url : `String`
 
-Returns the page's location href. On a frame `url` is that frame's own, see [Frames](/docs/ferrum/frames).
+Returns the page's `location.href`. On a frame, `url` returns the frame's own URL, see [Frames](/docs/ferrum/frames).
 
 ```ruby
 page.go_to("https://google.com/")

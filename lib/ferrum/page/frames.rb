@@ -17,7 +17,7 @@ module Ferrum
       attr_reader :main_frame
 
       #
-      # Returns all the frames current page have.
+      # Returns all the frames of the current page.
       #
       # @return [Array<Frame>]
       #
@@ -42,16 +42,16 @@ module Ferrum
       end
 
       #
-      # Find a frame by given params.
+      # Finds a frame by the given params.
       #
       # @param [String] id
-      #   Unique frame's id that page provides.
+      #   The unique frame id the page provides.
       #
       # @param [String] name
-      #   Frame's name if there's one.
+      #   The frame's name, if it has one.
       #
       # @param [String] execution_id
-      #   Frame's context execution id.
+      #   The frame's execution context id.
       #
       # @return [Frame, nil]
       #   The matching frame.
@@ -143,10 +143,10 @@ module Ferrum
 
       def subscribe_frame_stopped_loading
         on("Page.frameStoppedLoading") do |params|
-          # `DOM.performSearch` doesn't work without getting #document node first.
-          # It returns node with nodeId 1 and nodeType 9 from which descend the
-          # tree, and we save it in a variable because if we call that again root
-          # node will change the id and all subsequent nodes have to change id too.
+          # `DOM.performSearch` doesn't work without getting the #document node first.
+          # It returns the node with nodeId 1 and nodeType 9 that the tree descends
+          # from. We save it in a variable because calling it again changes the root
+          # node's id, and every node below it has to change its id too.
           if @main_frame.id == params["frameId"]
             @idle.set(true) if idling?
             document_node_id(async: true)
@@ -169,16 +169,16 @@ module Ferrum
           next unless frame
 
           frame.loader_id = params["loaderId"] unless frame.loader_id
-          # Reject stale events from a superseded navigation, iframes are not destroyed by Chrome, instead it creates
-          # new ones. Main frame stays with the same id, but new events start to flow in.
+          # Reject stale events from a superseded navigation. Chrome creates new iframes instead of destroying the old
+          # ones, and the main frame keeps its id while the new events start to flow in.
           next if frame.loader_id != params["loaderId"]
 
           event = params.slice("name", "timestamp")
           frame.lifecycle_events << event
 
           # This handles iframes with loading="lazy", those that Chrome attaches but parks outside the viewport.
-          # They do not trigger any events except `Page.frameAttached` and lifecycle events like:
-          # `init` and `networkIdle`. Without it `go_to` would wait for such iframe until it raises timeout.
+          # They don't trigger any events except `Page.frameAttached` and lifecycle events like
+          # `init` and `networkIdle`. Without this, `go_to` would wait for such an iframe until it times out.
           if event["name"] == "networkIdle" && !frame.main?
             frame.state = :stopped_loading
             @idle.set(true) if idling?

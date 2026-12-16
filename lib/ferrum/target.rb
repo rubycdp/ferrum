@@ -12,7 +12,7 @@ module Ferrum
 
     attr_reader :options
 
-    # @note The writer is a private API, Ferrum sets it.
+    # @note The writer is private API; Ferrum sets it.
     attr_reader :session_id
 
     # @api private
@@ -48,8 +48,8 @@ module Ferrum
       !!@page || !!@worker
     end
 
-    # Releases what waits on the target's page or worker, Chrome has
-    # detached, destroyed or lost it.
+    # Releases whatever waits on the target's page or worker once Chrome has
+    # detached, destroyed or lost the target.
     #
     # @return [void]
     #
@@ -145,8 +145,8 @@ module Ferrum
       @params["url"]
     end
 
-    # The id of the target that opened this one, set only for
-    # windows/tabs opened via `window.open`/links/etc.
+    # The id of the target that opened this one, set only for windows and
+    # tabs opened via `window.open`, links and the like.
     #
     # @return [String, nil]
     def opener_id
@@ -154,14 +154,14 @@ module Ferrum
     end
 
     # The id of the target that spawned this one, set for iframes and
-    # workers. Unlike `opener_id`, which is only set for windows/tabs opened
-    # via `window.open`/links/etc.
+    # workers, unlike `opener_id`, which is only set for windows and tabs
+    # opened via `window.open`, links and the like.
     def parent_id
       @params["parentId"]
     end
 
     # The id of the browser context this target belongs to, `nil` for the
-    # browser's implicit context, which Chrome doesn't let us address by id,
+    # browser's implicit context, which Chrome doesn't let Ferrum address by id,
     # see {Context#implicit?}. Commands scoped to a browser context target it
     # by omitting `browserContextId`.
     #
@@ -205,14 +205,14 @@ module Ferrum
       type == "service_worker"
     end
 
-    # Chrome fires no events for a newly opened window, so we sleep a bit
+    # Chrome fires no events for a newly opened window, so Ferrum sleeps a bit
     # to give it a chance to load before connecting.
     #
     # @return [void]
     #
     # @api private
     def maybe_sleep_if_new_window
-      # Dirty hack because new window doesn't have events at all
+      # Dirty hack because a new window has no events at all
       sleep(NEW_WINDOW_WAIT) if opener_id
     end
 

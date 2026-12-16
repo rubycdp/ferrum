@@ -45,7 +45,7 @@ rescue Ferrum::ProcessTimeoutError => e
 - `Running as root without --no-sandbox is not supported`: pass `dockerize: true` or set `FERRUM_CHROME_DOCKERIZE=true`,
   or better, run as a regular user. See [Docker](/docs/ferrum/docker#in-your-apps-container).
 - Chrome can't write its profile or crash dumps: `HOME` must point to a writable directory.
-- Chromium aborts on Alpine (musl) and crashes under amd64 emulation on ARM. Use a Debian based image for your
+- Chromium aborts on Alpine (musl) and crashes under amd64 emulation on ARM. Use a Debian-based image for your
   machine's architecture, or [our images](/docs/ferrum/docker#our-images-recommended).
 
 ## Connecting to a remote browser
@@ -53,18 +53,18 @@ rescue Ferrum::ProcessTimeoutError => e
 **`Ferrum::NoWebSocketUrlError`**: `:url` asks `/json/version` for the WebSocket URL. Some services don't serve it or
 return an address you can't reach, like `0.0.0.0`. Pass the WebSocket URL directly with `:ws_url`.
 
-**`Ferrum::ConnectTimeoutError`**: nothing answered within `:process_timeout`, check the host, the port and the
+**`Ferrum::ConnectTimeoutError`**: nothing answered within `:process_timeout`. Check the host, the port and the
 firewall.
 
 **TLS errors** on `https` and `wss`: Ferrum verifies the certificate and the host name. For a self-signed certificate
 pass an `OpenSSL::SSL::SSLContext` that trusts it as `:ssl_context`.
 
 **Options that do nothing**: Ferrum doesn't start a remote browser, so `:browser_path`, `:browser_options`,
-`:window_size`, `:headless` and the `:proxy` server don't reach it. Set them on the service, see
-[Options per connection](/docs/ferrum/docker#options-per-connection) for our images. A proxy can still be set per
+`:window_size`, `:headless` and the `:proxy` server don't reach it. Set them on the service; for our images, see
+[Options per connection](/docs/ferrum/docker#options-per-connection). A proxy can still be set per
 context with `browser.create_page(new_context: true, proxy: { ... })`.
 
-**Downloads and uploads**: paths are on the browser's machine, not yours. Share a directory between both, see
+**Downloads and uploads**: paths are on the browser's machine, not yours. Share a directory between the two; see
 [Files](/docs/ferrum/docker#files).
 
 ## `Ferrum::DeadBrowserError`
@@ -81,10 +81,10 @@ The connection to Chrome was lost. Read the message and the log for why:
 ## `Ferrum::TimeoutError`
 
 Every call waits at most `:timeout`, 5 seconds by default. Raise it with the option or `FERRUM_DEFAULT_TIMEOUT`, pass
-`timeout:` to a single call, or bound a group of calls with `Ferrum::Deadline.within`, see
+`timeout:` to a single call, or bound a group of calls with `Ferrum::Deadline.within`. See
 [Timeouts](/docs/ferrum/customization#timeouts).
 
-`go_to` returns `nil` when the page doesn't load in time, it doesn't raise. Use `go_to!` to get a
+`go_to` returns `nil` instead of raising when the page doesn't load in time. Use `go_to!` to get a
 `Ferrum::NavigationTimeoutError`. A page that never stops loading, e.g. because of a long-polling request, can be
 loaded with `go_to` and checked with `network.wait_idle` or `wait_until`.
 
@@ -92,37 +92,38 @@ loaded with `go_to` and checked with `network.wait_idle` or `wait_until`.
 
 | Error | What happened |
 |---|---|
-| `Ferrum::JavaScriptError` | The script threw, `class_name`, `message` and `stack_trace` say what and where |
+| `Ferrum::JavaScriptError` | The script threw; `class_name`, `message` and `stack_trace` say what and where |
 | `Ferrum::NoExecutionContextError` | No JavaScript context to run in: the frame is gone or still navigating |
-| `Ferrum::ExecutionContextDestroyedError` | The page navigated while the script ran, the script may have run already, so it isn't retried |
-| `Ferrum::NodeNotFoundError` | The node was removed from the page, find it again |
+| `Ferrum::ExecutionContextDestroyedError` | The page navigated while the script ran; the script may have run already, so it isn't retried |
+| `Ferrum::NodeNotFoundError` | The node was removed from the page; find it again |
 | `Ferrum::ForeignObjectError` | A `Node` or `RemoteObject` from a previous page or another isolated world was passed as an argument |
-| `Ferrum::ResultTooDeepError` | The returned object is nested too deeply to serialize, return less of it |
+| `Ferrum::ResultTooDeepError` | The returned object is nested too deeply to serialize; return less of it |
 
 ## Clicking and typing
 
 **`Ferrum::NodeMovingError`**: the node kept moving, e.g. during an animation. Wait with `node.wait_still` first.
 
-**`Ferrum::CoordinatesNotFoundError`**: the node has no box on the page, it's hidden, detached or zero-sized.
+**`Ferrum::CoordinatesNotFoundError`**: the node has no box on the page because it's hidden, detached or zero-sized.
 
-**The click lands on something else**: `click` clicks at the node's position, whatever is on top of it gets the
+**The click lands on something else**: `click` clicks at the node's position, so whatever is on top of it gets the
 click. Scroll it into view with `node.scroll` and check for overlays.
 
 ## Processes pile up
 
-Check whether the leftover Chrome processes are dead or alive, see [Diagnosing](/docs/ferrum/docker#diagnosing):
+Check whether the leftover Chrome processes are dead or alive (see [Diagnosing](/docs/ferrum/docker#diagnosing)):
 
 - **`<defunct>`**: your Ruby process is pid 1 in a container, and nothing collects Chrome's finished children. Run the
   container with an init, see [An init is required](/docs/ferrum/docker#an-init-is-required).
-- **Alive**: browsers are never quit. Call `browser.quit` in an `ensure`, or `at_exit` for a browser shared by tests.
+- **Alive**: the browsers were never quit. Call `browser.quit` in an `ensure`, or `at_exit` for a browser shared by
+  tests.
 
-Don't add `--disable-crashpad-for-testing` to get rid of `chrome_crashpad_handler` processes, it breaks Chrome's
+Don't add `--disable-crashpad-for-testing` to get rid of `chrome_crashpad_handler` processes: it breaks Chrome's
 network service. See [The crashpad handler](/docs/ferrum/customization#the-crashpad-handler).
 
 ## Reporting a bug
 
 Open an issue at [rubycdp/ferrum](https://github.com/rubycdp/ferrum/issues) with:
 
-- Ferrum's version, Chrome's from `browser.version`, Ruby's and the OS.
+- The versions of Ferrum, Chrome (from `browser.version`) and Ruby, and the OS.
 - The smallest script that shows the problem.
 - Its output with `FERRUM_LOG=*`.

@@ -28,10 +28,10 @@ module Ferrum
     # page sets `scroll-behavior: smooth`.
     #
     # @param [Numeric] x
-    #   The horizontal pixel value that you want to scroll by.
+    #   The horizontal distance to scroll by, in pixels.
     #
     # @param [Numeric] y
-    #   The vertical pixel value that you want to scroll by.
+    #   The vertical distance to scroll by, in pixels.
     #
     # @return [self]
     #
@@ -113,7 +113,7 @@ module Ferrum
     end
 
     #
-    # Click given coordinates, fires mouse move, down and up events.
+    # Clicks at the given coordinates, firing mouse move, down and up events.
     #
     # @param [Integer] x
     #
@@ -127,7 +127,7 @@ module Ferrum
     #   to load. `false` returns as soon as the click is dispatched.
     #
     # @param [Numeric, Deadline, nil] timeout
-    #   How long the click and the page load it starts may take together, the page timeout by default.
+    #   How long the click and the page load it starts may take together; the page timeout by default.
     #
     # @param [Hash{Symbol => Object}] options
     #   Additional keyword arguments.
@@ -154,15 +154,15 @@ module Ferrum
         move(x: x, y: y, modifiers: options[:modifiers])
         down(**options)
         sleep(delay)
-        # Potential wait because if some network event is triggered then we have
-        # to wait until it's over and frame is loaded or failed to load.
+        # The click may trigger network activity, so wait until it's over and the
+        # frame has loaded or failed to load.
         up(navigation_wait: navigation_wait, timeout: deadline, **options)
       end
       self
     end
 
     #
-    # Mouse down for given coordinates.
+    # Presses the mouse button at the current position.
     #
     # @param [Hash{Symbol => Object}] options
     #   Additional keyword arguments.
@@ -188,7 +188,7 @@ module Ferrum
     end
 
     #
-    # Mouse up for given coordinates.
+    # Releases the mouse button at the current position.
     #
     # @param [Hash{Symbol => Object}] options
     #   Additional keyword arguments.
@@ -207,7 +207,7 @@ module Ferrum
     #   Seconds to watch for a navigation started by releasing the button, then wait for it to load.
     #
     # @option options [Numeric, Deadline] :timeout
-    #   How long the event and the page load it starts may take together, the page timeout by default.
+    #   How long the event and the page load it starts may take together; the page timeout by default.
     #
     # @return [self]
     #
@@ -220,14 +220,14 @@ module Ferrum
     end
 
     #
-    # Mouse move to given x and y.
+    # Moves the mouse to the given x and y.
     #
     # @param [Number] x
     #
     # @param [Number] y
     #
     # @param [Integer] steps
-    #   Sends intermediate mousemove events.
+    #   Number of mousemove events to send along the way.
     #
     # @param [Array<Symbol>, Integer, nil] modifiers
     #   Modifier keys to hold: `:alt`, `:ctrl` (or `:control`), `:meta` (or
@@ -235,7 +235,7 @@ module Ferrum
     #   If omitted, uses the keys held by `keyboard.hold`, or none outside of it.
     #
     # @param [Numeric, Deadline, nil] timeout
-    #   How long all the steps may take together, the page timeout by default.
+    #   How long all the steps may take together; the page timeout by default.
     #
     # @return [self]
     #
