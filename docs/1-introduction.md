@@ -79,7 +79,7 @@ JS
 browser.quit
 ```
 
-Move the mouse however you like:
+Move the mouse any way you like:
 
 ```ruby
 # Trace a 100x100 square
