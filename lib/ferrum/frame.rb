@@ -235,7 +235,8 @@ module Ferrum
     #
     # Sets the execution context id, or clears it if +nil+ is given (e.g.
     # when the context is torn down mid-navigation and hasn't been
-    # replaced yet).
+    # replaced yet). Chrome can report a navigation's new context before
+    # destroying the old one.
     #
     # @param [Integer, nil] value
     #
@@ -245,7 +246,7 @@ module Ferrum
     def execution_id=(value)
       if value.nil?
         @execution_id.clear
-      elsif !@execution_id.set?
+      else
         @execution_id.set(value)
       end
     end

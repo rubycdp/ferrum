@@ -193,6 +193,20 @@ describe Ferrum::Frame do
       expect(page.main_frame.execution_id!).to eq(page.main_frame.execution_id)
     end
 
+    it "uses the frame's newest context when Chrome reports a new context before Chrome destroys the old one" do
+      page.go_to("/simple")
+      stale = page.main_frame.execution_id
+      page.go_to("/simple")
+      page.main_frame.execution_id = nil
+      page.main_frame.execution_id = stale
+
+      page.command("Runtime.disable")
+      page.command("Runtime.enable")
+
+      wait_until { page.main_frame.execution_id != stale }
+      expect(page.evaluate("1 + 1")).to eq(2)
+    end
+
     it "raises at once when the frame is removed while it has no context" do
       page.content = %(<iframe name="child" srcdoc="<p>child</p>"></iframe>)
       wait_until { page.frame_by(name: "child")&.execution_id }
