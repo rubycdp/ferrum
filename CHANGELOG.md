@@ -1,3 +1,10 @@
+## [Unreleased](https://github.com/rubycdp/ferrum/compare/v1.0.0...main) ##
+
+### Fixed
+- A frame now uses its newest default execution context. A cross-origin navigation can swap the renderer process,
+  and Chrome can then report the new context before destroying the old one. The frame kept the dead context, and
+  evaluating in it raised `NoExecutionContextError` until the next navigation.
+
 ## [1.0.0](https://github.com/rubycdp/ferrum/compare/v0.22.0...v1.0.0) (December 2, 2026) ##
 
 ### Added
