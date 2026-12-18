@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <link rel="icon" href="data:,">
+    <style>
+      body { margin: 0; }
+
+      #slider {
+        position: absolute;
+        top: 0;
+        left: 400px;
+        width: 100px;
+        height: 100px;
+        animation: slide-in 1s linear;
+      }
+
+      @keyframes slide-in {
+        from { left: 0; }
+        to { left: 400px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="slider"></div>
+  </body>
+</html>

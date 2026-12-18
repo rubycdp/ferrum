@@ -716,6 +716,14 @@ describe Ferrum::Node do
       expect(quads.first.size).to eq(8)
     end
 
+    it "waits for a sliding node to reach its final position" do
+      browser.go_to("/slide_in")
+
+      quads = browser.at_css("#slider").wait_still
+
+      expect(quads.first.values_at(0, 1)).to eq([400, 0])
+    end
+
     it "returns nil for a node that keeps moving" do
       browser.go_to("/animation")
 
@@ -1450,6 +1458,14 @@ describe Ferrum::Node do
 
       expect(x).to be_within(0.5).of(rect["left"] + 5)
       expect(y).to be_within(0.5).of(rect["top"] + 3)
+    end
+
+    it "returns the center of a sliding node once it stops" do
+      browser.go_to("/slide_in")
+
+      x, y = browser.at_css("#slider").pinpoint
+
+      expect([x, y]).to eq([450, 50])
     end
 
     it "raises ArgumentError for an unknown position" do

@@ -81,9 +81,11 @@ page.at_css("input[name='q']").focusable? # => true
 
 #### wait_still(timeout: nil, interval: 0.01) : `Array<Array<Float>>` | `nil`
 
-Polls the node's position until two snapshots taken `interval` seconds apart match, `click` does it before moving the
-mouse. Returns the content quads of the node, each one the eight coordinates of its four corners, or `nil` if it keeps
-moving for `timeout`, the page timeout by default. `wait_still!` raises `Ferrum::TimeoutError` instead.
+Polls the node's position until it's the same in two consecutive animation frames, i.e. the browser rendered it in the
+same place twice, `click` does it before moving the mouse. When the page renders no frames, e.g. a hidden tab, it
+compares two snapshots taken `interval` seconds apart instead, `0.01` by default or `FERRUM_NODE_MOVING_WAIT` when set.
+Returns the content quads of the node, each one the eight coordinates of its four corners, or `nil` if it keeps moving
+for `timeout`, the page timeout by default. `wait_still!` raises `Ferrum::TimeoutError` instead.
 
 ```ruby
 page.at_css("#modal").wait_still
