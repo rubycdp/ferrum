@@ -11,6 +11,7 @@
 ### Deprecated
 
 ### Fixed
+- Clicks that load frames no longer time out when Ferrum connects to an already loaded popup [#769]
 - `require "ferrum/proxy"` raised `LoadError` on Ruby 4.0 without `logger` in the Gemfile
 
 ### Removed
