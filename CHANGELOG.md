@@ -1,3 +1,10 @@
+## [Unreleased](https://github.com/rubycdp/ferrum/compare/v1.0.0...main) ##
+
+### Changed
+- `click`, `hover`, `pinpoint` and `wait_still` count a node as still once its box is the same in two consecutive
+  animation frames, instead of in two reads 10ms apart that could match part-way through a CSS transition. Pages that
+  render no frames, e.g. hidden tabs, still compare reads `FERRUM_NODE_MOVING_WAIT` apart
+
 ## [1.0.0](https://github.com/rubycdp/ferrum/compare/v0.22.0...v1.0.0) (December 2, 2026) ##
 
 ### Added

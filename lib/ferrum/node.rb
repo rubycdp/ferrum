@@ -18,6 +18,23 @@ module Ferrum
     MOVING_WAIT_DELAY = ENV.fetch("FERRUM_NODE_MOVING_WAIT", 0.01).to_f
     MOVING_WAIT_ATTEMPTS = ENV.fetch("FERRUM_NODE_MOVING_ATTEMPTS", 50).to_i
     MOVING_CHECK_DELAY = ENV.fetch("FERRUM_NODE_MOVING_CHECK", 0.05).to_f
+    ANIMATION_FRAME_TIMEOUT = 0.5
+
+    # Resolves with the node's box in two consecutive animation frames. Resolves with `null` when there are no frames
+    # to compare: the page is hidden, the node isn't in the document, or the frames don't come in time.
+    RENDERED_BOXES = <<~JS
+      function(timeout) {
+        if (document.visibilityState === "hidden" || !this.isConnected) return null;
+
+        const box = () => { const r = this.getBoundingClientRect(); return [r.left, r.top, r.width, r.height]; };
+        const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+        const frames = frame().then(() => {
+          const previous = box();
+          return frame().then(() => [previous, box()]);
+        });
+        return Promise.race([frames, new Promise(resolve => setTimeout(resolve, timeout, null))]);
+      }
+    JS
 
     # @return [Page] the page the node belongs to.
     attr_reader :page
@@ -171,7 +188,9 @@ module Ferrum
     #   How long to keep trying, the page's `timeout` by default.
     #
     # @param [Numeric] interval
-    #   Seconds between the two snapshots of an attempt.
+    #   Seconds between the two snapshots of an attempt when the page renders
+    #   no animation frames, e.g. a hidden tab. Otherwise an attempt compares
+    #   the node's position in two consecutive animation frames.
     #
     # @return [Array<Array<Float>>, nil]
     #   The content quads of the node once it stands still, each one as the
@@ -186,8 +205,8 @@ module Ferrum
     #
     def wait_still(timeout: nil, interval: MOVING_WAIT_DELAY)
       Utils::Poll.call(timeout || page.timeout, 0) do
-        previous, current = content_quads_with(delay: interval)
-        current if previous == current
+        previous, current = positions_across_frames(delay: interval)
+        content_quads if previous == current
       end
     end
 
@@ -794,11 +813,22 @@ module Ferrum
 
     def settled_quads(delay: MOVING_WAIT_DELAY, attempts: MOVING_WAIT_ATTEMPTS)
       Utils::Attempt.with_retry(errors: NodeMovingError, max: attempts, wait: 0) do
-        previous, current = content_quads_with(delay: delay)
+        previous, current = positions_across_frames(delay: delay)
         raise NodeMovingError.new(self, previous, current) if previous != current
 
-        current
+        content_quads
       end
+    end
+
+    # The node's box in two consecutive animation frames, i.e. as the browser rendered it. Falls back to content quads
+    # read `delay` apart when there are no frames to compare: the page is hidden, the node is detached, the frames
+    # don't come within ANIMATION_FRAME_TIMEOUT, or the page navigates away while waiting.
+    def positions_across_frames(delay:)
+      frame_timeout = (ANIMATION_FRAME_TIMEOUT * 1000).round
+      evaluate(RENDERED_BOXES, frame_timeout, timeout: Deadline.current || page.timeout) ||
+        content_quads_with(delay: delay)
+    rescue ExecutionContextDestroyedError
+      content_quads_with(delay: delay)
     end
 
     def content_quads_with(delay: MOVING_WAIT_DELAY)
