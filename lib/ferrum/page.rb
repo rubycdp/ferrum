@@ -525,8 +525,9 @@ module Ferrum
 
     def prepare_page
       command("Page.enable")
-      command("Page.setLifecycleEventsEnabled", enabled: true)
       command("Runtime.enable")
+      # Seed existing frames from the execution contexts before Chrome replays their lifecycle events.
+      command("Page.setLifecycleEventsEnabled", enabled: true)
       command("DOM.enable", includeWhitespace: "all")
       command("CSS.enable")
       command("Log.enable")
