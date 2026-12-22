@@ -89,10 +89,10 @@ module Ferrum
         data = safely_parse_json(event.data)
         @log&.received(data, event.data, self)
 
-        # If we couldn't parse JSON data for some reason (parse error or deeply nested object) we
-        # don't push response to @messages. Worse that could happen we raise timeout error due to command didn't return
-        # anything or skip the background notification, but at least we don't crash the thread that crashes the main
-        # thread and the application.
+        # If we can't parse the JSON data for some reason (a parse error or a deeply nested object), we don't push
+        # the response to @messages. At worst a command times out because nothing came back, or a background
+        # notification is skipped, but we don't crash the reader thread, which would crash the main thread and the
+        # application.
         @messages.push(data) if data
       end
 
@@ -165,7 +165,7 @@ module Ferrum
       # {#close} only queues a close frame; the socket itself is closed by the
       # writer once {#on_close} runs, when the browser answers with a close
       # frame of its own. A browser that is already dead never answers, so without this
-      # the socket stays open until GC finalizes it -- long enough to exhaust
+      # the socket stays open until GC finalizes it, long enough to exhaust
       # the process's file descriptors when browsers are restarted in a loop.
       #
       # @return [void]

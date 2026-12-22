@@ -26,30 +26,31 @@ module Ferrum
       end
 
       #
-      # Accepts block, records trace and by default returns trace data from `Tracing.tracingComplete` event as output.
+      # Records a trace while the block runs and by default returns the trace data from the
+      # `Tracing.tracingComplete` event.
       #
       # @param [String, nil] path
-      #   Save data on the disk.
+      #   The path to save the trace data to.
       #
       # @param [:binary, :base64] encoding
-      #   Encode output as Base64 or plain text.
+      #   Return the data as Base64 or raw.
       #
       # @param [Numeric, Deadline, nil] timeout
-      #   Wait until file streaming finishes in the specified time or raise
-      #   error.
+      #   How long to wait for the file streaming to finish before raising an
+      #   error, the page timeout by default.
       #
       # @param [Boolean] screenshots
-      #   capture screenshots in the trace.
+      #   Whether to capture screenshots in the trace.
       #
       # @param [Hash{String => Object}] trace_config
-      #   config for [trace](https://chromedevtools.github.io/devtools-protocol/tot/Tracing/#type-TraceConfig),
-      #   for categories see [getCategories](https://chromedevtools.github.io/devtools-protocol/tot/Tracing/#method-getCategories),
-      #   only one trace config can be active at a time per browser.
+      #   Config for the [trace](https://chromedevtools.github.io/devtools-protocol/tot/Tracing/#type-TraceConfig),
+      #   for categories see [getCategories](https://chromedevtools.github.io/devtools-protocol/tot/Tracing/#method-getCategories).
+      #   Only one trace config can be active at a time per browser.
       #
       # @return [String, true]
       #   The trace data from the `Tracing.tracingComplete` event.
-      #   When `path` is specified returns `true` and stores trace data into
-      #   file.
+      #   When `path` is given, stores the trace data in the file and returns
+      #   `true`.
       #
       # @raise [TimeoutError]
       #

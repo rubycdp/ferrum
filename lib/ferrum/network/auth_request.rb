@@ -46,7 +46,7 @@ module Ferrum
 
       #
       # Whether this request is for the navigation of a frame, as opposed
-      # to a subresource (script, image, XHR, etc).
+      # to a subresource (script, image, XHR, etc.).
       #
       # @return [Boolean]
       #

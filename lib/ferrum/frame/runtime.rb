@@ -98,27 +98,27 @@ module Ferrum
     # {#evaluate_in}, take the same steps and differ only in a mode:
     # `:value`, `:handle` or `:none`.
     #
-    # 1. **Parse.** {Script} reads the source once, skipping strings,
+    # 1. {Script} reads the source once, skipping strings,
     #    template literals, regular expressions and comments. It finds the
     #    code without surrounding comments and semicolons, whether it's a
     #    function or arrow declaration, where its last statement starts, and
     #    whether it uses `await`.
-    # 2. **Arguments.** `timeout:` is taken out of the keywords.
+    # 2. `timeout:` is taken out of the keywords.
     #    Positional arguments are passed as they are. Named ones become the
     #    parameters of the function an expression is wrapped in, and raise
     #    for a declaration, which names its parameters itself.
-    # 3. **Wrap.** A declaration is sent as it is. An expression becomes
+    # 3. A declaration is sent as it is. An expression becomes
     #    `function(<names>) { return (<code>) }`, `async` when it uses
     #    `await`. Of several statements, only the last is returned, as in
     #    `function() { a(); return (b) }`. {#execute} uses the script as
     #    written as the function body instead.
-    # 4. **Call.** One `Runtime.callFunctionOn` in the frame's context, or
-    #    with `this` bound to a node or remote object, which also awaits a
-    #    returned promise or thenable. It's retried only on errors Chrome
+    # 4. The function is sent with one `Runtime.callFunctionOn` in the
+    #    frame's context, or with `this` bound to a node or remote object,
+    #    which also awaits a returned promise or thenable. It's retried only on errors Chrome
     #    raises before the script runs, so a navigation that cuts off the
     #    await raises {ExecutionContextDestroyedError}. {Node} and
     #    {RemoteObject} arguments are passed by reference.
-    # 5. **Result.** {#evaluate} converts Chrome's deep serialization into
+    # 5. {#evaluate} converts Chrome's deep serialization into
     #    Ruby, {#evaluate_handle} wraps an object in a {RemoteObject}, and
     #    {#execute} returns `true`. A thrown value raises {JavaScriptError}.
     #

@@ -20,7 +20,7 @@ module Ferrum
       # @return [Hash{String => Object}]
       attr_reader :params
 
-      # The response is fully loaded by the browser.
+      # Whether the response is fully loaded by the browser.
       #
       # @return [Boolean]
       #
@@ -28,7 +28,7 @@ module Ferrum
       attr_writer :loaded
 
       #
-      # Initializes the responses object.
+      # Initializes the response object.
       #
       # @param [Page] page
       #   The page associated with the network response.
@@ -135,8 +135,8 @@ module Ferrum
       # See https://crbug.com/883475
       # Sometimes we never get the Network.responseReceived event.
       # See https://crbug.com/764946
-      # `Network.loadingFinished` encodedDataLength contains both body and
-      # headers sizes received by wire.
+      # `Network.loadingFinished` encodedDataLength contains both the body and
+      # header sizes received over the wire.
       #
       # @api private
       def body_size=(size)
@@ -182,7 +182,7 @@ module Ferrum
         @page.network.response == self
       end
 
-      # The response is fully loaded by the browser or not.
+      # Whether the response is fully loaded by the browser.
       #
       # @return [Boolean]
       def loaded?
@@ -200,8 +200,7 @@ module Ferrum
       # Compares the response's ID to another response's ID.
       #
       # @return [Boolean]
-      #   Indicates whether the response has the same ID as the other response
-      #   object.
+      #   Whether the response has the same ID as the other response object.
       #
       def ==(other)
         id == other.id

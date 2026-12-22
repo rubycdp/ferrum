@@ -4,11 +4,11 @@ sidebar_position: 8
 
 # Downloads
 
-Chrome decides where and whether files are saved for a whole context, so `context.downloads` sets that and has the
-downloads of every page in the context. `browser.downloads` is the default context's. `page.downloads` has only the
-downloads one page started, from its frames or from a popup it opened.
+Chrome decides where and whether to save files per context, so `context.downloads` controls that and tracks the
+downloads of every page in the context. `browser.downloads` does the same for the default context. `page.downloads`
+tracks only the downloads a single page started, from its own frames or from a popup it opened.
 
-Without `:save_path` Chrome cancels downloads, they still show up in `files` and `await_download` as `canceled?`.
+Without `:save_path`, Chrome cancels downloads. They still show up in `files` and `await_download` as `canceled?`.
 
 ## context.downloads
 
@@ -52,8 +52,8 @@ Every download the page started, finished or not.
 
 #### await_download(timeout: 5) { } : `Ferrum::Download` | `nil`
 
-Same as above, for the downloads the page starts, popups it opens included. Also on `page` and `browser`, where it's
-the page's.
+Same as above, for the downloads the page starts, including those from popups it opens. Also available on `page` and
+`browser`, where it uses the page's downloads.
 
 ```ruby
 browser.downloads.set_behavior(save_path: "/tmp")

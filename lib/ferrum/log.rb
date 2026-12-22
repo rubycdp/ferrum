@@ -101,7 +101,7 @@ module Ferrum
       :default
     end
 
-    # Parses `FERRUM_LOG_COLOR`, anything but `always` or `never` means `:auto`.
+    # Parses `FERRUM_LOG_COLOR`; anything but `always` or `never` means `:auto`.
     #
     # @param [String, nil] value
     #
@@ -169,7 +169,7 @@ module Ferrum
     # @param [Hash{Symbol => Object}] message
     #
     # @param [Object] connection
-    #   What the message was sent over, command ids are unique per connection.
+    #   What the message was sent over; command ids are unique per connection.
     #
     # @return [void]
     def sent(message, connection = nil)

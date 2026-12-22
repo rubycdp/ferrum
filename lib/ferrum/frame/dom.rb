@@ -4,19 +4,19 @@
 # object, including JS wrappers for DOM nodes. There is a way to convert between
 # node ids and remote object ids (DOM.requestNode and DOM.resolveNode).
 #
-# NodeId is used for inspection, when backend tracks the node and sends updates to
-# the frontend. If you somehow got NodeId over protocol, backend should have
-# pushed to the frontend all of it's ancestors up to the Document node via
-# DOM.setChildNodes. After that, frontend is always kept up-to-date about anything
-# happening to the node.
+# NodeId is used for inspection, when the backend tracks the node and sends updates
+# to the frontend. If you got a NodeId over the protocol, the backend should have
+# pushed all of its ancestors up to the Document node to the frontend via
+# DOM.setChildNodes. After that, the frontend is always kept up to date about
+# anything happening to the node.
 #
-# BackendNodeId is just a unique identifier for a node. Obtaining it does not send
-# any updates, for example, the node may be destroyed without any notification.
-# This is a way to keep a reference to the Node, when you don't necessarily want
-# to keep track of it. One example would be linking to the node from performance
-# data (e.g. re-layout root node). BackendNodeId may be either resolved to
-# inspected node (DOM.pushNodesByBackendIdsToFrontend) or described in more
-# details (DOM.describeNode).
+# BackendNodeId is just a unique identifier for a node. Obtaining it doesn't send
+# any updates; for example, the node may be destroyed without any notification.
+# It's a way to keep a reference to the node when you don't necessarily want to
+# keep track of it, e.g. to link to the node from performance data (such as a
+# re-layout root node). A BackendNodeId can either be resolved to an inspected
+# node (DOM.pushNodesByBackendIdsToFrontend) or described in more detail
+# (DOM.describeNode).
 module Ferrum
   class Frame
     #
@@ -63,7 +63,7 @@ module Ferrum
       JS
 
       #
-      # Returns current document's doctype declaration.
+      # Returns the document's doctype declaration.
       #
       # @return [String, nil]
       #   The serialized `<!DOCTYPE ...>` declaration, or +nil+ if the
@@ -115,7 +115,7 @@ module Ferrum
       end
 
       #
-      # Finds nodes by using a XPath selector.
+      # Finds nodes by XPath selector.
       #
       # @param [String] selector
       #   The XPath selector.
@@ -151,7 +151,7 @@ module Ferrum
       end
 
       #
-      # Finds a node by using a XPath selector.
+      # Finds a node by XPath selector.
       #
       # @param [String] selector
       #   The XPath selector.
@@ -180,10 +180,10 @@ module Ferrum
       end
 
       #
-      # Finds nodes by using a CSS path selector.
+      # Finds nodes by CSS selector.
       #
       # @param [String] selector
-      #   The CSS path selector.
+      #   The CSS selector.
       #
       # @param [Node, nil] within
       #   The parent node to search within.
@@ -209,10 +209,10 @@ module Ferrum
       end
 
       #
-      # Finds a node by using a CSS path selector.
+      # Finds a node by CSS selector.
       #
       # @param [String] selector
-      #   The CSS path selector.
+      #   The CSS selector.
       #
       # @param [Node, nil] within
       #   The parent node to search within.
@@ -335,7 +335,7 @@ module Ferrum
       # @raise [TimeoutError]
       #
       # @example
-      #   browser.add_script_tag(url: "http://example.com/stylesheet.css") # => true
+      #   browser.add_script_tag(url: "http://example.com/script.js") # => true
       #
       def add_script_tag(url: nil, path: nil, content: nil, type: "text/javascript")
         if url

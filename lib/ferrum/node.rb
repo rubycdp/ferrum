@@ -82,9 +82,9 @@ module Ferrum
       @tag_name ||= description["nodeName"].downcase
     end
 
-    # Frontend node id is resolved lazily, on first actual need (focus, click, scroll, etc.)
-    # We can try to subscribe to `DOM.childNodeRemoved` and `DOM.childNodeInserted` in the future
-    # to keep track of nodes.
+    # The frontend node id is resolved lazily, the first time it's needed (focus, click, scroll, etc.).
+    # We could subscribe to `DOM.childNodeRemoved` and `DOM.childNodeInserted` in the future to keep
+    # track of nodes.
     def node_id
       return @node_id if @node_id && @document_version == page.document_version
 
@@ -119,9 +119,9 @@ module Ferrum
     end
 
     #
-    # The {Frame} this node belongs to. Keep using finder methods (`at_css`,
-    # `at_xpath`, etc.) on it to search within that frame, e.g. inside an
-    # `iframe`.
+    # The {Frame} an `iframe` or `frame` node contains, `nil` for other nodes.
+    # Use finder methods (`at_css`, `at_xpath`, etc.) on it to search within
+    # that frame.
     #
     # @return [Frame, nil]
     #
@@ -129,7 +129,7 @@ module Ferrum
     #
     # @example
     #   frame = page.at_xpath("//iframe").frame # => Frame
-    #   frame.at_css("//a[text() = 'Log in']") # => Node
+    #   frame.at_xpath("//a[text() = 'Log in']") # => Node
     #
     def frame
       page.frame_by(id: frame_id)
@@ -208,7 +208,7 @@ module Ferrum
 
     # Checks whether the node's position is changing, by comparing two
     # content-quad snapshots taken `delay` seconds apart. The default is a few
-    # frames, a shorter one can miss a node that moves slowly.
+    # frames; a shorter delay can miss a node that moves slowly.
     #
     # @param [Float] delay
     #   Seconds to wait between the two position checks.
@@ -425,8 +425,7 @@ module Ferrum
     end
 
     #
-    # Finds a node by xpath, scoped to search within this node. Runs
-    # `document.evaluate` within this node.
+    # Finds a node by XPath within this node, using `document.evaluate`.
     #
     # @param [String] selector
     #
@@ -442,8 +441,7 @@ module Ferrum
     end
 
     #
-    # Finds a node by CSS selector, scoped to search within this node. Runs
-    # `querySelector` within this node.
+    # Finds a node by CSS selector within this node, using `querySelector`.
     #
     # @param [String] selector
     #
@@ -459,8 +457,7 @@ module Ferrum
     end
 
     #
-    # Finds nodes by xpath, scoped to search within this node. Runs
-    # `document.evaluate` within this node.
+    # Finds nodes by XPath within this node, using `document.evaluate`.
     #
     # @param [String] selector
     #
@@ -476,8 +473,7 @@ module Ferrum
     end
 
     #
-    # Finds nodes by CSS selector, scoped to search within this node. Runs
-    # `querySelectorAll` within this node.
+    # Finds nodes by CSS selector within this node, using `querySelectorAll`.
     #
     # @param [String] selector
     #
@@ -539,7 +535,7 @@ module Ferrum
     end
 
     #
-    # Returns the given JavaScript property of the node, its current state
+    # Returns the given JavaScript property of the node: its current state,
     # with a JavaScript type, e.g. what was typed into an input. Use
     # {#attribute} for what the HTML says.
     #
@@ -560,7 +556,7 @@ module Ferrum
     #
     # Returns the value of the given HTML attribute, i.e.
     # `getAttribute(name)`, as the markup or a script set it. It doesn't
-    # follow user input, use {#property} for the current state.
+    # follow user input; use {#property} for the current state.
     #
     # @param [String] name
     #
@@ -655,9 +651,9 @@ module Ferrum
     def ==(other)
       return false unless other.is_a?(Node)
 
-      # We compare backendNodeId because once nodeId is sent to frontend backend
-      # never returns same nodeId sending 0. In other words frontend is
-      # responsible for keeping track of node ids.
+      # We compare backendNodeId because once a nodeId is sent to the frontend, the backend
+      # never returns the same nodeId again and sends 0 instead. In other words, the frontend
+      # is responsible for keeping track of node ids.
       target_id == other.target_id && backend_node_id == other.backend_node_id
     end
 
@@ -728,7 +724,7 @@ module Ferrum
         .each_with_object({}) { |style, memo| memo.merge!(style["name"] => style["value"]) }
     end
 
-    # Returns the computed accessibility node for the element, or nil if the
+    # Returns the computed accessibility node for the element, or `nil` if the
     # element is ignored by the accessibility tree.
     #
     # @return [Accessibility::AXNode, nil]

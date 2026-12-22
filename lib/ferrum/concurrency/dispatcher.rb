@@ -17,10 +17,10 @@ module Ferrum
 
       #
       # @param [Array<Symbol>] lanes
-      #   Names of the lanes, the first one is the default.
+      #   Names of the lanes; the first one is the default.
       #
       # @param [#call, nil] on_error
-      #   Receives the key and the error a callback raised, warns when not given.
+      #   Receives the key and the error a callback raised. When not given, the error is printed as a warning.
       #
       def initialize(lanes: DEFAULT_LANES, on_error: nil)
         @queues = lanes.to_h { |l| [l, Queue.new] }
