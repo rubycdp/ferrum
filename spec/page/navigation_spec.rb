@@ -192,6 +192,16 @@ describe Ferrum::Page::Navigation do
       end
     end
 
+    it "finds usable nodes on the previous page" do
+      page.go_to("/form")
+      page.go_to("/simple")
+
+      page.back
+      page.at_css("#form_name").focus
+
+      expect(page.evaluate("document.activeElement.id")).to eq("form_name")
+    end
+
     it "goes back when history state has been pushed" do
       page.go_to
 

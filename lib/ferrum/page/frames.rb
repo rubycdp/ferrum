@@ -143,14 +143,7 @@ module Ferrum
 
       def subscribe_frame_stopped_loading
         on("Page.frameStoppedLoading") do |params|
-          # `DOM.performSearch` doesn't work without getting the #document node first.
-          # It returns the node with nodeId 1 and nodeType 9 that the tree descends
-          # from. We save it in a variable because calling it again changes the root
-          # node's id, and every node below it has to change its id too.
-          if @main_frame.id == params["frameId"]
-            @idle.set(true) if idling?
-            document_node_id(async: true)
-          end
+          @idle.set(true) if @main_frame.id == params["frameId"] && idling?
 
           frame = @frames[params["frameId"]]
           frame&.state = :stopped_loading

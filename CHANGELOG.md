@@ -1,3 +1,19 @@
+## [Unreleased](https://github.com/rubycdp/ferrum/compare/v1.0.0...main) ##
+
+### Added
+
+### Changed
+
+### Deprecated
+
+### Fixed
+- `history.replaceState` and other same-document navigations could make a call on a node that is still on the page raise
+  `Ferrum::NodeNotFoundError` [#768]
+- Nodes couldn't be focused, clicked or evaluated before the page finished loading its resources or after it rewrote
+  itself with `document.write`, "Node is not trackable" was raised [#768]
+
+### Removed
+
 ## [1.0.0](https://github.com/rubycdp/ferrum/compare/v0.22.0...v1.0.0) (December 2, 2026) ##
 
 ### Added
