@@ -9,6 +9,8 @@ module Ferrum
 
       private
 
+      def add_frames: (Hash[String, untyped] tree) -> void
+
       def frames_subscribe: () -> untyped
 
       def subscribe_frame_attached: () -> untyped

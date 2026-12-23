@@ -71,6 +71,15 @@ module Ferrum
 
       private
 
+      # Chrome replays lifecycle events when enabled, but not frameAttached for existing frames.
+      def add_frames(tree)
+        id, parent_id, name = tree.fetch("frame").values_at("id", "parentId", "name")
+        @main_frame.id = id unless parent_id
+        frame = @frames.fetch_or_store(id, parent_id ? Frame.new(id, self, parent_id) : @main_frame)
+        frame.name = name
+        tree["childFrames"]&.each { |child| add_frames(child) }
+      end
+
       def frames_subscribe
         subscribe_frame_attached
         subscribe_frame_detached
@@ -169,6 +178,9 @@ module Ferrum
           event = params.slice("name", "timestamp")
           frame.lifecycle_events << event
 
+          # A page attached after load has no frameStoppedLoading event to wait for.
+          frame.state = :stopped_loading if event["name"] == "load" && frame.state.nil?
+
           # This handles iframes with loading="lazy", those that Chrome attaches but parks outside the viewport.
           # They don't trigger any events except `Page.frameAttached` and lifecycle events like
           # `init` and `networkIdle`. Without this, `go_to` would wait for such an iframe until it times out.
@@ -201,13 +213,7 @@ module Ferrum
           context_id = context["id"]
           frame_id = context.dig("auxData", "frameId")
 
-          unless @main_frame.id
-            root_frame = command("Page.getFrameTree").dig("frameTree", "frame", "id")
-            if frame_id == root_frame
-              @main_frame.id = frame_id
-              @frames.put_if_absent(frame_id, @main_frame)
-            end
-          end
+          add_frames(command("Page.getFrameTree").fetch("frameTree")) unless @main_frame.id
 
           frame = @frames.fetch_or_store(frame_id, Frame.new(frame_id, self))
           if context.dig("auxData", "isDefault")
