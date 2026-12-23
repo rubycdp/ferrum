@@ -4,7 +4,7 @@ module Ferrum
   #
   # Manages the extra HTTP headers a page sends with its requests, via the
   # CDP `Network.setExtraHTTPHeaders` command. A `User-Agent` or
-  # `Accept-Language` header is only sent with requests, use
+  # `Accept-Language` header only changes what requests send; use
   # {Network#emulate} to change what `navigator` reports too.
   #
   class Headers
@@ -14,7 +14,7 @@ module Ferrum
     end
 
     #
-    # Get all headers.
+    # Returns all headers.
     #
     # @return [Hash{String => String}]
     #
@@ -23,10 +23,10 @@ module Ferrum
     end
 
     #
-    # Set given headers. Eventually clear all headers and set given ones.
+    # Replaces all headers with the given ones.
     #
     # @param [Hash{String => String}] headers
-    #   key-value pairs for example `"User-Agent" => "Browser"`.
+    #   Key-value pairs, for example `"User-Agent" => "Browser"`.
     #
     # @return [nil]
     #
@@ -38,7 +38,7 @@ module Ferrum
     end
 
     #
-    # Clear all headers.
+    # Clears all headers.
     #
     # @return [nil]
     #
@@ -51,10 +51,10 @@ module Ferrum
     end
 
     #
-    # Adds given headers to already set ones.
+    # Adds the given headers to the ones already set.
     #
     # @param [Hash{String => String}] headers
-    #   key-value pairs for example `"Referer" => "http://example.com"`.
+    #   Key-value pairs, for example `"Referer" => "http://example.com"`.
     #
     # @return [nil]
     #

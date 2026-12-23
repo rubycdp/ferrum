@@ -14,8 +14,8 @@ module Ferrum
       #
       # @param [Boolean] abort_on_exception
       #   Whether the thread aborts the process if it raises an unhandled exception.
-      #   Off by default: an exception in one of Ferrum's own threads reaches the
-      #   main thread wherever it happens to be, or kills the process outright.
+      #   Off by default, because otherwise an exception in one of Ferrum's own threads would reach the
+      #   main thread wherever it happens to be, or kill the process outright.
       #
       # @return [Thread]
       #

@@ -6,7 +6,7 @@ require "ferrum/console"
 
 module Ferrum
   # A dedicated or shared Worker spawned by a page. Unlike {Page} it has no
-  # DOM, frames, mouse/keyboard, or navigation history -- just a single
+  # DOM, frames, mouse/keyboard, or navigation history. It has a single
   # global execution context and its own network activity.
   class Worker
     include Frame::Runtime
@@ -94,7 +94,7 @@ module Ferrum
       nil
     end
 
-    # Wakes the threads waiting for the worker's execution context for good,
+    # Wakes the threads waiting for the worker's execution context for good:
     # the worker is gone and no context is coming.
     #
     # @return [void]

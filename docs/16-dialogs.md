@@ -6,16 +6,16 @@ sidebar_position: 16
 
 #### accept(text)
 
-Accept dialog with given text or default prompt if applicable
+Accepts the dialog with the given text, or with the default prompt if there is one.
 
 * text `String`
 
 #### dismiss
 
-Dismiss dialog
+Dismisses the dialog.
 
-Callbacks run in the order they were added and the rest are skipped once one accepts or dismisses the dialog. A dialog
-nobody handled is accepted with a warning.
+Callbacks run in the order they were added, and once one accepts or dismisses the dialog the rest are skipped. A dialog
+that nobody handles is accepted with a warning.
 
 ```ruby
 page.on(:dialog) do |dialog|

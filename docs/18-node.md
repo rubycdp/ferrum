@@ -4,8 +4,8 @@ sidebar_position: 18
 
 # Node
 
-A DOM node found on a page or in a frame, by the [finders](/docs/ferrum/finders). A node belongs to
-the target it was found on, so one fetched before a navigation can't be used after it.
+A DOM node that the [finders](/docs/ferrum/finders) return for a page or a frame. A node belongs to the target it
+was found on, so a node fetched before a navigation can't be used after it.
 
 ```ruby
 node = page.at_css("input[name='q']") # => Node
@@ -51,14 +51,14 @@ page.xpath("//a/text()").first.node? # => false
 
 The id of the frame an `iframe` or `frame` element contains, `nil` for other nodes.
 
-#### frame  : `Frame`
+#### frame : `Frame` | `nil`
 
-Returns [Frame](/docs/ferrum/frames) object for current node, you can keep using
-[Finders](/docs/ferrum/finders) for that object:
+Returns the [Frame](/docs/ferrum/frames) that an `iframe` or `frame` node contains, `nil` for other nodes. You can use the [finders](/docs/ferrum/finders) on
+it:
 
 ```ruby
-frame =  page.at_xpath("//iframe").frame # => Frame
-frame.at_css("//a[text() = 'Log in']") # => Node
+frame = page.at_xpath("//iframe").frame # => Frame
+frame.at_xpath("//a[text() = 'Log in']") # => Node
 ```
 
 #### focus : `Node`
@@ -72,7 +72,8 @@ input.focus
 
 #### focusable? : `Boolean`
 
-Whether the node can receive focus. It tries to [focus](#focus--node) the node to find out, and leaves it focused when it can:
+Whether the node can receive focus. It tries to [focus](#focus--node) the node to find out, and leaves it focused
+when it can:
 
 ```ruby
 page.at_css("input[type=hidden]").focusable? # => false
@@ -81,9 +82,9 @@ page.at_css("input[name='q']").focusable? # => true
 
 #### wait_still(timeout: nil, interval: 0.01) : `Array<Array<Float>>` | `nil`
 
-Polls the node's position until two snapshots taken `interval` seconds apart match, `click` does it before moving the
-mouse. Returns the content quads of the node, each one the eight coordinates of its four corners, or `nil` if it keeps
-moving for `timeout`, the page timeout by default. `wait_still!` raises `Ferrum::TimeoutError` instead.
+Polls the node's position until two snapshots taken `interval` seconds apart match. `click` does this before moving
+the mouse. Returns the content quads of the node, each one the eight coordinates of its four corners, or `nil` if it
+keeps moving for `timeout`, the page timeout by default. `wait_still!` raises `Ferrum::TimeoutError` instead.
 
 ```ruby
 page.at_css("#modal").wait_still
@@ -110,7 +111,7 @@ page.at_css("input[name='q']").focus.blur
 
 #### type(\*keys, timeout: nil) : `Node`
 
-Types the keys with the page's keyboard, into whatever is focused, so it's usually chained after `focus` or `click`. See
+Types the keys with the page's keyboard into whatever is focused, so it's usually chained after `focus` or `click`. See
 [keyboard](/docs/ferrum/mouse-keyboard#keyboard) for what a key can be. `timeout` bounds typing all the keys together,
 the page timeout by default.
 
@@ -270,7 +271,7 @@ page.at_css("select#title").selected.map(&:text) # => ["Mrs"]
 
 #### select(\*values, by: `Symbol`) : `Node`
 
-(chainable) Selects options by passed attribute.
+Selects the options that match the values and returns the node, so calls can be chained.
 
 * values `String` | `Array<String>`
 * by `Symbol` the attribute of the `option` to match, `:value` by default, or `:text`
@@ -280,7 +281,8 @@ page.at_xpath("//*[select]").select(["1"]) # => Node (select)
 page.at_xpath("//*[select]").select(["text"], by: :text) # => Node (select)
 ```
 
-Accept string, array or strings:
+Values can be one string, several strings or an array:
+
 ```ruby
 page.at_xpath("//*[select]").select("1")
 page.at_xpath("//*[select]").select("1", "2")
@@ -291,10 +293,10 @@ page.at_xpath("//*[select]").select(["1", "2"])
 #### evaluate_handle(expression, \*positional, \*\*keywords) : `RemoteObject` | `Node` | `Object`
 #### execute(expression, \*positional, \*\*keywords) : `Node`
 
-Run JavaScript with `this` bound to the node. `evaluate` returns the result, `evaluate_handle` returns a handle that
-stays in the browser instead of a serialized value (a `Node` for a node, the value itself for a primitive), `execute`
-returns the node. Arrow functions don't get `this`, use a `function` when the script needs it. The scripts and arguments
-are the same as in [JavaScript](/docs/ferrum/javascript).
+Runs JavaScript with `this` bound to the node. `evaluate` returns the result, `evaluate_handle` returns a handle that
+stays in the browser instead of a serialized value (a `Node` for a node, the value itself for a primitive), and
+`execute` returns the node. Arrow functions don't get `this`, so use a `function` when the script needs it. The scripts
+and arguments are the same as in [JavaScript](/docs/ferrum/javascript).
 
 ```ruby
 page.at_css("input").evaluate("this.value")

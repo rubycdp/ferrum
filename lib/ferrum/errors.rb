@@ -174,8 +174,8 @@ module Ferrum
     end
   end
 
-  # Raised when connecting to an already running browser, but its
-  # `/json/version` endpoint doesn't answer with the websocket url.
+  # Raised when connecting to an already running browser whose
+  # `/json/version` endpoint doesn't answer with the websocket URL.
   class NoWebSocketUrlError < Error
     attr_reader :url, :status
 
@@ -282,7 +282,7 @@ module Ferrum
   end
 
   # Raised when a {Node} or {RemoteObject} passed to JavaScript belongs to
-  # another execution context than the one the script runs in: a previous
+  # an execution context other than the one the script runs in: a previous
   # page, or another isolated world.
   class ForeignObjectError < BrowserError; end
 

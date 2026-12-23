@@ -27,7 +27,8 @@ module Ferrum
     end
 
     #
-    # Accept dialog with given text or default prompt if applicable
+    # Accepts the dialog, with the given text or the prompt's default text if
+    # there is one.
     #
     # @param [String, nil] prompt_text
     #
@@ -56,7 +57,7 @@ module Ferrum
     end
 
     #
-    # Dismiss dialog.
+    # Dismisses the dialog.
     #
     # @return [nil]
     #

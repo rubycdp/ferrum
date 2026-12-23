@@ -6,12 +6,12 @@ sidebar_position: 22
 
 There are two ways to use Chrome with Docker:
 
-- **Our images**, `ghcr.io/rubycdp/chrome` and `ghcr.io/rubycdp/chromium`: Chrome runs in its own container and Ferrum
+- Our images, `ghcr.io/rubycdp/chrome` and `ghcr.io/rubycdp/chromium`: Chrome runs in its own container and Ferrum
   connects to it. Use these unless you need Chrome inside your app's container. Process reaping, crashpad, fonts and
   flags are taken care of.
-- **Chrome in your own container**, next to your Ruby process. Chrome runs a bit differently in a container, in ways
-  that are not obvious and that surface as slow leaks rather than errors, and [Running Chrome yourself](#running-chrome-yourself)
-  covers all of it.
+- Chrome in your own container, next to your Ruby process. Chrome behaves a bit differently in a container in ways
+  that are easy to miss, because they show up as slow leaks instead of errors.
+  [Running Chrome yourself](#running-chrome-yourself) covers them.
 
 ## Our images (recommended)
 
@@ -138,7 +138,7 @@ container as your user so downloaded files belong to you. Any uid works, because
 docker run --rm -p 3000:3000 --user "$(id -u):$(id -g)" -v "$PWD:$PWD" ghcr.io/rubycdp/chromium
 ```
 
-Screenshots and PDFs need no mount, they come back over CDP.
+Screenshots and PDFs need no mount, because they come back over CDP.
 
 ### Watching a test
 
@@ -176,15 +176,15 @@ publish the port beyond localhost or a private network.
 
 Usually you swap the image and connect to `/`. The differences that matter:
 
-- There's no session timeout by default, browserless kills sessions after 30 seconds.
+- There's no session timeout by default. Browserless kills sessions after 30 seconds.
 - There are no `/chrome` or `/chromium` paths, no tokens, and no REST APIs (`/screenshot`, `/pdf`, `/function`).
   Ferrum does all of that over CDP.
-- There's no `/workspace`, files go through mounts as described above.
+- There's no `/workspace`. Files go through mounts as described above.
 - Nothing resets your viewport or download folder, and `reset` really isolates tests.
 
 #### Why not browserless
 
-Most remote Chrome bugs reported to Ferrum and Cuprite come from browserless being too clever, not from CDP:
+Most remote Chrome bugs reported to Ferrum and Cuprite come from what browserless does on top of CDP:
 
 - Its own Puppeteer connection resets the viewport to 800x600 ([#592](https://github.com/rubycdp/ferrum/issues/592),
   [#492](https://github.com/rubycdp/ferrum/issues/492)) and sets its own download folder
@@ -233,8 +233,8 @@ These won't be added, because Ferrum and Cuprite drive Chrome over CDP themselve
 - the `/chrome` and `/chromium` paths, since an image has one browser, so connect to `/`;
 - Playwright endpoints, and Firefox, WebKit and Edge images;
 - token auth, CORS, `ALLOW_GET` and `ALLOW_FILE_PROTOCOL`;
-- the sessions, metrics, pressure and config endpoints, the debugger UI and alert webhooks, the dashboard at `/`
-  covers live debugging;
+- the sessions, metrics, pressure and config endpoints, the debugger UI and alert webhooks (the dashboard at `/`
+  covers live debugging);
 - ad blocking, stealth, recording and reconnecting to a kept-alive browser;
 - the file workspace, `DATA_DIR` and `DOWNLOAD_DIR`.
 
@@ -253,30 +253,30 @@ When running in docker as root
 Ferrum::Browser.new(dockerize: true)
 ```
 
-Essentially it just sets CLI flags for a browser to make it start. On CI, you can just set `FERRUM_CHROME_DOCKERIZE=true`
-environment variable, and it will be passed to all browser instances.
+It sets the CLI flags Chrome needs to start in this setup. On CI, you can set the `FERRUM_CHROME_DOCKERIZE=true`
+environment variable instead, and it applies to all browser instances.
 
 ### An init is required
 
 :::warning
 If your Ruby process is pid 1, run the container with an init: `docker run --init`, `init: true` in Compose, or
-`ENTRYPOINT ["/sbin/tini", "--"]` in the image. This is a requirement, not a nicety.
+`ENTRYPOINT ["/sbin/tini", "--"]` in the image.
 :::
 
-Chrome is a process tree — a browser process plus renderer, GPU, zygote and utility processes — and it delegates the
-last step of its own cleanup to the operating system.
+Chrome is a process tree, a browser process plus renderer, GPU, zygote and utility processes, and it leaves the last
+step of its own cleanup to the operating system.
 
-When Chrome shuts down it tells its children to go and then exits about 10ms later. Its children take another
-20-30ms to finish, whilst their parent is gone, so there's no one to collect them. This is not avoidable
-and not specific to Ferrum: it happens whether the browser is asked to quit politely or killed outright, and whether
+When Chrome shuts down, it tells its children to exit and then exits itself about 10ms later. The children take another
+20-30ms to finish, by which time their parent is gone, so nobody collects them. This can't be avoided and isn't
+specific to Ferrum: it happens whether the browser is asked to quit politely or killed outright, and whether
 the signal goes to the browser alone or to its whole process group. Measured on Chrome 151, roughly eight to eleven
 processes per browser finish after the browser itself has exited.
 
-Unix answers this by handing orphans to pid 1, whose job is to collect them. On a normal machine that is systemd or
-launchd and it happens instantly. In a container started as `CMD ["bundle", "exec", "..."]` there is no init at
-all: *your* process is pid 1, it never inherited that job, and it collects nothing.
+Unix handles this by handing orphans to pid 1, whose job is to collect them. On a normal machine pid 1 is systemd or
+launchd, and it collects them right away. In a container started as `CMD ["bundle", "exec", "..."]` there is no init
+at all: *your* process is pid 1, it was never written to do that job, and it collects nothing.
 
-Two things then go wrong, both measured on the same image with and without `--init`:
+Two things go wrong, both measured on the same image with and without `--init`:
 
 |  | no init | with an init |
 |---|---|---|
@@ -284,7 +284,7 @@ Two things then go wrong, both measured on the same image with and without `--in
 | time `#quit` takes | 2.02s | 0.06s |
 
 The leak is the obvious cost. Each `<defunct>` entry holds a pid and a process-table slot forever, so eventually
-`fork` starts failing, new browsers will not start, and page loads time out for no visible reason:
+`fork` starts failing, new browsers won't start, and page loads time out for no visible reason:
 
 ```console
 $ docker exec app ps -A
@@ -296,24 +296,23 @@ $ docker exec app ps -A
 ```
 
 The two seconds are less obvious. Ferrum waits for Chrome's process group to empty before returning, and a zombie
-still answers `kill(0, ...)` — so with nothing reaping them the group never looks empty and every `#quit` waits out
-its full kill timeout.
+still answers `kill(0, ...)`. With nothing reaping the zombies, the group never looks empty, and every `#quit` waits
+out its full kill timeout.
 
-An init fixes both, and is worth having regardless: every other process your image spawns has the same problem.
+An init fixes both, and it's worth having anyway, since every other process your image spawns has the same problem.
 
 ### Kubernetes
 
 There is no `init: true` in a pod spec, so you have two options.
 
-**Bake an init into the image.** `ENTRYPOINT ["/sbin/tini", "--"]`. Scoped to your container, behaves the same
-everywhere, and is the better default.
+The better default is to bake an init into the image with `ENTRYPOINT ["/sbin/tini", "--"]`. It's scoped to your
+container and behaves the same everywhere.
 
-**Or set `shareProcessNamespace: true` on the pod.** Kubernetes then makes the `pause` container pid 1 for the whole
-pod, and `pause` is an init — its `SIGCHLD` handler loops on `waitpid(-1, WNOHANG)`, which is exactly the job that
-is otherwise missing. Note this is not mentioned on the Kubernetes documentation page for the feature; it is
-visible in `pause.c`.
+The other option is to set `shareProcessNamespace: true` on the pod. Kubernetes then makes the `pause` container pid 1
+for the whole pod, and `pause` is an init: its `SIGCHLD` handler loops on `waitpid(-1, WNOHANG)`, which is exactly the
+missing job. The Kubernetes documentation page for the feature doesn't mention this, but you can see it in `pause.c`.
 
-It has real trade-offs beyond reaping, though: every container in the pod can see the other processes, their
+This option has trade-offs beyond reaping, though: every container in the pod can see the other processes, their
 environment variables through `/proc/$pid/environ`, and their filesystems through `/proc/$pid/root`. Your process
 also stops being pid 1, so anyone doing `kill -HUP 1` now signals `pause`.
 
@@ -324,16 +323,16 @@ also stops being pid 1, so anyone doing `kill -HUP 1` now signals `pause`.
 ### What Ferrum cleans up, and what it does not
 
 Ferrum spawns exactly one process: the browser. On `#quit` it signals the browser's process group, escalating from
-`TERM` to `KILL`, and waits on the browser itself — the one process it is the parent of, and therefore the only one
-nobody else can collect.
+`TERM` to `KILL`, and waits on the browser itself. That's the one process Ferrum is the parent of, and therefore the
+only one nobody else can collect.
 
 Chrome's renderer, GPU and utility processes are Ferrum's *grand*children. When they outlive the browser the kernel
-reparents them to pid 1, and collecting them is PID 1 job by definition. Ferrum deliberately does not do it:
-`waitpid(-1)` would also collect child processes your own application spawned, stealing their exit statuses. A
-library cannot take that liberty, which is why the answer here is an init rather than something Ferrum can fix.
+reparents them to pid 1, and collecting them is pid 1's job by definition. Ferrum deliberately doesn't do it:
+`waitpid(-1)` would also collect child processes your own application spawned and steal their exit statuses. A
+library can't take that liberty, so the fix here is an init in the container.
 
-`chrome_crashpad_handler` is a whole new story — Chrome double-forks it into its own session before any of this
-happens, so it is not even in the process group Ferrum signals. See [the crashpad handler](/docs/ferrum/customization#the-crashpad-handler),
+`chrome_crashpad_handler` is a separate case. Chrome double-forks it into its own session before any of this
+happens, so it isn't even in the process group Ferrum signals. See [the crashpad handler](/docs/ferrum/customization#the-crashpad-handler),
 including why the flag that appears to disable it must not be used.
 
 ### Another remote browser service
@@ -346,8 +345,8 @@ browser = Ferrum::Browser.new(ws_url: "ws://chrome:3000/")
 ```
 
 `#quit` closes the connection and nothing more, the same as `#disconnect`. Whether the remote browser then shuts down
-is up to that service — most reclaim a session when its connection drops, and most have a timeout for when they do
-not. To ask the browser itself to exit rather than relying on that, use `#shutdown`, which sends the CDP
+is up to that service. Most reclaim a session when its connection drops, and most have a timeout for when they
+don't. To ask the browser itself to exit instead of relying on that, use `#shutdown`, which sends the CDP
 `Browser.close` command before disconnecting:
 
 ```ruby
@@ -362,8 +361,8 @@ Check whether the processes piling up are dead or alive:
 $ docker exec app ps -Ao pid=,ppid=,stat=,comm=
 ```
 
-`STAT` of `Z`, or `<defunct>` in the command, means the process is finished and merely uncollected. That is the
+A `STAT` of `Z`, or `<defunct>` in the command, means the process has finished and hasn't been collected. That is the
 missing-init problem above.
 
-Live processes accumulating instead means browsers are never being shut down at all — usually a `#quit` that is not
-called, or a remote browser service holding sessions open. An init will not help with those.
+If live processes accumulate instead, browsers are never being shut down at all. Usually a `#quit` isn't called, or a
+remote browser service holds sessions open. An init won't help with those.

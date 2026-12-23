@@ -6,16 +6,16 @@ sidebar_position: 17
 
 You can slow down or speed up CSS animations.
 
-#### playback_rate : `Integer`
+#### playback_rate : `Numeric`
 
-Returns playback rate for CSS animations, defaults to `1`.
+Returns the playback rate of CSS animations, `1` by default.
 
 
 #### playback_rate = value
 
-Sets playback rate of CSS animations
+Sets the playback rate of CSS animations.
 
-* value `Integer`
+* value `Numeric`
 
 ```ruby
 page.playback_rate = 2000

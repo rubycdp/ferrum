@@ -65,6 +65,17 @@ describe Ferrum::Node do
 
       expect(node.focus).to be(node)
     end
+
+    it "focuses a node of a document the page has rewritten" do
+      updates = Queue.new
+      page.on("DOM.documentUpdated") { updates << true }
+
+      page.execute("document.open(); document.write('<input id=\"new\">'); document.close()")
+      updates.pop(timeout: 5)
+      page.at_css("#new").focus
+
+      expect(page.evaluate("document.activeElement.id")).to eq("new")
+    end
   end
 
   describe "#blur" do
@@ -1356,6 +1367,23 @@ describe Ferrum::Node do
   end
 
   describe "#evaluate" do
+    it "works when a same-document navigation finishes in the middle of the call" do
+      page.go_to("/simple")
+      node = page.at_css("#nav")
+      stops = Queue.new
+      page.on("Page.frameStoppedLoading") { stops << true }
+      allow(page).to receive(:command).and_wrap_original do |command, method, **params|
+        if method == "DOM.resolveNode"
+          page.execute("history.replaceState(null, '', location.href)")
+          stops.pop(timeout: 5)
+        end
+        command.call(method, **params)
+      end
+
+      expect(node.evaluate("this.isConnected")).to be(true)
+      expect(page).to have_received(:command).with("DOM.resolveNode", any_args)
+    end
+
     before { browser.go_to("/index") }
 
     it "bounds looking up the node by the given timeout" do

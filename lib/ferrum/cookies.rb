@@ -7,9 +7,9 @@ require "ferrum/cookies/collection"
 module Ferrum
   #
   # Manages the cookies of a browser {Context}, which every page in it shares,
-  # via the CDP `Storage` domain. Enumerable over all of them whatever their
-  # domain, and provides methods to read, set, remove and clear them, as well
-  # as persist them to/from a YAML file. {Page::Cookies} narrows them down to
+  # via the CDP `Storage` domain. It is Enumerable over all of them, whatever
+  # their domain, and can read, set, remove and clear them, as well as
+  # persist them to and from a YAML file. {Page::Cookies} narrows them down to
   # what one page sees.
   #
   class Cookies
@@ -24,13 +24,13 @@ module Ferrum
     # Enumerates over all cookies in the context.
     #
     # @yield [cookie]
-    #   The given block will be passed each cookie.
+    #   Each cookie is passed to the block.
     #
     # @yieldparam [Cookie] cookie
     #   A cookie in the context.
     #
     # @return [Enumerator]
-    #   If no block is given, an Enumerator object will be returned.
+    #   An Enumerator when no block is given.
     #
     # @raise [TimeoutError]
     #
@@ -51,10 +51,10 @@ module Ferrum
     # @param [Hash{Symbol => Object}, Cookie] options
     #
     # @option options [String] :name
-    #   The cookie param name.
+    #   The cookie name.
     #
     # @option options [String] :value
-    #   The cookie param value.
+    #   The cookie value.
     #
     # @option options [String] :domain
     #   The domain the cookie belongs to, the `:base_url` host by default.
@@ -66,16 +66,16 @@ module Ferrum
     #   The path that the cookie is bound to.
     #
     # @option options [Integer] :expires
-    #   When the cookie will expire.
+    #   When the cookie expires.
     #
     # @option options [Boolean] :httponly
-    #   Specifies whether the cookie `HttpOnly`, also accepted as `:http_only`.
+    #   Whether the cookie is `HttpOnly`, also accepted as `:http_only`.
     #
     # @option options [Boolean] :secure
-    #   Specifies whether the cookie is marked as `Secure`.
+    #   Whether the cookie is marked as `Secure`.
     #
     # @option options [String] :samesite
-    #   Specifies whether the cookie is `SameSite`, also accepted as `:same_site`.
+    #   The cookie's `SameSite` attribute, also accepted as `:same_site`.
     #
     # @return [nil]
     #
@@ -84,11 +84,11 @@ module Ferrum
     # @raise [TimeoutError]
     #
     # @example
-    #   browser.cookies.set(name: "stealth", value: "omg", domain: "google.com") # => true
+    #   browser.cookies.set(name: "stealth", value: "omg", domain: "google.com") # => nil
     #
     # @example
     #   nid_cookie = browser.cookies["NID"] # => <Ferrum::Cookies::Cookie:0x0000558624b67a88>
-    #   browser.cookies.set(nid_cookie) # => true
+    #   browser.cookies.set(nid_cookie) # => nil
     #
     def set(options)
       cookie = cookie_params(options)
@@ -123,7 +123,7 @@ module Ferrum
     # @raise [TimeoutError]
     #
     # @example
-    #   browser.cookies.remove(name: "stealth", domain: "google.com") # => true
+    #   browser.cookies.remove(name: "stealth", domain: "google.com") # => nil
     #
     def remove(name:, **options)
       domain = options[:domain] || (default_domain unless options[:url])
@@ -148,7 +148,7 @@ module Ferrum
     # @raise [TimeoutError]
     #
     # @example
-    #   browser.cookies.clear # => true
+    #   browser.cookies.clear # => nil
     #
     def clear
       @client.command("Storage.clearCookies", timeout: @client.timeout, browserContextId: @context_id)
@@ -156,14 +156,14 @@ module Ferrum
     end
 
     #
-    # Stores all cookies in the context in a file.
+    # Stores all cookies of the context in a file.
     #
     # @return [Integer]
     #
     # @raise [TimeoutError]
     #
     # @example
-    #   browser.cookies.store # => Integer
+    #   browser.cookies.store # => 1824
     #
     def store(path = "cookies.yml")
       File.write(path, map(&:to_h).to_yaml)
@@ -177,7 +177,7 @@ module Ferrum
     # @raise [TimeoutError]
     #
     # @example
-    #   browser.cookies.load # => true
+    #   browser.cookies.load # => nil
     #
     def load(path = "cookies.yml")
       cookies = YAML.load_file(path)

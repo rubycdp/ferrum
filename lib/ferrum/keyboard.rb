@@ -53,7 +53,7 @@ module Ferrum
     #
     # @return [self]
     #
-    # @raise [ArgumentError] If the key is a modifier, use {#hold} instead.
+    # @raise [ArgumentError] If the key is a modifier; use {#hold} instead.
     #
     # @raise [TimeoutError]
     #
@@ -73,7 +73,7 @@ module Ferrum
     #
     # @return [self]
     #
-    # @raise [ArgumentError] If the key is a modifier, use {#hold} instead.
+    # @raise [ArgumentError] If the key is a modifier; use {#hold} instead.
     #
     # @raise [TimeoutError]
     #
@@ -89,10 +89,10 @@ module Ferrum
     # the text.
     #
     # @param [Array<String, Symbol, (Symbol, String)>] keys
-    #   The text to type into a focused element, `[:Shift, "s"], "tring"`.
+    #   The text to type into the focused element, e.g. `[:Shift, "s"], "tring"`.
     #
     # @param [Numeric, Deadline, nil] timeout
-    #   How long typing all the keys may take together, the page timeout by default. Raise it for a long text.
+    #   How long typing all the keys may take together; the page timeout by default. Raise it for long text.
     #
     # @return [self]
     #
@@ -157,7 +157,7 @@ module Ferrum
     end
 
     #
-    # Returns bitfield for a given keys.
+    # Returns the bitfield for the given keys.
     #
     # @api private
     #

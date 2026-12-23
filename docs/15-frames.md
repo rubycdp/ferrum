@@ -4,11 +4,12 @@ sidebar_position: 15
 
 # Frames
 
-Frames allow you to work with iframes and nested documents within a page. Each frame has its own execution context and can be interacted with independently.
+Frames let you work with iframes and nested documents within a page. Each frame has its own execution context, and you
+can interact with each one independently.
 
 #### frames : `Array[Frame] | []`
 
-Returns all the frames current page have.
+Returns all the frames of the current page.
 
 ```ruby
 page.go_to("https://www.w3schools.com/tags/tag_frame.asp")
@@ -23,15 +24,15 @@ page.frames # =>
 
 #### main_frame : `Frame`
 
-Returns page's main frame, the top of the tree and the parent of all frames.
+Returns the page's main frame, the top of the tree and the parent of all other frames.
 
 #### frame_by(\*\*options) : `Frame | nil`
 
-Find frame by given options.
+Finds a frame by the given options.
 
 * options `Hash`
-    * :id `String` - Unique frame's id that browser provides
-    * :name `String` - Frame's name if there's one
+    * :id `String` - the frame's unique id provided by the browser
+    * :name `String` - the frame's name, if it has one
 
 ```ruby
 page.frame_by(id: "C6D104CE454A025FBCF22B98DE612B12")
@@ -39,19 +40,17 @@ page.frame_by(id: "C6D104CE454A025FBCF22B98DE612B12")
 
 ## Frame
 
-## Frame
-
 #### id : `String`
 
-Frame's unique id.
+The frame's unique id.
 
 #### parent_id : `String | nil`
 
-Parent frame id if this one is nested in another one.
+The parent frame's id if this frame is nested in another one.
 
 #### parent : `Frame | nil`
 
-Parent frame if this one is nested in another one.
+The parent frame if this frame is nested in another one.
 
 #### frame_element : `Node | nil`
 
@@ -61,29 +60,30 @@ same-origin policy hides `window.frameElement` from a cross-origin frame.
 
 #### execution_id : `Integer`
 
-Execution context id which is used by JS, each frame has its own context in
+The id of the execution context JS runs in. Each frame has its own context in
 which JS evaluates.
 
 #### name : `String | nil`
 
-If frame was given a name it should be here.
+The frame's name, if it was given one.
 
 #### state : `Symbol | nil`
 
-One of the states frame's in:
+The frame's current state, one of:
 
 * `:started_loading`
 * `:navigated`
 * `:stopped_loading`
+* `:canceled`
 
 #### loader_id : `String | nil`
 
-Id of the loader associated with the frame's current navigation, set once the frame navigates.
+The id of the loader for the frame's current navigation, set once the frame navigates.
 
 #### idle? : `Boolean`
 
-Whether the frame has finished loading (`:stopped_loading` state). Frames in `:canceled` state (execution context
-torn down mid-navigation) are not considered idle.
+Whether the frame has finished loading (`:stopped_loading` state). Frames in the `:canceled` state (execution context
+torn down mid-navigation) aren't considered idle.
 
 ```ruby
 page.go_to("https://example.com")
@@ -92,7 +92,7 @@ page.main_frame.idle? # => true
 
 #### url : `String`
 
-Returns current frame's location href.
+Returns the frame's location href.
 
 ```ruby
 page.go_to("https://developer.mozilla.org/en-US/docs/Web/HTML/Element/iframe")
@@ -102,7 +102,7 @@ frame.url # => https://interactive-examples.mdn.mozilla.net/pages/tabbed/iframe.
 
 #### title
 
-Returns current frame's title.
+Returns the frame's title.
 
 ```ruby
 page.go_to("https://developer.mozilla.org/en-US/docs/Web/HTML/Element/iframe")
@@ -112,7 +112,7 @@ frame.title # => HTML Demo: <iframe>
 
 #### main? : `Boolean`
 
-If current frame is the main frame of the page (top of the tree).
+Whether the frame is the main frame of the page (the top of the tree).
 
 ```ruby
 page.go_to("https://www.w3schools.com/tags/tag_frame.asp")
@@ -122,7 +122,7 @@ frame.main? # => false
 
 #### page : `Page`
 
-The page the frame belongs to, use `frame.page.url` and `frame.page.title` for the top window.
+The page the frame belongs to. Use `frame.page.url` and `frame.page.title` for the top window.
 
 ```ruby
 page.go_to("https://www.w3schools.com/tags/tag_frame.asp")
@@ -142,7 +142,7 @@ frame.html # => "<html><head></head><body></body></html>"
 
 #### doctype
 
-Returns current frame's doctype.
+Returns the frame's doctype.
 
 ```ruby
 page.go_to("https://www.w3schools.com/tags/tag_frame.asp")
@@ -151,7 +151,7 @@ page.main_frame.doctype # => "<!DOCTYPE html>"
 
 #### content = html
 
-Sets a content of a given frame.
+Sets the frame's content.
 
 * html `String`
 
@@ -170,5 +170,5 @@ You can access a frame and then use finders to locate elements within that frame
 ```ruby
 page.go_to("https://example.com/page-with-iframe")
 frame = page.at_xpath("//iframe").frame # => Frame
-frame.at_css("//a[text() = 'Log in']") # => Node
+frame.at_xpath("//a[text() = 'Log in']") # => Node
 ```
