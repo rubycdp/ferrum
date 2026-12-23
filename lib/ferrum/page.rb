@@ -504,7 +504,10 @@ module Ferrum
       network.subscribe
       console.subscribe
 
-      on("DOM.documentUpdated") { @document_version += 1 }
+      on("DOM.documentUpdated") do
+        @document_version += 1
+        document_node_id(async: true)
+      end
 
       chain(:dialog)
     end
