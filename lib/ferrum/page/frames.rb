@@ -72,12 +72,12 @@ module Ferrum
       private
 
       # Chrome replays lifecycle events when enabled, but not frameAttached for existing frames.
-      def seed_frame_tree(tree)
+      def add_frames(tree)
         id, parent_id, name = tree.fetch("frame").values_at("id", "parentId", "name")
         @main_frame.id = id unless parent_id
         frame = @frames.fetch_or_store(id, parent_id ? Frame.new(id, self, parent_id) : @main_frame)
         frame.name = name
-        tree["childFrames"]&.each { |child| seed_frame_tree(child) }
+        tree["childFrames"]&.each { |child| add_frames(child) }
       end
 
       def frames_subscribe
@@ -213,7 +213,7 @@ module Ferrum
           context_id = context["id"]
           frame_id = context.dig("auxData", "frameId")
 
-          seed_frame_tree(command("Page.getFrameTree").fetch("frameTree")) unless @main_frame.id
+          add_frames(command("Page.getFrameTree").fetch("frameTree")) unless @main_frame.id
 
           frame = @frames.fetch_or_store(frame_id, Frame.new(frame_id, self))
           if context.dig("auxData", "isDefault")

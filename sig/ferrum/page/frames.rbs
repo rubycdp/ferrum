@@ -9,7 +9,7 @@ module Ferrum
 
       private
 
-      def seed_frame_tree: (Hash[String, untyped] tree) -> void
+      def add_frames: (Hash[String, untyped] tree) -> void
 
       def frames_subscribe: () -> untyped
 
