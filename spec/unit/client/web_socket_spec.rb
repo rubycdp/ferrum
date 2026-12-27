@@ -37,6 +37,32 @@ describe Ferrum::Client::WebSocket do
     web_socket.instance_variable_set(:@encoded, [])
   end
 
+  describe ".new" do
+    it "connects to an IPv6 URL given as a String using the unbracketed hostname" do
+      client_sock, server_sock = Socket.pair(:UNIX, :STREAM)
+      allow(TCPSocket).to receive(:new).with("::1", 9222, connect_timeout: nil).and_return(client_sock)
+
+      ws = described_class.new("ws://[::1]:9222/devtools/browser/1", nil, nil)
+      expect(TCPSocket).to have_received(:new).with("::1", 9222, connect_timeout: nil)
+    ensure
+      ws&.force_close
+      server_sock&.close
+    end
+
+    it "uses TLS for a wss String URL on a non-443 port" do
+      client_sock, server_sock = Socket.pair(:UNIX, :STREAM)
+      allow(TCPSocket).to receive(:new).with("::1", 9443, connect_timeout: nil).and_return(client_sock)
+      allow(OpenSSL::SSL::SSLSocket).to receive(:new).and_raise(OpenSSL::SSL::SSLError, "handshake failed")
+
+      expect do
+        described_class.new("wss://[::1]:9443/devtools/browser/1", nil, nil)
+      end.to raise_error(OpenSSL::SSL::SSLError, /handshake failed/)
+    ensure
+      client_sock&.close unless client_sock&.closed?
+      server_sock&.close
+    end
+  end
+
   describe "#send_message" do
     it "hands the driver the message as JSON" do
       web_socket.send_message(id: 1)

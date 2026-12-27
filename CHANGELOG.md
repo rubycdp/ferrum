@@ -3,10 +3,12 @@
 ### Added
 
 ### Changed
+- Increase `Ferrum::Client::WebSocket` socket read chunk size from 512 bytes to 64 KB to match `WRITE_CHUNK_SIZE`
 
 ### Deprecated
 
 ### Fixed
+- `Ferrum::Client::WebSocket.new` raised `NoMethodError` for `String` URLs on non-443 ports and passed bracketed IPv6 hosts to `TCPSocket.new`
 - `history.replaceState` and other same-document navigations could make a call on a node that is still on the page raise
   `Ferrum::NodeNotFoundError` [#768]
 - Nodes couldn't be focused, clicked or evaluated before the page finished loading its resources or after it rewrote
