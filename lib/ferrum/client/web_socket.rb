@@ -47,7 +47,7 @@ module Ferrum
         uri = URI.parse(@url)
         port = uri.port || DEFAULT_PORTS[uri.scheme]
 
-        @sock = connect(uri.host, port, port == 443 || url.scheme == "wss", connect_timeout)
+        @sock = connect(uri.hostname, port, port == 443 || uri.scheme == "wss", connect_timeout)
 
         @max_receive_size = max_receive_size || ::WebSocket::Driver::MAX_LENGTH
         @driver = ::WebSocket::Driver.client(self, max_length: @max_receive_size)
