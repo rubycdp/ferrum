@@ -3,6 +3,7 @@
 ### Added
 
 ### Changed
+- Increase `Ferrum::Client::WebSocket` socket read chunk size from 512 bytes to 64 KB to match `WRITE_CHUNK_SIZE`
 
 ### Deprecated
 

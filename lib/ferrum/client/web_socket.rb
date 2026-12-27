@@ -27,6 +27,7 @@ module Ferrum
       WEBSOCKET_BUG_SLEEP = 0.05
       DEFAULT_PORTS = { "ws" => 80, "wss" => 443 }.freeze
       WRITE_CHUNK_SIZE = 64 * 1024
+      READ_CHUNK_SIZE = 64 * 1024
       WRITE_TIMEOUT = 30
       MESSAGE_TOO_BIG = 1009
       SSL_CONTEXT_HINT = "Pass an OpenSSL::SSL::SSLContext as :ssl_context to trust the browser's certificate, " \
@@ -258,7 +259,7 @@ module Ferrum
       def start
         @thread = Utils::Thread.spawn do
           loop do
-            data = @sock.readpartial(512)
+            data = @sock.readpartial(READ_CHUNK_SIZE)
             break unless data
 
             drive { @driver.parse(data) }

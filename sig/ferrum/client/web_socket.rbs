@@ -4,6 +4,7 @@ module Ferrum
       WEBSOCKET_BUG_SLEEP: Float
       DEFAULT_PORTS: Hash[String, Integer]
       WRITE_CHUNK_SIZE: Integer
+      READ_CHUNK_SIZE: Integer
       WRITE_TIMEOUT: Integer
       MESSAGE_TOO_BIG: Integer
       SSL_CONTEXT_HINT: String
