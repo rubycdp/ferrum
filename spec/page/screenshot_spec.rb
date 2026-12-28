@@ -196,6 +196,20 @@ describe Ferrum::Page::Screenshot do
       expect(browser.evaluate(position_script)).to eq offset
     end
 
+    it "captures the visible part of a scrolled page" do
+      browser.content = <<~HTML
+        <body style="margin: 0">
+          <div style="height: 2000px"></div>
+          <div style="height: 2000px; background: black"></div>
+        </body>
+      HTML
+      browser.mouse.scroll_to(y: 2000)
+
+      image = ChunkyPNG::Image.from_file(create_screenshot)
+
+      expect(image.pixels.uniq).to eq([ChunkyPNG::Color::BLACK])
+    end
+
     it "supports screenshotting the whole of a page that goes outside the viewport as base64 png" do
       expect_page_outside_viewport_screenshot(encoding: :base64)
     end

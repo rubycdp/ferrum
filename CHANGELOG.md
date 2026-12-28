@@ -12,6 +12,7 @@
 - Nodes couldn't be focused, clicked or evaluated before the page finished loading its resources or after it rewrote
   itself with `document.write`, "Node is not trackable" was raised [#768]
 - Clicks that load frames no longer time out when Ferrum connects to an already loaded popup [#769]
+- `screenshot` of a scrolled page captured the top of the page, not the viewport, and came out blank or cut [#301]
 
 ### Removed
 
