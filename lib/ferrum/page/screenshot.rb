@@ -260,8 +260,8 @@ module Ferrum
       end
 
       def viewport_area
-        width, height = viewport_size
-        { x: 0, y: 0, width: width, height: height }
+        x, y, width, height = evaluate("[window.scrollX, window.scrollY, window.innerWidth, window.innerHeight]")
+        { x: x, y: y, width: width, height: height }
       end
 
       def bounding_rect(selector)
